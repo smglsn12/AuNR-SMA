@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aunr-sma"
+version = "0.1.0"
+description = "Automated Gold Nanorod Spectral Morphology Analysis Pipeline"
+readme = "README.md"
+requires-python = ">=3.8,<3.11"
+authors = [
+    {name = "Samuel P. Gleason"}
+]
+keywords = ["nanorods", "spectroscopy", "deconvolution", "gold nanoparticles"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.7",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+]
+dependencies = [
+    "numpy==1.21.5",
+    "matplotlib==3.5.1",
+    "pandas==1.5.2",
+    "numba==0.55.2",
+    "joblib==1.1.0",
+    "scipy>=1.7",
+    "scikit-learn>=0.24",
+    "tabulate>=0.8",
+    "plotly>=5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "black>=23.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

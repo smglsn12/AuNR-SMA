@@ -24,9 +24,33 @@ It also generates a few example plots used to make the flowchat in Figure 4.
 The project data files can be found at https://drive.google.com/drive/folders/10ib3a317GnvsV7skDOs4LRmjGoQxSwdk?usp=sharing. The folders names are linked to data loading calls found in the notebooks/python files. 
 The data in "Au NR Profiles (for size prediction model)" is needed to use the objects in "AuNR_Automated_Analysis.py" and much of the remaining data and folders are used in AuNR_SMA_Use_and_analysis.ipynb. Increased organization of this dataset and a dryad publication is in progress, check back here for updates! 
 
-Relevant versions: Numpy Version: 1.21.5
-Matplotlib Version: 3.5.1
-Pandas Version: 1.3.5
-Python Version: 3.7.11
-Numba Version: 0.53.1
-Joblib Version: 1.1.0
+Relevant versions (see `pyproject.toml` for full dependencies):
+
+| Package    | Version |
+|-----------|---------|
+| Python    | 3.8–3.10 |
+| NumPy     | 1.21.5  |
+| Matplotlib| 3.5.1   |
+| Pandas    | 1.5.2   |
+| Numba     | 0.55.2  |
+| Joblib    | 1.1.0   |
+| SciPy     | ≥1.7    |
+| scikit-learn | ≥0.24 |
+| Tabulate  | ≥0.8    |
+| Plotly    | ≥5.0    |
+
+*Note: Pandas and Numba were updated from the original manuscript versions (1.3.5, 0.53.1) for compatibility with macOS ARM64.*
+
+## Installation (uv)
+
+```bash
+uv sync
+```
+
+This creates a `.venv` and installs pinned dependencies.
+
+Run scripts with:
+
+```bash
+
+```
