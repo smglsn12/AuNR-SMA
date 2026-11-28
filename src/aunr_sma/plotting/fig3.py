@@ -14,8 +14,9 @@ Data: :func:`aunr_sma.workflows.application1.fig3_contour_data`,
 :func:`aunr_sma.analysis.figure_data.fig3_unlabeled_histograms`. The column
 headers ("Application #1" ...), the shared legend of e-h and the restyled axis
 labels of e-h and i-l were added after export (KNOWN_ISSUES KI-070); the
-functions draw what v0's code drew, and :func:`style_ml_parity_as_published`
-restyles a Fig 3e-h panel like the published one.
+functions draw what v0's code drew, and :func:`style_ml_parity_as_published` and
+:func:`style_unlabeled_histogram_as_published` restyle a Fig 3e-h or 3i-l panel like the
+published one.
 """
 
 from __future__ import annotations
@@ -37,11 +38,14 @@ __all__ = [
     "CONTOUR_LABELS",
     "FIG3EH_PUBLISHED_LABELS",
     "FIG3EH_PUBLISHED_TICKS",
+    "FIG3IL_PUBLISHED_LABELS",
+    "FIG3IL_PUBLISHED_TICKS",
     "UNLABELED_TITLES",
     "plot_ml_parity",
     "plot_synthesis_contour",
     "plot_unlabeled_histogram",
     "style_ml_parity_as_published",
+    "style_unlabeled_histogram_as_published",
 ]
 
 #: Fig 3a-d colour-bar labels (v0 cell 104, by panel order).
@@ -80,6 +84,22 @@ UNLABELED_TITLES: dict[str, str] = {
     "3j": "len stds",
     "3k": "ar means",
     "3l": "ar stds",
+}
+
+#: Fig 3i-l x labels as published, by panel; every published y label is "# Spectra".
+FIG3IL_PUBLISHED_LABELS: dict[str, str] = {
+    "3i": "\u03bcLength (nm)",
+    "3j": "\u03c3Length (nm)",
+    "3k": "\u03bcAR",
+    "3l": "\u03c3AR",
+}
+
+#: Fig 3i-l (x ticks, y ticks) as published, by panel.
+FIG3IL_PUBLISHED_TICKS: dict[str, tuple[list[float], list[float]]] = {
+    "3i": ([40, 80, 120, 160], [0, 4, 8, 12]),
+    "3j": ([5, 15, 25], [0, 5, 10, 15, 20]),
+    "3k": ([3, 5, 7], [0, 4, 8, 12]),
+    "3l": ([0.4, 0.8, 1.2], [0, 4, 8, 12]),
 }
 
 
@@ -301,4 +321,44 @@ def plot_unlabeled_histogram(
     # Same bars as v0's plt.hist(values, bins=edges).
     ax.hist(histogram.values, bins=histogram.edges)
     ax.set_title(title)
+    return ax
+
+
+def style_unlabeled_histogram_as_published(ax: Axes, panel: str) -> Axes:
+    """Restyle a :func:`plot_unlabeled_histogram` panel like the published Fig 3i-l panel.
+
+    The paper replaced v0's text after export (KI-070): no title, "# Spectra" on the
+    y axis, the x labels of :data:`FIG3IL_PUBLISHED_LABELS`, the ticks of
+    :data:`FIG3IL_PUBLISHED_TICKS`, and labels and tick labels the size of the
+    published Fig 3e-h text. The bars and limits are unchanged. The published i-l axes
+    are about 1.2 times as wide as tall; a row of four panels on a 17.2 x 3.7 in figure
+    gives that shape.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes drawn by :func:`plot_unlabeled_histogram`.
+    panel : str
+        ``'3i'``, ``'3j'``, ``'3k'`` or ``'3l'``.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The restyled axes.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        data = fig3_unlabeled_histograms()
+        style_unlabeled_histogram_as_published(plot_unlabeled_histogram(data["3i"]), "3i")
+    """
+    ax.set_title("")
+    # The published i-l text is the size of the e-h text in the same figure.
+    ax.set_xlabel(FIG3IL_PUBLISHED_LABELS[panel], fontsize=_FIG3EH_PUBLISHED_FONTSIZE)
+    ax.set_ylabel("# Spectra", fontsize=_FIG3EH_PUBLISHED_FONTSIZE)
+    xticks, yticks = FIG3IL_PUBLISHED_TICKS[panel]
+    ax.set_xticks(xticks)
+    ax.set_yticks(yticks)
+    ax.tick_params(labelsize=_FIG3EH_PUBLISHED_FONTSIZE)
     return ax

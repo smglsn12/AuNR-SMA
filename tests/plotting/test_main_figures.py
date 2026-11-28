@@ -186,6 +186,24 @@ def test_fig3eh_published_style():
     assert ax.get_xlim() == ax.get_ylim() == limits  # data, lines and limits untouched
 
 
+def test_fig3il_published_style():
+    values = np.array([0.45, 0.7, 0.75, 0.95, 1.0, 1.05, 1.35])
+    edges = np.arange(0.4, 1.41, 0.1)
+    histogram = HistogramData(values, np.histogram(values, edges)[0], edges)
+    ax = fig3.plot_unlabeled_histogram(histogram, fig3.UNLABELED_TITLES["3l"])
+    xlim = ax.get_xlim()
+    bars = [patch.get_height() for patch in ax.patches]
+    fig3.style_unlabeled_histogram_as_published(ax, "3l")
+    assert ax.get_title() == ""
+    assert (ax.get_xlabel(), ax.get_ylabel()) == ("\u03c3AR", "# Spectra")
+    assert list(ax.get_xticks()) == [0.4, 0.8, 1.2]
+    assert list(ax.get_yticks()) == [0, 4, 8, 12]
+    assert ax.xaxis.label.get_size() == ax.get_xticklabels()[0].get_size() == 24
+    # The bars are untouched; only the y ticks may widen the view to the published 0-12.
+    assert [patch.get_height() for patch in ax.patches] == bars
+    assert ax.get_xlim() == xlim
+
+
 # ------------------------------------------------------------------------------ Fig 4
 
 

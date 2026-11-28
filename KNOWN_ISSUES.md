@@ -1193,15 +1193,18 @@ reference wherever the generating run is missing.
 - Fig 2a–d: titles, y labels and y ticks removed; "Aspect Ratio" without "(nm)"; AR ticks 2.5/7.5/12.5; larger text.
 - Fig 3e–h: titles and per-panel legends removed (one shared legend); axis labels "AuNP-SMA Predicted μL (nm)" /
   "ML Predicted μL (nm)" and similar (panel g "ML Predicted AR"); panel h ticks 0.6/1.0/1.4; larger text.
+- Fig 3i–l: v0's titles ("len means" etc.) removed; x labels "μLength (nm)", "σLength (nm)", "μAR", "σAR" and y label
+  "# Spectra" added; fewer ticks; text the size of Fig 3e–h's; axes about 1.2 times as wide as tall.
 - SI S1 was assembled and edited after the code ran: b–d titled Lengths/Diameters/Aspect Ratios and f "True
   Population"; y ticks removed in a–d and y labels in c–d; S1a redrawn over 350–1350 nm with ticks 400/800/1200; the
   12.5 tick removed in d; colour bars labelled at every other level; panels rescaled; text retyped (Myriad Pro);
   colours converted to CMYK.
 - SI S3: length axis 10–75 nm (no 80 tick).
-- **v1 status:** `documented-only`. At the author's request v1 draws Fig 2a–d, Fig 3e–h, SI S1 and SI S3 with the
-  published labels, ticks, titles and layout (`fig2.style_*_as_published`, `fig3.style_ml_parity_as_published`,
-  `si.plot_si_s1`, `si.plot_si_s3`); the data are unchanged. Drawings added at assembly (Fig 1b brackets, Fig 1c braces,
-  the Fig 4e–f baselines, S1's arrows, Σ images and equations, panel letters) and the typeface are not reproduced.
+- **v1 status:** `documented-only`. At the author's request v1 draws Fig 2a–d, Fig 3e–h, Fig 3i–l, SI S1 and SI S3
+  with the published labels, ticks, titles and layout (`fig2.style_*_as_published`, `fig3.style_ml_parity_as_published`,
+  `fig3.style_unlabeled_histogram_as_published`, `si.plot_si_s1`, `si.plot_si_s3`); the data are unchanged.
+  Drawings added at assembly (Fig 1b brackets, Fig 1c braces, the Fig 4e–f baselines, S1's arrows, Σ images and
+  equations, panel letters) and the typeface are not reproduced.
 - **Audit refs:** A5-19
 
 ### KI-071 — Figures that cannot be regenerated from the repository
