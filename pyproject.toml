@@ -47,6 +47,12 @@ dev = [
     "ruff>=0.8",
 ]
 
+[tool.uv]
+# Never resolve the compromised pip 26.2.2 and uv 0.13.4 releases (uploaded 2026-10-20). Neither
+# is a dependency of this package; the rule is recorded in uv.lock, so it must be project config
+# for `uv sync --locked` to agree on every machine. Remove once newer clean releases exist.
+exclude-newer-package = { pip = "2026-10-20T16:36:00Z", uv = "2026-10-20T15:11:00Z" }
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/aunr_sma"]
 
