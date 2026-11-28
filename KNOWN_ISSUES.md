@@ -185,7 +185,7 @@ Terms:
 | KI-094 | `run_fit_on_all` without an output folder fails after fitting | `fixed-no-result-change` |
 | KI-095 | The edge-cutoff archive uses Deflate64, which Python cannot read | `fixed-no-result-change` |
 | KI-096 | Narrow diameter spreads give several chi-square minima one grid step apart | `preserved` |
-| KI-097 | SI S5 compares two different recorded synthesis conditions | `preserved` |
+| KI-097 | SI S5 compares two different recorded synthesis conditions (likely a robot glitch) | `preserved` |
 <!-- /INDEX -->
 
 ---
@@ -1596,7 +1596,7 @@ section is ordered by ID, not by theme.
 - **v1 status:** `preserved`.
 - **Audit refs:** WP-VERIFY-01
 
-### KI-097 — SI S5 compares two different recorded synthesis conditions
+### KI-097 — SI S5 compares two different recorded synthesis conditions (likely a robot glitch)
 
 - **v0 ref:** `NaBH4_in_diglyme_experiments_2.ipynb` cell 11 (wells selected by name), cell 12 (plot); dataset
   folder `NaBH4_in_diglyme_experiments_2/` (`Nimbus Input 0624/06252021.csv`, `0624/06252021_AuNR_Nirvana.csv`).
@@ -1613,10 +1613,17 @@ section is ordered by ID, not by theme.
   exceptions near-ties); D12, E1 and F5 correlate 0.9997–0.99994 with their own raw wells. The saved 06/25 table was
   built from the `_fast` read; the other 06/25 read (`06252021_AuNr_nd.txt`) does not match it well by well, and
   what it contains is not recorded.
-- **Not established:** whether the figure was meant to use E1 rather than D12, whether the robot dispensed what the
-  06/24 plate map records, or whether the runs differed for another reason (only the authors can tell).
-- **Effect on published results:** SI S5 and its claim that NaBH4 in diglyme is stable for 24 h, as shown by this
-  pair. No other figure or table uses the 06/24 or 06/25 runs.
+- **Author's explanation (2026-11-28):** most likely a robot glitch, i.e. the wells did not receive what the plate map
+  records. (1) Many manual experiments show that diglyme preserves NaBH4 for days. (2) The two published spectra are
+  virtually identical up to baseline subtraction and normalisation, which cannot be a coincidence.
+- **Supporting checks:** of all 95 wells on 06/25, the spectrum closest to 06/24 D12 is F5 (correlation 0.995), as
+  expected if D12 physically held F5's condition. The plate maps on file are self-consistent (for both days the plain
+  map merged by v0 and the robot method sheet `Nimbus Input … - Sheet1.csv` agree in every well), so the mismatch is
+  not clerical. It is also not a simple layout swap: 06/24 spectra match the same well position on 06/25 or 06/23 in
+  only 1 of 94 cases. Which wells were affected, and how, cannot be recovered from the data.
+- **Effect on published results:** SI S5. Per the author, its conclusion (NaBH4 in diglyme is stable for at least
+  24 h) stands; the recorded reagent amounts for these runs, however, cannot be relied on. No other figure or table
+  uses the 06/24 or 06/25 runs.
 - **v1 status:** `preserved` (v1 draws S5 exactly as published).
 - **Audit refs:** WP-VERIFY-02
 
