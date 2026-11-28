@@ -14,6 +14,8 @@ from typing import Any
 import numpy as np
 from scipy.io import loadmat
 
+from aunr_sma.io.tem import TEMSizes
+
 
 class DeconvolutionOutput:
     """Fit results, spectra and metadata for one analysed sample.
@@ -164,3 +166,114 @@ class DeconvolutionOutput:
             self.true_AR_mean,
             self.true_AR_std,
         ]
+
+    @property
+    def primary_fit_type(self) -> str:
+        """The first key of ``fit_results``.
+
+        v0's results table put this fit in row 1, and the overlap summaries
+        (``visualize_overlaps``) used only that row and grouped samples by it.
+
+        Returns
+        -------
+        str
+            E.g. ``'len_dia_correlation_rel_std'``.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            print(result.primary_fit_type)
+        """
+        return next(iter(self.fit_results))
+
+    def best_fit(self, fit_type: str | None = None) -> list[Any] | str:
+        """Return the best fit of one model, as v0 stored it.
+
+        Parameters
+        ----------
+        fit_type : str, optional
+            Key of ``fit_results``; defaults to :attr:`primary_fit_type`.
+
+        Returns
+        -------
+        list or str
+            ``[population_matrix, kopt, kcov, chi2, sizes, x0, ...]`` or a failure
+            string such as ``'Failed Fit, all fits hit bounds'``.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            population = result.best_fit()[0]
+        """
+        return self.fit_results[fit_type or self.primary_fit_type][0][0]
+
+    def predicted_sizes(self, fit_type: str | None = None) -> list[Any] | None:
+        """Predicted size statistics of the best fit.
+
+        Parameters
+        ----------
+        fit_type : str, optional
+            Key of ``fit_results``; defaults to :attr:`primary_fit_type`.
+
+        Returns
+        -------
+        list or None
+            ``[length mean, length SD, diameter mean, diameter SD, AR mean, AR SD]``
+            (NumPy scalars, unrounded), or ``None`` when the fit failed.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            sizes = result.predicted_sizes()
+        """
+        fit = self.best_fit(fit_type)
+        return None if isinstance(fit, str) else list(fit[4])
+
+    def prediction_summary(self, fit_type: str | None = None) -> str:
+        """Format the prediction as v0's results table did (``display_predicted_values``).
+
+        Parameters
+        ----------
+        fit_type : str, optional
+            Key of ``fit_results``; defaults to :attr:`primary_fit_type`.
+
+        Returns
+        -------
+        str
+            ``'L(sdL) D(sdD) AR(sdAR)'`` with every value rounded to 0.1 using NumPy
+            rounding on float64 (A4-11), e.g. ``'36.5(5.5) 7.6(1.1) 5.0(1.0)'``; the
+            failure string itself when the fit failed.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            print(result.prediction_summary())  # the S3 table entry
+        """
+        sizes = self.predicted_sizes(fit_type)
+        if sizes is None:
+            return str(self.best_fit(fit_type))
+        # v0 called round() on np.float64 values, i.e. NumPy rounding, then str().
+        text = [str(np.round(np.float64(value), 1)) for value in sizes]
+        return f"{text[0]}({text[1]}) {text[2]}({text[3]}) {text[4]}({text[5]})"
+
+    def tem_sizes(self) -> TEMSizes:
+        """Measured particle sizes stored on the result by v0's ``process_tems``.
+
+        Returns
+        -------
+        aunr_sma.io.tem.TEMSizes
+            Empty arrays when no TEM data was attached.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            from aunr_sma.io.tem import truth_statistics
+
+            truth = truth_statistics(result.tem_sizes())
+        """
+        return TEMSizes.from_lists(self.lengths_to_hist, self.diameters_to_hist, self.ars_to_hist)

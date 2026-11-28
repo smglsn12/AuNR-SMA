@@ -1,0 +1,52 @@
+{
+ "provenance": {
+  "fig2i_published": "flowchart_overlap_bar_plots.ipynb cell 9 (3rd print) and cell 10: visualize_overlaps on 790_nm_on.joblib; bar heights measured from the published Fig 2i / c009_o7 PNG by the A6 audit (A6-05)",
+  "fig4k_blue": "flowchart cell 11 execute_result np.mean(no_uncertian[5])",
+  "fig4k_red": "flowchart cell 20 stdout / cell 21 execute_result",
+  "fig4l_one_fit": "flowchart cell 12 execute_result np.mean(no_uncertian[9])",
+  "fig4l_multiple_fits": "flowchart cell 9 (5th print) / cell 14 execute_result",
+  "other_sets": "flowchart cell 9 prints: uncertain 'normal' set, 'rel_std' set, only-uncertain normal"
+ },
+ "fig2i_published": {
+  "n": 42,
+  "mean": 0.30387387251080605,
+  "std": 0.20239295314558467,
+  "median": 0.2946689616564049,
+  "counts": [
+   5,
+   3,
+   5,
+   2,
+   4,
+   5,
+   4,
+   3,
+   3,
+   3,
+   1,
+   1,
+   2,
+   0,
+   1
+  ],
+  "extra_sample_expected": "one of the six 790_nm_on.joblib members not in the 41-set"
+ },
+ "fig4k": {
+  "blue": 0.32099212865731974,
+  "red": 0.10137620305214798,
+  "red_std": 0.15370623477362771,
+  "red_median": 0.000672511722093661
+ },
+ "fig4l": {
+  "one_fit": 0.3224443819329339,
+  "multiple_fits": 0.060063774449122795,
+  "multiple_fits_std": 0.1500241852058266,
+  "multiple_fits_median": 2.2571878621190843e-05,
+  "only_uncertain_normal": {
+   "mean": 0.15995282285848855,
+   "std": 0.27420331780304585,
+   "median": 0.0011982916483923107
+  },
+  "one_fit_normal_fallback": 0.30792184917679233
+ }
+}
