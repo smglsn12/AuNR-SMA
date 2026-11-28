@@ -7,9 +7,10 @@ expected; the acceptance criteria (BUILD_BRIEF, T3) are:
   ``['Better Spectrum Please', ...]`` list or nothing), same fit type(s), same
   window (blue edge) and same status (fit found / v0's 'Failed Fit' layout);
 * best-fit size moments within 1e-3 relative;
-* when a different start point wins (near-tied chi-square), the start point
-  that won in the stored run must be within ``--tie`` relative chi-square of
-  the new winner; such seed flips are recorded.
+* when a different start point wins, the flip is recorded; it counts as a tie
+  when the two runs' winning chi-square values agree within ``--tie`` (a flip
+  between start points of equal quality), otherwise the re-fit found a
+  different minimum (see KNOWN_ISSUES KI-096). Ties do not affect pass/fail.
 
 Each spectrum is re-fitted from the arrays stored in the result
 (``[name, wavelengths, inputted_spectrum]``) with the stored smoothing
@@ -63,7 +64,11 @@ def _kind(result: Any) -> str:
 
 
 def _seed_flip(stored: dict[str, Any], new_fits: list[Any], new_best: dict[str, Any]) -> float:
-    """Relative chi-square gap between the new winner and the stored winner's start point."""
+    """Relative chi-square gap between the new winner and the stored winner's start in the new run.
+
+    A diagnostic only: both can sit in the same (possibly shallower) minimum, so a small
+    gap does not mean the two runs' answers are equally good; ``chi_rel`` decides that.
+    """
     for fit in new_fits:
         if len(fit) >= 6 and [float(x) for x in fit[5]] == stored["x0"]:
             return abs(float(fit[3]) - new_best["reduced_chi"]) / new_best["reduced_chi"]
@@ -90,7 +95,9 @@ def compare_pair(stored_obj: Any, new_obj: Any, tie: float) -> dict[str, Any]:
         if not out["same_best_x0"]:
             new_fits = new_obj.fit_results[key][0][1]
             out["seed_flip_chi_gap"] = _seed_flip(s, new_fits, n)
-            out["seed_flip_is_tie"] = out["seed_flip_chi_gap"] <= tie
+            # A tie means both runs' winners are equally good, not merely that the stored
+            # winner's start point lands next to the new winner in the new run.
+            out["seed_flip_is_tie"] = out["chi_rel"] <= tie
         out["stored_moments"] = s["true_distributions"]
         out["new_moments"] = n["true_distributions"]
     out["counts"] = [(s.get("n_fits"), s.get("n_bad")), (n.get("n_fits"), n.get("n_bad"))]
@@ -196,9 +203,9 @@ def write_report(out: Path, records: list[dict[str, Any]], tie: float) -> bool: 
         f"{statistics.median(rels) if rels else float('nan'):.2g}, max "
         f"{max(rels) if rels else float('nan'):.2g}",
         f"- Seed flips (different winning start point): {len(flips)} of {len(rels)}; "
-        f"chi-square gap to the stored winner's start: max "
-        f"{max((p['seed_flip_chi_gap'] for p in flips), default=0.0):.2g} "
-        f"(ties within {tie:g}: {sum(p['seed_flip_is_tie'] for p in flips)})",
+        f"ties (the two winners' chi-square within {tie:g}): "
+        f"{sum(p['seed_flip_is_tie'] for p in flips)}; largest winner chi-square difference "
+        f"among flips: {max((p['chi_rel'] for p in flips), default=0.0):.2g}",
         "",
         "| stored result | procedure | smoothing | kind stored/new | fit types | status | "
         "moments max rel | kopt max rel | chi rel | best x0 | pass |",
@@ -215,7 +222,15 @@ def write_report(out: Path, records: list[dict[str, Any]], tie: float) -> bool: 
         x0 = "; ".join(
             "same"
             if p.get("same_best_x0")
-            else (f"flip (gap {p['seed_flip_chi_gap']:.1e})" if "seed_flip_chi_gap" in p else "-")
+            else (
+                (
+                    "flip, tie"
+                    if p["seed_flip_is_tie"]
+                    else f"flip, other minimum ({p['chi_rel']:.1e})"
+                )
+                if "seed_flip_is_tie" in p
+                else "-"
+            )
             for p in pairs
         )
         lines.append(

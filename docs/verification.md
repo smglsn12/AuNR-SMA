@@ -147,32 +147,47 @@ with the smoothing parameters stored in it, and compares.
 - **Moments within 1e-3 relative for 237 of 241** (maximum among the passes 9.6e-4, median 4.2e-6);
   χ² within 4e-7. By set: PAPER FILES 121 of 121, red cut-off 72 of 75, Application 1 43 of 44,
   unlabelled literature 1 of 1.
-- **Start points.** A different start point wins in 125 of 236 fitted pairs; in 124 of them the
-  stored winner's start point is within 1e-6 relative χ² of the new winner (a tie). The remaining
-  one differs by 3.3e-6.
+- **Start points.** A different start point wins in 125 of 236 fitted pairs. In 123 of them the two
+  winning solutions have the same χ² within 1e-6, so the switch is a tie between start points. The
+  other two are `Chang_2018_Figure_3_Green` (3.4e-6, practically a tie) and Application 1 well F5,
+  where the re-fit wins a different, shallower minimum (5.2 % higher χ²; see below).
 - **Per-start values** (slow tests, Main cells 22, 24, 30 and 35): the same accept/reject decision
   for all 36 start points, accepted start points within 3.8e-4, best fits within 1.4e-4, χ² within
   1.2e-7.
 
 **The four misses.** Three red-cut-off fits, `Gallagher_2020_Figure_S11a_Green` (6.2 %),
 `Zhang_2021_Figure_S2_Red` (3.6 %) and `Chang_2018_Figure_3_Green` (1.1e-3), and Application 1 well
-F5 (15 %). These fits are ill-conditioned: several start points reach different minima with
-nearly equal χ². The 1-ulp differences of the Savitzky–Golay output on the modern stack are enough
-to push them into another minimum. Evidence:
+F5 (15 %). The 1-ulp differences of the Savitzky–Golay output on the modern stack are enough to move
+these fits:
+
+- `Chang_2018_Figure_3_Green` is a near-tie: a different start point wins, and the two winners' χ²
+  agree within 3.4e-6.
+- F5 and `Zhang_2021_Figure_S2_Red` land in a different local minimum. The 5-parameter model samples
+  the population at whole-nanometre diameters; when the fitted diameter SD is about one grid step
+  or less, each neighbouring diameter row gives its own minimum, separated by high ridges
+  ([KI-096](../KNOWN_ISSUES.md#ki-096--narrow-diameter-spreads-give-several-chi-square-minima-one-grid-step-apart)).
+  For F5 the stored, published fit is the deeper minimum (χ²red 3.308 against 3.481) and the usual
+  outcome (24 of 31 re-fits from the stored input with relative noise up to 1e-6). For
+  `Zhang_2021_Figure_S2_Red` the re-fit is the deeper one (0.363 against 0.424) but rarely reached
+  (2 of 31).
+- `Gallagher_2020_Figure_S11a_Green` is missed by 2.7 % even by v0 in the paper-era environment.
+
+Evidence that the cause is the platform, not the port:
 
 - The optimiser is not the cause: a vendored copy of scipy 1.7.3's `least_squares` gives the same
   answer as scipy 1.18.
 - v0 in the paper-era environment reproduces F5 (to 4e-6) and `Zhang_2021_Figure_S2_Red` (2e-8).
 - Fitting the stored smoothed window instead of re-smoothing (`run_t3.py --stored-target`), three of
   the four pass, at 2e-8 to 4e-5.
-- `Gallagher_2020_Figure_S11a_Green` is degenerate: even v0 in the paper-era environment misses it
-  by 2.7 %. Its best fit sits at the relative-SD lower bound
-  ([KI-012](../KNOWN_ISSUES.md#ki-012--the-bound-hit-test-cannot-see-rel-sd--0025-and-skips-the-correlation)).
 - T2 covers F5 and `Zhang_2021_Figure_S2_Red`: v0 and v1 agree bit for bit on the modern stack.
 
-The published figures are drawn from the stored results, so the misses do not change them. A
-re-fit of the Fig 4k red-cut-off set or of Application 1 can move these spectra, with v0 as well as
-with v1 ([KI-019](../KNOWN_ISSUES.md#ki-019--last-digit-dependence-on-summation-order-and-library-versions)).
+**Which published numbers can move.** None of the three red-cut-off fits is in the Fig 4k bar
+(`Zhang_2021` spectra are excluded by name, the other two as incomplete), so the bar does not move.
+Application 1 well F5 is the only miss that reaches a published figure: a re-fit can move its
+Fig 3a–b length mean from 33.9 to 39.1 nm and its length SD from 5.5 to 6.4 nm (one contour band in
+a narrow wedge at the top-left corner of the panels), with v0 as well as with v1
+([KI-019](../KNOWN_ISSUES.md#ki-019--last-digit-dependence-on-summation-order-and-library-versions)).
+The published figures are drawn from the stored results, so they do not change.
 
 ## T4: Application 2 (Table S2 and Fig 3e–h)
 

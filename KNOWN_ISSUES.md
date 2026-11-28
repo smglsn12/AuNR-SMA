@@ -184,6 +184,7 @@ Terms:
 | KI-093 | Some digitised spectra are not on a 1 nm grid and are interpolated | `preserved` |
 | KI-094 | `run_fit_on_all` without an output folder fails after fitting | `fixed-no-result-change` |
 | KI-095 | The edge-cutoff archive uses Deflate64, which Python cannot read | `fixed-no-result-change` |
+| KI-096 | Narrow diameter spreads give several chi-square minima one grid step apart | `preserved` |
 <!-- /INDEX -->
 
 ---
@@ -497,15 +498,18 @@ Terms:
 - **Effect on published results:** Re-fits cannot be bit-identical across environments. Re-fitting the stored
   validation results in a paper-era environment reproduced every route and accept/reject decision, with best-fit size
   statistics mostly within 1e-4 relative (at most about 1e-3) (reference re-run).
-  Some fits are ill-conditioned (several restarts reach different minima with nearly equal χ²), and for those the
-  last-digit differences are enough to land in another minimum. Re-fitting 241 stored results on the current stack
-  (T3 in [docs/verification.md](docs/verification.md)) kept every route and verdict, but four fits moved by more than
-  1e-3: the red-cutoff fits of Gallagher_2020_Figure_S11a_Green (6.2 %), Zhang_2021_Figure_S2_Red (3.6 %) and
-  Chang_2018_Figure_3_Green (1.1e-3), and Application 1 well F5 (15 %). v0 run on the current stack gives the same
-  numbers as v1, and v0 in the paper-era environment reproduces F5 and Zhang_2021_Figure_S2_Red, so the cause is the
-  platform (1-ulp differences in the Savitzky–Golay output), not the port; Gallagher_2020_Figure_S11a_Green is missed
-  by 2.7 % even by v0 in the paper-era environment. The Fig 4k "Red Cutoff" bar and Application 1 well F5 can
-  therefore shift on any re-fit, with v0 as well as v1. The published figures use the stored results.
+  For some fits these last-digit differences are enough to land in another local minimum. Re-fitting 241 stored
+  results on the current stack (T3 in [docs/verification.md](docs/verification.md)) kept every route and verdict, but
+  four fits moved by more than 1e-3: the red-cutoff fits of Gallagher_2020_Figure_S11a_Green (6.2 %),
+  Zhang_2021_Figure_S2_Red (3.6 %) and Chang_2018_Figure_3_Green (1.1e-3), and Application 1 well F5 (15 %). v0 run on
+  the current stack gives the same numbers as v1, and v0 in the paper-era environment reproduces F5 and
+  Zhang_2021_Figure_S2_Red, so the cause is the platform (1-ulp differences in the Savitzky–Golay output), not the
+  port; Gallagher_2020_Figure_S11a_Green is missed by 2.7 % even by v0 in the paper-era environment.
+  Chang_2018_Figure_3_Green is a near-tie (the two winners' χ² agree within 3.4e-6); F5 and Zhang_2021_Figure_S2_Red
+  land in a different local minimum one diameter-grid step away (KI-096). None of the three red-cutoff fits is in
+  the Fig 4k "Red Cutoff" bar (Zhang_2021 spectra are excluded by name, the other two as incomplete), so the bar does
+  not move. Application 1 well F5 is the only one that reaches a published figure (Fig 3a–b), and it can shift on any
+  re-fit, with v0 as well as v1 (KI-096). The published figures use the stored results.
 - **v1 status:** `preserved` (loops and operation order kept; v1 is checked bit-for-bit against v0 run in the same
   environment).
 - **Audit refs:** A1-32, A1-33, A4-38, WP-CORE-08
@@ -1537,6 +1541,32 @@ section is ordered by ID, not by theme.
   by default and names the extraction command when they are missing.
 - **Audit refs:** WP-ANALYSIS-03
 
+### KI-096 — Narrow diameter spreads give several chi-square minima one grid step apart
+
+- **v0 ref:** `AAA.py:828–881` (population sampled at integer diameters), `AAA.py:1409–1533` (5-parameter fit),
+  `AAA.py:5689–5692` (best start chosen by lowest χ²).
+- **What happens:** The 5-parameter model evaluates the length × diameter population at whole-nanometre diameters
+  (5–50 nm). When the fitted diameter SD is about one grid step or less, moving the mean diameter by 1 nm (with the
+  length following at roughly constant aspect ratio) gives another local minimum with a similar χ², separated from
+  its neighbours by high ridges. Which minimum the nine starting points reach depends on last-digit input differences
+  and the SciPy version (KI-009, KI-019). Measured on the stored fit targets (χ² profile over D, and 31 re-fits from
+  the stored target with relative noise of 0, 1e-14, 1e-10 and 1e-6):
+  - **Application 1 well F5:** minima at D ≈ 6.3 nm (χ²red 3.308, the stored, published fit) and 7.3 nm (3.481).
+    The stored, lower minimum wins 24 of 31 re-fits; the others give L 39.1 ± 6.4 nm and D 7.3 ± 0.7 nm instead of
+    33.9 ± 5.5 and 6.5 ± 0.7 nm. AR mean and SD differ by at most 0.4 %. ρ sits at its lower bound (0.2) in both.
+  - **Zhang_2021_Figure_S2_Red (red cutoff):** minima at D ≈ 27.4, 28.4, 29.4 and 30.4 nm (χ²red 0.52, 0.42, 0.36,
+    0.43; σD ≈ 0.53, just above its 0.5 bound; ρ at its 0.8 upper bound, which the bound test does not check, KI-012).
+    The stored 28.4 nm fit is the usual outcome (29 of 31 re-fits) although 29.4 nm is lower. Both are far from the
+    TEM sizes (36.6 × 7.5 nm).
+  The bound-hit test rejects none of these solutions.
+- **Effect on published results:** Fig 3a–b at well F5 only (the stored, deeper minimum is the published value). A
+  re-fit can move its length mean 33.9 → 39.1 nm and length SD 5.5 → 6.4 nm: one contour band in a narrow wedge at
+  the top-left corner of panels a and b (about 3 % of the contoured area); panels c and d are unchanged. Zhang_2021 is
+  excluded from Fig 4k by name and appears in no figure. Other fits with narrow diameter spreads may have the same
+  structure; only these two were examined.
+- **v1 status:** `preserved`.
+- **Audit refs:** WP-VERIFY-01
+
 ---
 
 ## Appendix: audit ID → KI entry
@@ -1610,6 +1640,6 @@ cover it.
 | A2-26 | KI-088 | A4-21 | KI-090 | A6-23 | KI-066, KI-081 | WP-WORKFLOWS-03 | KI-052 |
 | A2-27 | KI-088 | A4-22 | KI-090 | A6-24 | KI-060 | WP-WORKFLOWS-04 | KI-083 |
 | A2-28 | KI-088 | A4-23 | KI-090 | A6-25 | KI-075 | WP-WORKFLOWS-05 | KI-039 |
-| A2-29 | KI-014, KI-047 | A4-24 | KI-085, KI-090 | A6-26 | KI-091 |  |  |
+| A2-29 | KI-014, KI-047 | A4-24 | KI-085, KI-090 | A6-26 | KI-091 | WP-VERIFY-01 | KI-096 |
 | A2-30 | KI-088 | A4-25 | KI-029, KI-083 | A6-27 | KI-091 |  |  |
 <!-- /APPENDIX -->
