@@ -51,6 +51,7 @@ from aunr_sma.analysis.validation import (
     OverlapSummary,
     Selection,
     TruthSource,
+    edge_cutoff_aggregate_path,
     edge_cutoff_summary,
     load_samples,
     overlap_histogram,
@@ -83,6 +84,8 @@ LONG_ROD_040424 = (
 UNLABELED_FITS_DIR = Path("unlabeled_spectra_fits")
 SIZE_TABLE = Path("Size DF Corrections 11_23.csv")
 EDGE_CUTOFF_ZIP = Path("Edge_cutoff_data") / "edge_cutoff_data.zip"
+#: Standard location of the extracted Fig 4j aggregates (``scripts/download_data.py``).
+EDGE_CUTOFF_DIR = Path("Edge_cutoff_data") / "edge_cutoff_data"
 
 #: Plot limits (nm) of the overlap panels: S1/S2 were drawn by an older library
 #: state than S3 (A4-06, A6-02).
@@ -591,15 +594,17 @@ def fig4_example_spectra(
 
 
 def fig4j_edge_cutoff(
-    aggregate_dir: str | os.PathLike[str], cutoffs: Sequence[int] = EDGE_CUTOFFS
+    aggregate_dir: str | os.PathLike[str] | None = None, cutoffs: Sequence[int] = EDGE_CUTOFFS
 ) -> pd.DataFrame:
     """Fig 4j: mean overlap and number of fits versus the tested cutoff.
 
     Parameters
     ----------
-    aggregate_dir : str or os.PathLike
+    aggregate_dir : str or os.PathLike, optional
         Folder holding ``705_nm_on.joblib`` ... ``855_nm_on.joblib``, extracted
-        from ``Edge_cutoff_data/edge_cutoff_data.zip`` (~6 GB).
+        from ``Edge_cutoff_data/edge_cutoff_data.zip`` (~6 GB). Defaults to
+        ``data_dir() / "Edge_cutoff_data" / "edge_cutoff_data"``, where
+        ``scripts/download_data.py`` extracts the archive.
     cutoffs : sequence of int
         Tested cutoffs.
 
@@ -610,13 +615,40 @@ def fig4j_edge_cutoff(
         = ``mean_variable``, bar colour = ``n_variable`` (variable-branch fits
         only, A6-12).
 
+    Raises
+    ------
+    FileNotFoundError
+        If an aggregate for one of ``cutoffs`` is missing; the message gives the
+        command that extracts the archive.
+
     Examples
     --------
     .. code-block:: python
 
-        frame = fig4j_edge_cutoff(extracted_dir)
+        frame = fig4j_edge_cutoff()  # aggregates in the standard location
+        frame = fig4j_edge_cutoff("/scratch/edge_cutoff_data")  # or anywhere else
     """
-    return edge_cutoff_summary(aggregate_dir, cutoffs)
+    if aggregate_dir is None:
+        directory = data_dir() / EDGE_CUTOFF_DIR
+        archive = directory.parent / EDGE_CUTOFF_ZIP.name
+    else:
+        directory = Path(aggregate_dir)
+        archive = Path("<data>") / EDGE_CUTOFF_ZIP
+    # The archive is Deflate64, which Python's zipfile cannot read, so it is never opened
+    # here: the error points to the system tools instead (WP-ANALYSIS-03).
+    missing = [
+        path.name
+        for path in (edge_cutoff_aggregate_path(directory, cutoff) for cutoff in cutoffs)
+        if not path.is_file()
+    ]
+    if missing:
+        raise FileNotFoundError(
+            f"Fig 4j edge-cutoff aggregates missing from {directory}: {', '.join(missing)}. "
+            "Extract Edge_cutoff_data/edge_cutoff_data.zip (Deflate64, ~6 GB) with "
+            "`uv run scripts/download_data.py`, which extracts it after downloading, or "
+            f'directly: unzip -o "{archive}" -d "{directory}"'
+        )
+    return edge_cutoff_summary(directory, cutoffs)
 
 
 def red_cutoff_selection(data_root: str | os.PathLike[str] | None = None) -> Selection:

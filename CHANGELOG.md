@@ -10,29 +10,59 @@ them are absolute.
 
 ## [Unreleased]
 
-Work towards 1.0.0, the production release that reproduces the results of v0.0.0.
+Work towards 1.0.0: the manuscript code rebuilt as an installable package that gives the same
+results and figures as v0.0.0
+([how this was checked](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md)).
 
 ### Added
 
-- Installable package `aunr_sma` (src layout, Python >= 3.12).
-- Locked environment managed with uv (`uv.lock`).
-- Test suite: fast unit tests plus data regression tests against values recorded from v0.
-- Continuous integration (lint, tests on Python 3.12-3.14, build) and a release workflow.
-- `scripts/download_data.py` to download and verify the dataset; `data_manifest.csv`.
-- Notebooks that regenerate the paper and supplementary figures.
+- Installable package `aunr_sma` (Python >= 3.12) with a public API: `analyze_spectrum` and
+  `run_batch` run the paper's automated procedure on one or many spectra and save v0's result
+  files; `AbsorptionDeconvolution` runs one fit with explicit settings; `DeconvolutionOutput` is the
+  result container, with v0's attribute names.
+- `aunr_sma.legacy.load`, which reads the result files shipped with the paper on the current stack.
+- `aunr_sma.analysis`: the paper's overlap metric, the validation statistics and the data behind
+  each figure panel computed from the stored results (Fig. 2, 3i–l, 4b–l, SI Figs. S1–S3).
+- `aunr_sma.workflows`: high-throughput plate processing, Application 1 (Fig. 3a–d), Application 2
+  (Tables S1–S2 and Fig. 3e–h, with the row order and seeds as explicit arguments) and the data of
+  SI Figs. S5, S6 and S9.
+- `aunr_sma.plotting` and two notebooks, `notebooks/paper_figures.ipynb` and
+  `notebooks/supplementary_figures.ipynb`, that regenerate the paper and SI figures.
+- Unit tests in `tests/`, run by CI on every push, and a reproduction suite in `verification/`
+  (golden tests against v0 and the paper, the v0-vs-v1 equivalence harness and the re-fit harness),
+  run by hand or with the manual "Verify v1 reproduction" workflow.
+- `scripts/download_data.py`: downloads the dataset, checks it against `data_manifest.csv`
+  (SHA-256), skips Google Drive when the dataset is already complete, and extracts the Fig. 4j
+  aggregates from their Deflate64 archive.
+- Documentation: [data](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/data.md),
+  [verification](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md),
+  [migration from v0](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/migration_from_v0.md),
+  [releasing](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/releasing.md) and
+  [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md), which documents
+  95 issues of v0 (bugs, quirks, paper/code differences and provenance gaps).
+- Locked environment managed with uv (`uv.lock`); CI (lint, unit tests on Python 3.12–3.14, build)
+  and a release workflow; MIT licence and citation metadata.
 
 ### Changed
 
-- Modern scientific Python stack (numpy 2, pandas >= 2.2, current scipy, numba, matplotlib and
-  scikit-learn) in place of the 2021 environment.
+- Modern scientific Python stack (numpy 2, pandas 3, scipy 1.18, numba 0.68, matplotlib 3.11,
+  scikit-learn 1.9) in place of the 2021 environment. The API changes this needed do not change
+  results.
+- One configurable data directory (`AUNR_SMA_DATA`) instead of hard-coded Windows paths. Library
+  code no longer draws, shows or writes files as a side effect.
+- Inputs that crashed v0 on paths no paper result takes now raise clear errors.
+- Spectrum CSVs are parsed with pandas' current float parser; values can differ from the stored
+  inputs by 1 ulp (KI-092 in KNOWN_ISSUES.md). The published figures use the stored results.
 
 ### Removed
 
-- Dead experimental fit variants and unused classes. They remain available in v0.0.0.
+- The v0 modules and notebooks from the source tree, and the dead experimental fit variants, unused
+  classes and helpers that no paper result uses. All remain available in
+  [v0.0.0](https://github.com/smglsn12/AuNR-SMA/tree/v0.0.0).
 
 ### Fixed
 
-- None. Behaviour is preserved, including known v0 issues; see
+- None: results are preserved, including known v0 bugs; see
   [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md).
 
 ## [0.0.0] - 2024-12-17

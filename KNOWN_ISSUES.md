@@ -23,12 +23,13 @@ differ from the paper.
   - `not-reproducible`: the item cannot be regenerated from the repository and the dataset.
   - `documented-only`: nothing to port (paper wording, provenance, notebook state); recorded so readers know.
   - `fixed-no-result-change`: a pure portability or robustness fix that cannot change any number.
-- **Audit refs**: IDs of the internal audit findings (A1-… to A7-…) merged into the entry. The appendix maps every
-  audit ID to its entry.
+- **Audit refs**: IDs of the internal audit findings (A1-… to A7-…) and of the findings made while building v1
+  (WP-CORE-…, WP-ANALYSIS-…, WP-WORKFLOWS-…) merged into the entry. The appendix maps every ID to its entry.
 - **Evidence.** Each entry says how it was checked. Numbers that come from an audit's or the reference re-run's own
   measurements name their source ("A5", "reference re-run"). The reference re-run is v0, unmodified, executed in a
   recreated paper-era environment (Python 3.7, NumPy 1.21.5, pandas 1.3.5, SciPy 1.7.3, scikit-learn 1.0.2). Claims
-  that could not be checked against the v0 snapshot or the dataset are marked **unverified**.
+  that could not be checked against the v0 snapshot or the dataset are marked **unverified**. Checks made while
+  building v1 name their tier (T1–T4, described in [docs/verification.md](docs/verification.md)).
 
 Short names used below:
 
@@ -69,7 +70,7 @@ Terms:
 | KI-004 | The baseline switch looks only blue of the peak and rounds with NumPy | `preserved` |
 | KI-005 | Screening is stricter than "longitudinal lower than transverse" | `preserved` |
 | KI-006 | The first data row of most spectrum CSVs is read as a column header | `preserved` |
-| KI-007 | Sample names stop at the first "." in the path; results overwrite each other | `preserved` |
+| KI-007 | Sample names stop at the first "." in the path; results overwrite each other | `preserved` / `fixed-no-result-change` |
 | KI-008 | Initial guesses and bounds | `preserved` |
 | KI-009 | Optimiser: implicit SciPy defaults; over 200 evaluations counts as failure | `preserved` |
 | KI-010 | Reported statistics come from the last model evaluation, not the optimum | `preserved` |
@@ -85,9 +86,9 @@ Terms:
 | KI-020 | Result objects store some fields under the wrong names | `preserved` |
 | KI-021 | Fit results are positional lists with sentinel strings | `preserved` |
 | KI-022 | Two overlap metrics; the stored tables hold the one the paper did not use | `preserved` |
-| KI-023 | Details of the paper's overlap metric | `preserved` |
+| KI-023 | Details of the paper's overlap metric | `preserved` / `fixed-no-result-change` |
 | KI-024 | TEM truths are rounded to 0.1 nm by NumPy via a text round trip | `preserved` |
-| KI-025 | TEM particle selection has no size filter | `preserved` |
+| KI-025 | TEM particle selection has no size filter | `preserved` / `fixed-no-result-change` |
 | KI-026 | TEM files are matched to spectra by substring | `preserved` |
 | KI-027 | Fig 2i shows 42 overlaps; the validation set has 41 | `preserved` |
 | KI-028 | One spectrum appears twice in the 41-sample validation set | `preserved` |
@@ -145,7 +146,7 @@ Terms:
 | KI-070 | Panels edited after export | `documented-only` |
 | KI-071 | Figures that cannot be regenerated from the repository | `not-reproducible` |
 | KI-072 | Software environment of the published runs | `documented-only` |
-| KI-073 | Result files are named without a run identifier and overwrite each other | `documented-only` |
+| KI-073 | Result files are named without a run identifier and overwrite each other | `preserved` / `fixed-no-result-change` |
 
 **§4 Robustness and portability**
 
@@ -157,7 +158,7 @@ Terms:
 | KI-077 | Files picked by position in unsorted file listings | `fixed-no-result-change` |
 | KI-078 | Constructor inputs that crash or misbehave | `fixed-no-result-change` |
 | KI-079 | `== None` comparisons on values that may be arrays | `fixed-no-result-change` |
-| KI-080 | `sim()` overlays are misaligned for spectra that do not start at 401 nm | `removed-dead-code` |
+| KI-080 | `sim()` overlays are misaligned for spectra that do not start at 401 nm | `preserved` / `removed-dead-code` |
 | KI-081 | Silent exception handling | `preserved` / `documented-only` |
 | KI-082 | Fragile text handling of truths in `tabulate_results` | `fixed-no-result-change` |
 | KI-083 | Aggregation code assumes unique names and relies on string tags | `documented-only` |
@@ -174,6 +175,15 @@ Terms:
 | KI-089 | Unused helpers and options in `Absorption_decon` | `removed-dead-code` |
 | KI-090 | Unused parts of `Deconvolution_Output`, `TEM_sizes` and `Input_Object` | `removed-dead-code` |
 | KI-091 | Dead notebook cells and helpers | `removed-dead-code` |
+
+**§6 Found while building v1**
+
+| ID | Title | v1 status |
+|---|---|---|
+| KI-092 | Current pandas parses the spectrum CSVs 1 ulp differently | `not-reproducible` |
+| KI-093 | Some digitised spectra are not on a 1 nm grid and are interpolated | `preserved` |
+| KI-094 | `run_fit_on_all` without an output folder fails after fitting | `fixed-no-result-change` |
+| KI-095 | The edge-cutoff archive uses Deflate64, which Python cannot read | `fixed-no-result-change` |
 <!-- /INDEX -->
 
 ---
@@ -301,10 +311,16 @@ Terms:
   distinct names. Only the last-written result per name and procedure survives. Of the 64 spectra in Fig 3i–l, 9 carry
   such a shared name; the other spectra of those groups are missing from the figure instead of being analysed. The
   validation spectra (Fig 2) are not affected: their paths contain no extra ".". A data folder whose path contains "."
-  (e.g. `./data`) would break every name.
-- **v1 status:** `preserved` (the stored results and Fig 3i–l depend on v0's names). Keep "." out of data paths. A run
+  (e.g. `./data`) would break every name. The overwriting was confirmed on the stored files while building v1: of the
+  34 inputs named "Samal et al", the stored result is `Akshaya_Samal_2009_Figure_8B_Yellow`, the last one processed.
+  When no separator precedes the first ".", v0's walk back wraps around to the end of the string and returns a garbled
+  name; no paper input reaches this case.
+- **v1 status:** `preserved` (the stored results and Fig 3i–l depend on v0's names). v1 applies the rule to the path
+  below an input root (`root`; by default the file's own folder), so a "." in the user's parent folders no longer breaks
+  names, while the dotted folders of the unlabeled literature tree still give v0's names; `run_batch` logs a warning
+  listing inputs that share a name. A name never wraps around the start of the path (`fixed-no-result-change`). A run
   that derived names differently could give Fig 3i–l more spectra than the paper.
-- **Audit refs:** A1-03
+- **Audit refs:** A1-03, WP-CORE-02, WP-CORE-03
 
 ### KI-008 — Initial guesses and bounds
 
@@ -377,8 +393,11 @@ Terms:
 - **Effect on published results:** Checked on PAPER FILES ("with true vals" and "Fit Uncertian") and the Application 1
   fits (597 accepted 4-parameter restarts): one accepted best fit sits at rel = 0.025000,
   Gallagher_2020_Figure_S11a_Green (χ²red 133.9), and that spectrum is dropped from Fig 2 as incomplete. No effect on
-  Fig 2, 3a–d or 4k–l. The unlabeled literature fits (Fig 3i–l) and the edge-cutoff aggregates (Fig 4j) were not
-  checked (**unverified**).
+  Fig 2, 3a–d or 4k–l. Checked with the complete dataset: none of the 97 unlabeled literature fits that pass Main
+  cell 39's filters (Fig 3i–l) and none of the members of the 16 edge-cutoff aggregates (Fig 4j) has a best fit at
+  rel = 0.025, so Fig 3i–l and 4j are not affected either. A correlation at a bound is common: 52 of the 64 fits
+  plotted in Fig 3i–l, and 34 of the 41 members of the 790 nm aggregate, have a best-fit correlation within 1e-4 of 0.2
+  or 0.8.
 - **v1 status:** `preserved`.
 - **Audit refs:** A2-08, A3-10, A3-11
 
@@ -447,8 +466,10 @@ Terms:
   (paper: 17 and 3), and which reach stage 2. Example (checked in Main cell 39's output):
   `len_dia_rel_stdTong_2017_Figure_S4_Green650_nm_on.joblib` holds a failed 4-parameter fit saved as final, so this
   spectrum is missing from the 64 spectra of Fig 3i–l instead of being re-fitted.
-- **v1 status:** `preserved` (including the 3- and 4-element result layouts).
-- **Audit refs:** A3-08, A5-02
+- **v1 status:** `preserved` (including the 3- and 4-element result layouts). Where v0's batch stopped with
+  `TypeError`, v1 raises `aunr_sma.pipeline.StabilityCheckError`, a `TypeError` subclass with a clear message; this
+  case did not occur in the paper data.
+- **Audit refs:** A3-08, A5-02, WP-CORE-05
 
 ### KI-018 — Size statistics: trapezoid normalisation, plain sums, AR binning by equality
 
@@ -476,9 +497,18 @@ Terms:
 - **Effect on published results:** Re-fits cannot be bit-identical across environments. Re-fitting the stored
   validation results in a paper-era environment reproduced every route and accept/reject decision, with best-fit size
   statistics mostly within 1e-4 relative (at most about 1e-3) (reference re-run).
+  Some fits are ill-conditioned (several restarts reach different minima with nearly equal χ²), and for those the
+  last-digit differences are enough to land in another minimum. Re-fitting 241 stored results on the current stack
+  (T3 in [docs/verification.md](docs/verification.md)) kept every route and verdict, but four fits moved by more than
+  1e-3: the red-cutoff fits of Gallagher_2020_Figure_S11a_Green (6.2 %), Zhang_2021_Figure_S2_Red (3.6 %) and
+  Chang_2018_Figure_3_Green (1.1e-3), and Application 1 well F5 (15 %). v0 run on the current stack gives the same
+  numbers as v1, and v0 in the paper-era environment reproduces F5 and Zhang_2021_Figure_S2_Red, so the cause is the
+  platform (1-ulp differences in the Savitzky–Golay output), not the port; Gallagher_2020_Figure_S11a_Green is missed
+  by 2.7 % even by v0 in the paper-era environment. The Fig 4k "Red Cutoff" bar and Application 1 well F5 can
+  therefore shift on any re-fit, with v0 as well as v1. The published figures use the stored results.
 - **v1 status:** `preserved` (loops and operation order kept; v1 is checked bit-for-bit against v0 run in the same
   environment).
-- **Audit refs:** A1-32, A1-33, A4-38
+- **Audit refs:** A1-32, A1-33, A4-38, WP-CORE-08
 
 ### KI-020 — Result objects store some fields under the wrong names
 
@@ -519,7 +549,9 @@ Terms:
   with the default at fit time, so it holds TEM-histogram overlaps, or 'NA' where there is no TEM file.
 - **Effect on published results:** None on the figures, but the stored tables disagree with the paper (A11_Post_Clean:
   0.253 stored, 0.297 in Fig 2i; A4).
-- **v1 status:** `preserved` (paper figures use the projected-normal metric; stored tables are left as they are).
+- **v1 status:** `preserved`. Both metrics are ported: the paper figures use
+  `aunr_sma.analysis.overlap.overlap_with_projected_normal`, and `overlap_with_tem_histogram` reproduces the
+  TEM-histogram overlaps stored in the result files exactly (T1). The stored tables are left as they are.
 - **Audit refs:** A4-01
 
 ### KI-023 — Details of the paper's overlap metric
@@ -536,10 +568,12 @@ Terms:
     raise); 'NA' overlaps (failed fits) are skipped.
 - **Effect on published results:** This defines the published metric. Because the correlation is dropped, even a
   perfect prediction of a correlated population cannot score 1 (the TEM populations are correlated, SI S2 left
-  column); the paper does not say so. Non-zero ties and shape mismatches are not expected in the paper data (all
-  matrices are 46 × 491).
-- **v1 status:** `preserved`.
-- **Audit refs:** A4-02, A4-03, A4-04, A4-05, A4-30, A4-37, A6-20
+  column); the paper does not say so. Because exact ties add 0, two identical populations score 0, not 1. Non-zero
+  ties and shape mismatches are not expected in the paper data (all matrices are 46 × 491).
+- **v1 status:** `preserved` (grid, zero correlation, sequential sums and the tie rule; identical populations still
+  score 0). A shape mismatch raises `ValueError` instead of returning 0 (`fixed-no-result-change`; no paper input has
+  one).
+- **Audit refs:** A4-02, A4-03, A4-04, A4-05, A4-30, A4-37, A6-20, WP-ANALYSIS-02, WP-ANALYSIS-05
 
 ### KI-024 — TEM truths are rounded to 0.1 nm by NumPy via a text round trip
 
@@ -552,11 +586,14 @@ Terms:
   ties round half-to-even on the scaled value: 0.35 → 0.4 and 37.45 → 37.4, where Python's `round` gives 0.3 and 37.5
   (checked). Literature samples without a TEM file keep the unrounded size-table values. `tabulate_results` also
   overwrites `true_values` itself when they are None. In Flow cell 6 (Fig 4l "Multiple Fits") the precedence is
-  reversed (the size table overrides the header); that set holds only literature samples (A6), so the sources agree.
+  reversed (the size table overrides the header, even for high-throughput names); that set holds only literature
+  samples (A6; confirmed while building v1), so the sources agree.
 - **Effect on published results:** The truths in Fig 2e–h and the projected normals behind Fig 2i, 4j–l and S2. Any
   other rounding changes these values.
-- **v1 status:** `preserved` (v1 computes the same numbers directly, with NumPy rounding on float64).
-- **Audit refs:** A4-11, A4-12, A5-18, A6-21
+- **v1 status:** `preserved` (v1 computes the same numbers directly, with NumPy rounding, in the dtype of the TEM file;
+  `aunr_sma.io.tem.round_like_table_header`). It equals v0's text round trip on all 612 TEM statistics in the dataset
+  and on about 406,000 random values, and all 92 stored results with TEM data give identical truths (T1).
+- **Audit refs:** A4-11, A4-12, A5-18, A6-21, WP-ANALYSIS-06
 
 ### KI-025 — TEM particle selection has no size filter
 
@@ -568,9 +605,11 @@ Terms:
   10 < L < 200 and 5 < D < 50 nm). Particles outside the 1 nm grid count in the true mean and SD but fall outside the
   2-D histogram that SI S2 shows as the measured population.
 - **Effect on published results:** Defines the HT truths in Fig 2e–i. The difference from a size-filtered truth is
-  unknown.
-- **v1 status:** `preserved`.
-- **Audit refs:** A4-10
+  unknown. When both keys exist, the `majlen` particles are appended to the `lengths` ones and the aspect ratios are
+  duplicated; no file in the dataset has both keys.
+- **v1 status:** `preserved` (class selection, no size filter). A file with both layouts raises `ValueError`
+  (`fixed-no-result-change`).
+- **Audit refs:** A4-10, WP-ANALYSIS-01
 
 ### KI-026 — TEM files are matched to spectra by substring
 
@@ -593,13 +632,14 @@ Terms:
   `790_nm_on.joblib` in Flow cells 9–10 (42 overlaps, mean 0.3039), not Main cell 64 (A6, measured on the saved
   images). Checked here: re-binning Main cell 64's 41 overlaps into the same 15 bins gives 3 in the 0.33–0.38 bin, and
   the published panel shows 4.
-  `790_nm_on.joblib` holds 47 objects: the 41 plus six others, one of which has an overlap (A6). Which one is
-  **unverified** (the file was not loaded).
-- **Effect on published results:** Fig 2i includes one sample outside the validation set; the mean line (0.304 vs
-  0.302) looks the same. The statistics quoted in the text come from the 41.
-- **v1 status:** `preserved` (both are reproducible: the published panel from `790_nm_on.joblib`, and the 41-sample
-  histogram).
-- **Audit refs:** A6-05
+  `790_nm_on.joblib` holds 47 objects: the 41 plus six others, one of which has an overlap (A6). Loading the file
+  settles which: `C2_nimbus_062521_rnd_1`, overlap 0.3691326438775308, which falls in the 0.33–0.38 bin. Its truth
+  comes from only 11 TEM particles, and PAPER FILES files it under "No true vals".
+- **Effect on published results:** Fig 2i includes one sample outside the validation set; the mean line (0.30387 vs
+  0.30228) looks the same. The statistics quoted in the text come from the 41.
+- **v1 status:** `preserved` (both are reproducible: the published panel from `790_nm_on.joblib`, n = 42, and the
+  41-sample histogram; T1).
+- **Audit refs:** A6-05, WP-ANALYSIS-04
 
 ### KI-028 — One spectrum appears twice in the 41-sample validation set
 
@@ -743,14 +783,19 @@ Terms:
 - **What happens:** The 73-row dataset is shuffled with an unseeded `DataFrame.sample`, and `GridSearchCV`'s default
   5-fold split does not shuffle, so the folds, and every Table S2 value, depend on an unrecorded permutation. Random
   Forest and Gradient Boosting have no `random_state`. For K-neighbours, replicate syntheses with identical inputs give
-  tied neighbours whose order depends on the scikit-learn algorithm and version (effect **unverified**). The
-  permutation can be recovered from the fitted estimators stored in `ML_models.joblib` (e.g. the training rows held by
-  `KNeighborsRegressor`), and all 42 published Table S2 values equal the stored `best_score_` values (A7).
+  tied neighbours whose order could depend on the scikit-learn algorithm and version; in practice scikit-learn 1.9
+  reproduces the stored K-neighbours scores to 5.6e-16 (T4). The permutation can be recovered from the fitted
+  estimators stored in `ML_models.joblib` (e.g. the training rows held by `KNeighborsRegressor`), and all 42 published
+  Table S2 values equal the stored `best_score_` values (A7). Bayesian Ridge scores are platform-dependent: even
+  scikit-learn 1.0.2 on another platform does not reproduce the stored ones exactly (up to 8.5e-4 relative). In v1 the
+  best Diameter Std grid point moves, while the Table S2 value is unchanged at 0.1 %.
 - **Effect on published results:** Re-running the notebook gives different Table S2 values.
-- **v1 status:** `preserved` for Elastic Net, Bayesian Ridge, Kernel Ridge, SVR and K-neighbours (v1 uses the recovered
-  row order; K-neighbours up to tie order); `not-reproducible` bit-for-bit for Random Forest and Gradient Boosting
-  (reproduced statistically with a fixed seed).
-- **Audit refs:** A7-01, A7-05, A7-13
+- **v1 status:** `preserved` for Elastic Net, Bayesian Ridge, Kernel Ridge, SVR, K-neighbours and the Gaussian process:
+  v1 uses the recovered row order (`aunr_sma.workflows.application2.TABLE_S2_ROW_ORDER`) and reproduces the stored
+  per-split CV scores (relative differences from 1.2e-16 to 1.7e-3), the 30 published Table S2 entries of the first
+  five models to 0.1 %, and the notebook's Gaussian-process scores (T4 in [docs/verification.md](docs/verification.md));
+  `not-reproducible` bit-for-bit for Random Forest and Gradient Boosting (reproduced statistically with fixed seeds).
+- **Audit refs:** A7-01, A7-05, A7-13, WP-WORKFLOWS-05
 
 ### KI-040 — Fig 3e–h: the seed set in the notebook does not seed the shuffle
 
@@ -895,9 +940,12 @@ the paper where the code differs from the description.
 
 - **Code:** App2-fig imports `r2_score` but never calls it; the cells between the visible ones (execution counts 28–40)
   are not saved. The claim cannot be checked from the code.
+- **Published panels:** digitised, they give test R² of −0.22, 0.35, 0.60 and 0.29 (length mean, length SD, AR mean,
+  AR SD), so the claim is not supported: only panel g comes close to 0.7, and panel e is below 0. v1 with the published
+  test split and seed 17 gives 0.07, 0.37, 0.69 and 0.35 (T4).
 - **v0 ref:** App2-fig cells 9–12.
 - **v1 status:** `documented-only`.
-- **Audit refs:** A7-10
+- **Audit refs:** A7-10, WP-WORKFLOWS-03
 
 ### KI-053 — Algorithms named in the text vs Tables S1 and S2
 
@@ -1011,8 +1059,11 @@ reference wherever the generating run is missing.
   the dataset; only the 16 aggregates `705_nm_on.joblib` … `855_nm_on.joblib` survive, in
   `Edge_cutoff_data/edge_cutoff_data.zip` (checked). Edge cell 9, which sorts every cutoff, errored in the saved run
   (`cutoffs` not yet defined), and Edge cell 16 appends to `summary_stats` before any cell defines it, so the processed
-  folders come from an unrecorded session. The c = 790 folder was curated differently from its neighbours: five samples
-  present at 800 nm are absent at 790 nm (A6; **unverified**, the aggregates were not loaded).
+  folders come from an unrecorded session. The c = 790 folder was curated differently from its neighbours (A6),
+  confirmed by loading the aggregates: c = 790 holds 41 spectra (the Fig 2 set), c = 780 holds 50 and c = 800 holds 46,
+  and every c = 790 spectrum is in both neighbours. Five spectra present at 800 nm are absent at 790 nm although the
+  800 nm peak gate is stricter: C2_nimbus_062521_rnd_1, Katherinne_Requejo_2018_Figure_3B_Purple,
+  Mbalaha_2019_Figure_3_LightBlue, Murphy_2011_Abstract_Blue and Tong_2017_Figure5a_Magenta.
 - **v0 ref:** Main cells 19–20; Edge cells 9, 16–18.
 - **v1 status:** `documented-only` (Fig 4j is redrawn from the stored aggregates).
 - **Audit refs:** A3-36, A6-07, A6-13, A6-14, A6-15, A6-17
@@ -1041,11 +1092,14 @@ reference wherever the generating run is missing.
     and cell 10 (Application 1 fits) ran after it, so in that session each cell may have fitted the other data set
     held in `spectra` (A5).
   - The input files `Nirvana_data_processed_033021.csv` and `Nirvana_data_processed_033021_amts.csv` are produced by no
-    visible cell (presumably renamed copies of HT-raw outputs; HT-raw cell 26 ran in another session). The stored fits
-    use the 450–1300 nm processing (KI-042).
+    visible cell (HT-raw cell 26 ran in another session). The stored fits use the 450–1300 nm processing (KI-042).
+    While building v1 they were matched to that processing: they equal HT-raw's 450–1300 nm output rounded to 9
+    decimals in every cell (largest raw difference 4.8e-10), because they were re-saved by a spreadsheet program, which
+    also wrote `rNaBH4` as 0.266666667 and edited some headers. The stored fits and Fig 3a–d use these rounded values.
 - **v0 ref:** Main cells 10, 15, 17, 79–91; HT-raw cells 21–31.
-- **v1 status:** `documented-only` (v1 re-fits use the parameters stored in each result object).
-- **Audit refs:** A3-36, A5-08, A5-09, A7-21, A7-22, A7-40
+- **v1 status:** `documented-only` (v1 re-fits use the parameters stored in each result object;
+  `aunr_sma.workflows.plates.unlabeled_ht_run` reproduces the processing, and the stored CSVs remain the inputs).
+- **Audit refs:** A3-36, A5-08, A5-09, A7-21, A7-22, A7-40, WP-WORKFLOWS-01
 
 ### KI-065 — Fig 3i–l inputs: the result folder was sorted by hand
 
@@ -1094,7 +1148,7 @@ reference wherever the generating run is missing.
 - App2-fig and HT-raw: unsaved executions; repeated execution counts.
 - NaBH4-1: cell 14 (SI S6) relies on `fig` from cell 7 and on the undefined `diff`.
 - **Consequence:** running a notebook top to bottom does not reproduce its saved outputs. v1 replaces the notebooks
-  with scripts that have explicit inputs.
+  with library functions that take explicit inputs, called by two figure notebooks that run top to bottom.
 - **v1 status:** `documented-only`.
 - **Audit refs:** A5-10, A5-25, A6-13, A6-14, A6-16, A7-08, A7-09, A7-18, A7-19, A7-37
 
@@ -1106,7 +1160,8 @@ reference wherever the generating run is missing.
   SI S3 but not S1e–g and S2, which use about 10–200 × 5–40 nm. Edge cell 8's plots come from a version without the
   `if show_plot:` guard. The computed values are unchanged (Long Rod overlap 0.60099 in both).
 - **v0 ref:** `AAA.py:6500`, `6619–6682`; Fig1 cell 13; Edge cell 8.
-- **v1 status:** `documented-only` (matching S1/S2 and S3 needs both axis ranges).
+- **v1 status:** `documented-only`. v1 keeps both axis ranges, `S1_S2_LIMITS` (10–200 × 5–40 nm) and `S3_LIMITS`
+  (10–80 × 5–20 nm) in `aunr_sma.analysis.figure_data`; the overlap values are the same in both versions.
 - **Audit refs:** A4-06, A6-01, A6-02, A6-18
 
 ### KI-070 — Panels edited after export
@@ -1126,8 +1181,10 @@ reference wherever the generating run is missing.
 - **SI S8** (hemispherical vs flat tips): no code and no data in the repository (searched). Not reproducible.
 - **SI S4** (experimental vs simulated-from-TEM spectrum): no generating code found (no notebook simulates a spectrum
   from TEM sizes; `TEM_sizes.fit` is a string literal, not code). Not reproducible from v0.
-- **SI S2, rows 1–2**: no generating code (row 3 is Fig1 cell 13). v1 rebuilds S2 from the TEM results and the stored
-  populations.
+- **SI S2, rows 1–2**: no generating code (row 3 is Fig1 cell 13). While building v1 they were identified as
+  B3_Post_Clean and A12_Post_Clean, the only TEM data that match both published colour-bar scales and the blob extents
+  (the author thinks so too); `aunr_sma.analysis.figure_data.si_s2_projection_examples` rebuilds S2 from these TEM results and
+  the stored populations.
 - **Fig 1b and the dotted curves of Fig 1d**: `DF_Full_1_20_2021.joblib` is missing (KI-067). v1 redraws them
   approximately from the profiles file.
 - **Fig 4i**: the source is not recorded (possibly the `Fig_3_predicted_population.pdf` written by
@@ -1155,8 +1212,9 @@ reference wherever the generating run is missing.
   Figure PDFs are written to the working directory under fixed names, so later calls overwrite earlier ones
   (`Fig_4_overlaps.pdf` is rewritten by every `visualize_overlaps` call, 16 times in the Edge notebook; the three S2
   samples overwrite each other).
-- **v1 status:** `documented-only` (v1 keeps v0's per-spectrum file names so that results can be compared with the
-  stored ones; outputs go to an explicit folder).
+- **v1 status:** `preserved` for result files: `aunr_sma.pipeline` saves each result under v0's file name in the
+  `output_dir` it is given, so same-name results still overwrite each other; `run_batch` logs a warning that lists the
+  inputs sharing a name (KI-007). `fixed-no-result-change` for figures: library code writes no files.
 - **Audit refs:** A3-33, A4-07
 
 ---
@@ -1214,11 +1272,13 @@ None of these changes a published number. Unless the entry says otherwise, v1 fi
     600 nm in range.
   - `blue_edge_location` must be an exact wavelength in the data (`list.index`).
   - `find_longitudinal` with a user-supplied threshold can start its extraction at a negative index.
-  - Fit attributes exist only for spectra that pass screening; calling a fit on a rejected object fails.
+  - Fit attributes exist only for spectra that pass screening; calling a fit on a rejected object fails. `fit_frontend`
+    on such an object raises `TypeError` while building the start points (`50 / 'NA'`).
 - **Effect:** No paper input triggers these.
 - **v0 ref:** `AAA.py:210–229`, `305–372`, `412`, `474–493`, `579–620`, `682–699`.
-- **v1 status:** `fixed-no-result-change` (v1 copies the input and raises clear errors).
-- **Audit refs:** A1-05, A1-06, A1-10, A1-11, A1-14, A1-15, A1-19
+- **v1 status:** `fixed-no-result-change` (v1 copies the input and raises clear errors; `fit_frontend` on a rejected
+  spectrum raises `ValueError`).
+- **Audit refs:** A1-05, A1-06, A1-10, A1-11, A1-14, A1-15, A1-19, WP-CORE-04
 
 ### KI-079 — `== None` comparisons on values that may be arrays
 
@@ -1235,7 +1295,10 @@ None of these changes a published number. Unless the entry says otherwise, v1 fi
   overlays and residual plots are therefore shifted for spectra not starting at 401 nm. Fig 1 is unaffected (Long Rod
   starts at 401 nm). `sim()` also sums the population in a pure-Python loop only to print it.
 - **v0 ref:** `AAA.py:485–487`, `1153–1158`, `1251–1320`.
-- **v1 status:** `removed-dead-code` (v1 keeps only the parts of `sim()` that Fig 1c/1d use).
+- **v1 status:** `preserved` for the computation: `AbsorptionDeconvolution.simulate` returns the residual with v0's
+  simulation-grid indexing, so it is misaligned in the same cases. `removed-dead-code` for the rest: the overlay plots,
+  the printed population sum and the AR/sphere branches of `sim()` are not ported (plots are drawn by
+  `aunr_sma.plotting`).
 - **Audit refs:** A1-09, A1-28
 
 ### KI-081 — Silent exception handling
@@ -1258,7 +1321,9 @@ None of these changes a published number. Unless the entry says otherwise, v1 fi
   overlap is computed before the parse, so the projected-normal metric with `true_values=None` raises. Truths exist as a
   dict (constructor), a list (notebooks) and a text header.
 - **v0 ref:** `AAA.py:5965–5986`, `6695–6758`.
-- **v1 status:** `fixed-no-result-change` (v1 computes truths numerically, KI-024; identical values).
+- **v1 status:** `fixed-no-result-change` (v1 computes truths numerically, KI-024; identical values on all 92 stored
+  results with TEM data and all 612 TEM statistics; without TEM data or truths it returns NaNs, as v0's `nan(nan)`
+  header did, and an empty truth list raises `ValueError` where v0 raised `IndexError`).
 - **Audit refs:** A4-12, A4-13, A4-15
 
 ### KI-083 — Aggregation code assumes unique names and relies on string tags
@@ -1267,10 +1332,13 @@ None of these changes a published number. Unless the entry says otherwise, v1 fi
   misalign its tables; `visualize_predictions` (Main cell 81) appends one entry per matching file, with the same risk.
   `visualize_overlaps` assigns objects to subsets by `'650' in fit_description` and by `'rel_std'` in the *first*
   `fit_results` key (dictionary order). The key fallback in `test_spectra_fit` wraps 40 lines in `except KeyError`.
-- **Effect:** None in the paper sets (no duplicate names; one key per object).
+  Main cell 81 tests for `'rel_std'` anywhere in the full file path, so a folder name containing it would change the
+  fit type read.
+- **Effect:** None in the paper sets (no duplicate names; one key per object; no folder name contains `rel_std`).
 - **v0 ref:** `IOC.py:197–310`, `IOC.py:513–536`; Main cell 81.
-- **v1 status:** `documented-only`.
-- **Audit refs:** A3-05, A4-25, A4-27, A4-30
+- **v1 status:** `documented-only`. The Application 1 workflow tests the file name only, and raises on two predictions
+  for the same sample.
+- **Audit refs:** A3-05, A4-25, A4-27, A4-30, WP-WORKFLOWS-04
 
 ### KI-084 — Rows and columns aligned by position
 
@@ -1300,6 +1368,12 @@ None of these changes a published number. Unless the entry says otherwise, v1 fi
 | `import plotly.express` (`IOC.py:20`) | unused, forces a dependency | removed |
 | `open(...)` in `get_plate` | default encoding differs by OS | explicit encoding |
 | Arial font in App2-fig | missing font changes the look | documented |
+| `GaussianProcessRegressor()` (App2-code 7) | default kernel now optimised: every score changes | v0's fixed `C(1) * RBF(1)` |
+| `pd.merge`, non-unique index (HT-raw 23) | pandas ≥ 2 no longer sorts the rows by well | explicit stable sort |
+
+The last two rows were found while building v1; v1 matches the stored values in both cases (T4 and T1 in
+[docs/verification.md](docs/verification.md)). pandas' pre-1.3 float parser, used for the stored inputs, has no
+replacement in pandas 3 (KI-092).
 
 - **v1 status:** `fixed-no-result-change`.
 - **Audit refs:** A1-04, A1-05, A4-24, A4-28, A4-30, A7-16, A7-24, A7-36, A7-41
@@ -1312,8 +1386,13 @@ None of these changes a published number. Unless the entry says otherwise, v1 fi
   estimators. Renaming the modules breaks loading. With a stand-in class the result files load on NumPy 2.5 /
   pandas 3.1 with every array bit-identical; the pandas 1.3 DataFrame needs a small loader shim; `ML_models.joblib`
   does not load on current scikit-learn (reference re-run).
-- **v1 status:** `fixed-no-result-change` for the result files and DataFrames (legacy loader). `ML_models.joblib` is
-  read only in the paper-era environment (KI-039).
+- **v1 status:** `fixed-no-result-change` for the result files and DataFrames: `aunr_sma.legacy.load` maps
+  `Deconvolution_Output` to `aunr_sma.results.DeconvolutionOutput` and `test_spectra_fit` to
+  `aunr_sma.legacy.LegacyTestSpectraFit`, and rebuilds pandas 1.3 DataFrames; every array loads bit-identically.
+  `ML_models.joblib` was read once in the paper-era environment by
+  `verification/legacy_extraction/extract_application2.py`: the recovered row order is the library constant
+  `aunr_sma.workflows.application2.TABLE_S2_ROW_ORDER`, and the stored CV results are reference data of the
+  verification suite. v1 never unpickles scikit-learn objects (KI-039).
 - **Audit refs:** A4-33, A7-14
 
 ### KI-087 — Performance
@@ -1375,11 +1454,12 @@ bugs are listed for completeness; none affects a published result.
 
 ### KI-090 — Unused parts of `Deconvolution_Output`, `TEM_sizes` and `Input_Object`
 
-- **What is removed:** `add_true_vals`, `compare_to_true_vals` (uses an attribute that never exists),
+- **What is removed:** `compare_to_true_vals` (uses an attribute that never exists),
   `show_best_fits` (`pass`), `get_true_vals`, `generate_true_predicted_distributions` (always raises: 851 vs 86
   points), `plot_true_distributions`, `compare_distributions_to_tem`, the AR and sphere branches of
   `calculate_overlap`; the whole `TEM_sizes` class (its `fit` is a string literal, not code; CSV mode is broken); the
   whole `Input_Object` class; 14 unused imports in `IOC.py`; the `'catagory'` branch of `r_squared`.
+  (`add_true_vals` is kept: the notebooks call it to attach true sizes.)
 - **v1 status:** `removed-dead-code`.
 - **Audit refs:** A4-17, A4-18, A4-19, A4-21, A4-22, A4-23, A4-24, A4-29
 
@@ -1398,73 +1478,138 @@ bugs are listed for completeness; none affects a published result.
 - **v1 status:** `removed-dead-code`.
 - **Audit refs:** A5-10, A5-11, A6-26, A6-27, A7-28, A7-33, A7-34, A7-35, A7-36, A7-39
 
+## 6. Found while building v1
+
+These were found while v1 was built and checked against v0 (build findings WP-CORE-…, WP-ANALYSIS-… and
+WP-WORKFLOWS-…; the checks are described in [docs/verification.md](docs/verification.md)). Findings that extend an
+earlier entry were merged into it instead (KI-007, KI-017, KI-019, KI-023, KI-024, KI-025, KI-027, KI-039, KI-052,
+KI-064, KI-078, KI-083); the appendix maps every build finding to its entry. IDs continue the numbering, so this
+section is ordered by ID, not by theme.
+
+### KI-092 — Current pandas parses the spectrum CSVs 1 ulp differently
+
+- **v0 ref:** `AAA.py:189` (`pd.read_csv(self.filepath)`); HT-raw (`Nimbus_033021_full.csv`).
+- **What happens:** The inputs stored in the paper's result files were parsed with pandas' pre-1.3 default float parser
+  ("legacy"): the stored `inputted_spectrum` and `wavelengths` equal `pd.read_csv(..., float_precision='legacy')` bit
+  for bit, not pandas 1.3.5's default parser (reference re-run). pandas 3 has no legacy parser, so v1 reads the same
+  CSVs with values that differ by up to 1 ulp. `Unlabeled_HT_Run_Raw_data/Nimbus_033021_full.csv` was also written
+  from legacy-parsed values (differences up to 3.3e-16); it is not on a paper path.
+- **Effect on published results:** None; the figures are drawn from the stored results. A re-fit from the CSV differs
+  from a re-fit from the stored arrays by about 3e-8 relative. Extends KI-072.
+- **v1 status:** `not-reproducible` (the legacy parser is not available). To reproduce a stored fit exactly, fit the
+  arrays stored in the result object, as the T3 check does.
+- **Audit refs:** WP-CORE-01, WP-WORKFLOWS-02
+
+### KI-093 — Some digitised spectra are not on a 1 nm grid and are interpolated
+
+- **v0 ref:** `AAA.py:210–229` (rounding, then "BIG ISSUE STOPPPPPP" and `interp1d` when the spacing is not 1 nm).
+- **What happens:** Wavelengths are rounded to whole nanometres; if the steps are then not all 1 nm, the spectrum is
+  linearly interpolated onto a 1 nm grid (with a printed warning only). Checked on the dataset, 40 CSVs take this
+  branch: the 12 `Zhang_2021` spectra in `All Spectra Corrected 11_23/`, and in `unlabeled_spec_from_lit/` 10
+  `Leonid_Vigderman_2013` spectra, `Katherinne_Requejo_2017_Figure_1A_Orange` and 17 `Zhang_2021` spectra. Their
+  wavelength columns are not monotonic (some jump back by more than 100 nm), so the fitted curve is an interpolation
+  through re-ordered points.
+- **Effect on published results:** None found: none of these spectra is among the fits used in Fig 2, 3i–l or 4k–l
+  (checked), and Fig 4j leaves out `Zhang_2021` by name. The two stored "Requejo, et al" results of Fig 3i–l come
+  from `Katherinne_Requejo_2017_Figure_2_Green` and `_Figure_2_Red`, not from the interpolated spectrum (KI-007).
+- **v1 status:** `preserved` (same interpolation; v1 logs a warning).
+- **Audit refs:** WP-CORE-06
+
+### KI-094 — `run_fit_on_all` without an output folder fails after fitting
+
+- **v0 ref:** Main cell 4 (`output_filepath = None` default; `joblib.dump(…, output_filepath + prefix + name + …)`).
+- **What happens:** The save step concatenates `None` with a string, so a call without an output folder raises
+  `TypeError` after the fits have run, and the result is lost.
+- **Effect on published results:** None; every saved call passes a folder.
+- **v1 status:** `fixed-no-result-change` (`analyze_spectrum` and `run_fit_on_all` return the result and save nothing
+  when no folder is given).
+- **Audit refs:** WP-CORE-07
+
+### KI-095 — The edge-cutoff archive uses Deflate64, which Python cannot read
+
+- **v0 ref:** dataset file `Edge_cutoff_data/edge_cutoff_data.zip` (Edge cells 16–22 read the extracted files).
+- **What happens:** The 16 aggregates in the archive (6.2 GB) are compressed with Deflate64 (zip method 9). Python's
+  `zipfile` lists them but cannot decompress them, and libarchive's `bsdtar` (3.7) rejects the method as well. Info-ZIP
+  `unzip` 6.0 and 7-Zip extract them (checked with `unzip`; CRCs verified).
+- **Effect on published results:** None; it only affects how the Fig 4j inputs are obtained.
+- **v1 status:** `fixed-no-result-change`. `scripts/download_data.py` extracts the archive with `unzip` or 7-Zip into
+  `Edge_cutoff_data/edge_cutoff_data/`, skipping files already extracted; `fig4j_edge_cutoff()` reads them from there
+  by default and names the extraction command when they are missing.
+- **Audit refs:** WP-ANALYSIS-03
+
 ---
 
 ## Appendix: audit ID → KI entry
 
-Every audit finding (A1-01 … A7-42) is listed with the entry or entries that cover it.
+Every audit finding (A1-01 … A7-42) and every finding of the v1 build (WP-…) is listed with the entry or entries that
+cover it.
 
 <!-- APPENDIX -->
 | Audit | KI | Audit | KI | Audit | KI | Audit | KI |
 |---|---|---|---|---|---|---|---|
-| A1-01 | KI-001 | A2-26 | KI-088 | A4-16 | KI-020 | A6-13 | KI-062, KI-068 |
-| A1-02 | KI-006 | A2-27 | KI-088 | A4-17 | KI-090 | A6-14 | KI-062, KI-068 |
-| A1-03 | KI-007 | A2-28 | KI-088 | A4-18 | KI-090 | A6-15 | KI-062 |
-| A1-04 | KI-085 | A2-29 | KI-014, KI-047 | A4-19 | KI-076, KI-090 | A6-16 | KI-068 |
-| A1-05 | KI-078, KI-085 | A2-30 | KI-088 | A4-20 | KI-030 | A6-17 | KI-062, KI-067 |
-| A1-06 | KI-078 | A3-01 | KI-001 | A4-21 | KI-090 | A6-18 | KI-069 |
-| A1-07 | KI-005, KI-048 | A3-02 | KI-001 | A4-22 | KI-090 | A6-19 | KI-076 |
-| A1-08 | KI-089 | A3-03 | KI-001 | A4-23 | KI-090 | A6-20 | KI-023 |
-| A1-09 | KI-080 | A3-04 | KI-003, KI-048 | A4-24 | KI-085, KI-090 | A6-21 | KI-024 |
-| A1-10 | KI-078 | A3-05 | KI-002, KI-083 | A4-25 | KI-029, KI-083 | A6-22 | KI-081 |
-| A1-11 | KI-078 | A3-06 | KI-004, KI-047 | A4-26 | KI-029 | A6-23 | KI-066, KI-081 |
-| A1-12 | KI-005 | A3-07 | KI-016 | A4-27 | KI-083 | A6-24 | KI-060 |
-| A1-13 | KI-004 | A3-08 | KI-017 | A4-28 | KI-085 | A6-25 | KI-075 |
-| A1-14 | KI-078 | A3-09 | KI-021 | A4-29 | KI-029, KI-090 | A6-26 | KI-091 |
-| A1-15 | KI-078, KI-079 | A3-10 | KI-012 | A4-30 | KI-023, KI-083, KI-085 | A6-27 | KI-091 |
-| A1-16 | KI-038, KI-075, KI-076 | A3-11 | KI-012, KI-016 | A4-31 | KI-001 | A6-28 | KI-020 |
-| A1-17 | KI-074, KI-087 | A3-12 | KI-011 | A4-32 | KI-036 | A6-29 | KI-058 |
-| A1-18 | KI-079, KI-089 | A3-13 | KI-010 | A4-33 | KI-086 | A7-01 | KI-039 |
-| A1-19 | KI-078 | A3-14 | KI-009 | A4-34 | KI-026 | A7-02 | KI-040 |
-| A1-20 | KI-014 | A3-15 | KI-009 | A4-35 | KI-084 | A7-03 | KI-041 |
-| A1-21 | KI-089 | A3-16 | KI-008 | A4-36 | KI-076 | A7-04 | KI-041, KI-053 |
-| A1-22 | KI-018 | A3-17 | KI-044 | A4-37 | KI-023 | A7-05 | KI-039 |
-| A1-23 | KI-089 | A3-18 | KI-020 | A4-38 | KI-019 | A7-06 | KI-053 |
-| A1-24 | KI-089 | A3-19 | KI-088 | A5-01 | KI-033 | A7-07 | KI-051 |
-| A1-25 | KI-089 | A3-20 | KI-018 | A5-02 | KI-017, KI-046 | A7-08 | KI-068 |
-| A1-26 | KI-089 | A3-21 | KI-088 | A5-03 | KI-002 | A7-09 | KI-068 |
-| A1-27 | KI-038 | A3-22 | KI-018 | A5-04 | KI-001 | A7-10 | KI-052 |
-| A1-28 | KI-080, KI-087 | A3-23 | KI-087 | A5-05 | KI-028 | A7-11 | KI-054 |
-| A1-29 | KI-076 | A3-24 | KI-088 | A5-06 | KI-032, KI-050 | A7-12 | KI-055 |
-| A1-30 | KI-089 | A3-25 | KI-088 | A5-07 | KI-031 | A7-13 | KI-039 |
-| A1-31 | KI-010 | A3-26 | KI-088 | A5-08 | KI-049, KI-060, KI-064 | A7-14 | KI-086 |
-| A1-32 | KI-019 | A3-27 | KI-088 | A5-09 | KI-064 | A7-15 | KI-072 |
-| A1-33 | KI-019 | A3-28 | KI-088 | A5-10 | KI-068, KI-091 | A7-16 | KI-085 |
-| A1-34 | KI-072 | A3-29 | KI-088 | A5-11 | KI-091 | A7-17 | KI-066 |
-| A1-35 | KI-008 | A3-30 | KI-088 | A5-12 | KI-034 | A7-18 | KI-067, KI-068 |
-| A2-01 | KI-013 | A3-31 | KI-015 | A5-13 | KI-034 | A7-19 | KI-059, KI-068 |
-| A2-02 | KI-010 | A3-32 | KI-035, KI-077 | A5-14 | KI-077 | A7-20 | KI-042 |
-| A2-03 | KI-009 | A3-33 | KI-073 | A5-15 | KI-026 | A7-21 | KI-042, KI-064 |
-| A2-04 | KI-035 | A3-34 | KI-049 | A5-16 | KI-035 | A7-22 | KI-064, KI-084 |
-| A2-05 | KI-015 | A3-35 | KI-037 | A5-17 | KI-076 | A7-23 | KI-042 |
-| A2-06 | KI-009, KI-021 | A3-36 | KI-060, KI-061, KI-062, KI-063, KI-064 | A5-18 | KI-024 | A7-24 | KI-085 |
-| A2-07 | KI-044 | A3-37 | KI-081 | A5-19 | KI-070 | A7-25 | KI-081 |
-| A2-08 | KI-012, KI-045 | A3-38 | KI-013 | A5-20 | KI-058, KI-075 | A7-26 | KI-067 |
-| A2-09 | KI-008 | A3-39 | KI-014, KI-047 | A5-21 | KI-074 | A7-27 | KI-059 |
-| A2-10 | KI-008 | A3-40 | KI-009 | A5-22 | KI-087 | A7-28 | KI-091 |
-| A2-11 | KI-087 | A4-01 | KI-022 | A5-23 | KI-081 | A7-29 | KI-074 |
-| A2-12 | KI-088 | A4-02 | KI-023 | A5-24 | KI-016 | A7-30 | KI-075 |
-| A2-13 | KI-088 | A4-03 | KI-023 | A5-25 | KI-068 | A7-31 | KI-067 |
-| A2-14 | KI-088 | A4-04 | KI-023 | A6-01 | KI-069 | A7-32 | KI-059 |
-| A2-15 | KI-088 | A4-05 | KI-023 | A6-02 | KI-069 | A7-33 | KI-091 |
-| A2-16 | KI-088 | A4-06 | KI-069 | A6-03 | KI-067, KI-071 | A7-34 | KI-075, KI-091 |
-| A2-17 | KI-088 | A4-07 | KI-073, KI-075 | A6-04 | KI-038, KI-056 | A7-35 | KI-091 |
-| A2-18 | KI-088 | A4-08 | KI-076 | A6-05 | KI-027 | A7-36 | KI-085, KI-091 |
-| A2-19 | KI-088 | A4-09 | KI-076 | A6-06 | KI-061 | A7-37 | KI-068 |
-| A2-20 | KI-071, KI-088 | A4-10 | KI-025 | A6-07 | KI-062 | A7-38 | KI-084 |
-| A2-21 | KI-088 | A4-11 | KI-024 | A6-08 | KI-001 | A7-39 | KI-091 |
-| A2-22 | KI-088 | A4-12 | KI-024, KI-082 | A6-09 | KI-001 | A7-40 | KI-064 |
-| A2-23 | KI-088 | A4-13 | KI-082 | A6-10 | KI-063 | A7-41 | KI-085 |
-| A2-24 | KI-088 | A4-14 | KI-079 | A6-11 | KI-037 | A7-42 | KI-002, KI-043 |
-| A2-25 | KI-088 | A4-15 | KI-082 | A6-12 | KI-036 |  |  |
+| A1-01 | KI-001 | A3-01 | KI-001 | A4-26 | KI-029 | A6-28 | KI-020 |
+| A1-02 | KI-006 | A3-02 | KI-001 | A4-27 | KI-083 | A6-29 | KI-058 |
+| A1-03 | KI-007 | A3-03 | KI-001 | A4-28 | KI-085 | A7-01 | KI-039 |
+| A1-04 | KI-085 | A3-04 | KI-003, KI-048 | A4-29 | KI-029, KI-090 | A7-02 | KI-040 |
+| A1-05 | KI-078, KI-085 | A3-05 | KI-002, KI-083 | A4-30 | KI-023, KI-083, KI-085 | A7-03 | KI-041 |
+| A1-06 | KI-078 | A3-06 | KI-004, KI-047 | A4-31 | KI-001 | A7-04 | KI-041, KI-053 |
+| A1-07 | KI-005, KI-048 | A3-07 | KI-016 | A4-32 | KI-036 | A7-05 | KI-039 |
+| A1-08 | KI-089 | A3-08 | KI-017 | A4-33 | KI-086 | A7-06 | KI-053 |
+| A1-09 | KI-080 | A3-09 | KI-021 | A4-34 | KI-026 | A7-07 | KI-051 |
+| A1-10 | KI-078 | A3-10 | KI-012 | A4-35 | KI-084 | A7-08 | KI-068 |
+| A1-11 | KI-078 | A3-11 | KI-012, KI-016 | A4-36 | KI-076 | A7-09 | KI-068 |
+| A1-12 | KI-005 | A3-12 | KI-011 | A4-37 | KI-023 | A7-10 | KI-052 |
+| A1-13 | KI-004 | A3-13 | KI-010 | A4-38 | KI-019 | A7-11 | KI-054 |
+| A1-14 | KI-078 | A3-14 | KI-009 | A5-01 | KI-033 | A7-12 | KI-055 |
+| A1-15 | KI-078, KI-079 | A3-15 | KI-009 | A5-02 | KI-017, KI-046 | A7-13 | KI-039 |
+| A1-16 | KI-038, KI-075, KI-076 | A3-16 | KI-008 | A5-03 | KI-002 | A7-14 | KI-086 |
+| A1-17 | KI-074, KI-087 | A3-17 | KI-044 | A5-04 | KI-001 | A7-15 | KI-072 |
+| A1-18 | KI-079, KI-089 | A3-18 | KI-020 | A5-05 | KI-028 | A7-16 | KI-085 |
+| A1-19 | KI-078 | A3-19 | KI-088 | A5-06 | KI-032, KI-050 | A7-17 | KI-066 |
+| A1-20 | KI-014 | A3-20 | KI-018 | A5-07 | KI-031 | A7-18 | KI-067, KI-068 |
+| A1-21 | KI-089 | A3-21 | KI-088 | A5-08 | KI-049, KI-060, KI-064 | A7-19 | KI-059, KI-068 |
+| A1-22 | KI-018 | A3-22 | KI-018 | A5-09 | KI-064 | A7-20 | KI-042 |
+| A1-23 | KI-089 | A3-23 | KI-087 | A5-10 | KI-068, KI-091 | A7-21 | KI-042, KI-064 |
+| A1-24 | KI-089 | A3-24 | KI-088 | A5-11 | KI-091 | A7-22 | KI-064, KI-084 |
+| A1-25 | KI-089 | A3-25 | KI-088 | A5-12 | KI-034 | A7-23 | KI-042 |
+| A1-26 | KI-089 | A3-26 | KI-088 | A5-13 | KI-034 | A7-24 | KI-085 |
+| A1-27 | KI-038 | A3-27 | KI-088 | A5-14 | KI-077 | A7-25 | KI-081 |
+| A1-28 | KI-080, KI-087 | A3-28 | KI-088 | A5-15 | KI-026 | A7-26 | KI-067 |
+| A1-29 | KI-076 | A3-29 | KI-088 | A5-16 | KI-035 | A7-27 | KI-059 |
+| A1-30 | KI-089 | A3-30 | KI-088 | A5-17 | KI-076 | A7-28 | KI-091 |
+| A1-31 | KI-010 | A3-31 | KI-015 | A5-18 | KI-024 | A7-29 | KI-074 |
+| A1-32 | KI-019 | A3-32 | KI-035, KI-077 | A5-19 | KI-070 | A7-30 | KI-075 |
+| A1-33 | KI-019 | A3-33 | KI-073 | A5-20 | KI-058, KI-075 | A7-31 | KI-067 |
+| A1-34 | KI-072 | A3-34 | KI-049 | A5-21 | KI-074 | A7-32 | KI-059 |
+| A1-35 | KI-008 | A3-35 | KI-037 | A5-22 | KI-087 | A7-33 | KI-091 |
+| A2-01 | KI-013 | A3-36 | KI-060, KI-061, KI-062, KI-063, KI-064 | A5-23 | KI-081 | A7-34 | KI-075, KI-091 |
+| A2-02 | KI-010 | A3-37 | KI-081 | A5-24 | KI-016 | A7-35 | KI-091 |
+| A2-03 | KI-009 | A3-38 | KI-013 | A5-25 | KI-068 | A7-36 | KI-085, KI-091 |
+| A2-04 | KI-035 | A3-39 | KI-014, KI-047 | A6-01 | KI-069 | A7-37 | KI-068 |
+| A2-05 | KI-015 | A3-40 | KI-009 | A6-02 | KI-069 | A7-38 | KI-084 |
+| A2-06 | KI-009, KI-021 | A4-01 | KI-022 | A6-03 | KI-067, KI-071 | A7-39 | KI-091 |
+| A2-07 | KI-044 | A4-02 | KI-023 | A6-04 | KI-038, KI-056 | A7-40 | KI-064 |
+| A2-08 | KI-012, KI-045 | A4-03 | KI-023 | A6-05 | KI-027 | A7-41 | KI-085 |
+| A2-09 | KI-008 | A4-04 | KI-023 | A6-06 | KI-061 | A7-42 | KI-002, KI-043 |
+| A2-10 | KI-008 | A4-05 | KI-023 | A6-07 | KI-062 | WP-CORE-01 | KI-092 |
+| A2-11 | KI-087 | A4-06 | KI-069 | A6-08 | KI-001 | WP-CORE-02 | KI-007 |
+| A2-12 | KI-088 | A4-07 | KI-073, KI-075 | A6-09 | KI-001 | WP-CORE-03 | KI-007 |
+| A2-13 | KI-088 | A4-08 | KI-076 | A6-10 | KI-063 | WP-CORE-04 | KI-078 |
+| A2-14 | KI-088 | A4-09 | KI-076 | A6-11 | KI-037 | WP-CORE-05 | KI-017 |
+| A2-15 | KI-088 | A4-10 | KI-025 | A6-12 | KI-036 | WP-CORE-06 | KI-093 |
+| A2-16 | KI-088 | A4-11 | KI-024 | A6-13 | KI-062, KI-068 | WP-CORE-07 | KI-094 |
+| A2-17 | KI-088 | A4-12 | KI-024, KI-082 | A6-14 | KI-062, KI-068 | WP-CORE-08 | KI-019 |
+| A2-18 | KI-088 | A4-13 | KI-082 | A6-15 | KI-062 | WP-ANALYSIS-01 | KI-025 |
+| A2-19 | KI-088 | A4-14 | KI-079 | A6-16 | KI-068 | WP-ANALYSIS-02 | KI-023 |
+| A2-20 | KI-071, KI-088 | A4-15 | KI-082 | A6-17 | KI-062, KI-067 | WP-ANALYSIS-03 | KI-095 |
+| A2-21 | KI-088 | A4-16 | KI-020 | A6-18 | KI-069 | WP-ANALYSIS-04 | KI-027 |
+| A2-22 | KI-088 | A4-17 | KI-090 | A6-19 | KI-076 | WP-ANALYSIS-05 | KI-023 |
+| A2-23 | KI-088 | A4-18 | KI-090 | A6-20 | KI-023 | WP-ANALYSIS-06 | KI-024 |
+| A2-24 | KI-088 | A4-19 | KI-076, KI-090 | A6-21 | KI-024 | WP-WORKFLOWS-01 | KI-064 |
+| A2-25 | KI-088 | A4-20 | KI-030 | A6-22 | KI-081 | WP-WORKFLOWS-02 | KI-092 |
+| A2-26 | KI-088 | A4-21 | KI-090 | A6-23 | KI-066, KI-081 | WP-WORKFLOWS-03 | KI-052 |
+| A2-27 | KI-088 | A4-22 | KI-090 | A6-24 | KI-060 | WP-WORKFLOWS-04 | KI-083 |
+| A2-28 | KI-088 | A4-23 | KI-090 | A6-25 | KI-075 | WP-WORKFLOWS-05 | KI-039 |
+| A2-29 | KI-014, KI-047 | A4-24 | KI-085, KI-090 | A6-26 | KI-091 |  |  |
+| A2-30 | KI-088 | A4-25 | KI-029, KI-083 | A6-27 | KI-091 |  |  |
 <!-- /APPENDIX -->

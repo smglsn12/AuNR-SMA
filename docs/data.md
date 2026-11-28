@@ -14,12 +14,27 @@ uv run scripts/download_data.py --output /path/to/data  # anywhere else
 export AUNR_SMA_DATA=/path/to/data                      # then tell the package where it is
 ```
 
-The folder holds 1,730 files, about 4.4 GB. The script mirrors it, then checks every file listed in
-[`data_manifest.csv`](../data_manifest.csv) for presence, size and SHA-256, and exits with an error
-if anything differs. Re-running it resumes an interrupted download; files that already exist are
-skipped, so delete a file that fails verification before re-running. `--skip-verify` skips the
-check. Google Drive sometimes refuses large downloads for a while ("too many users have viewed or
+The folder holds 1,730 files, 4.34 GB (4,335,418,929 bytes). The script mirrors it, then checks
+every file listed in [`data_manifest.csv`](../data_manifest.csv) for presence, size and SHA-256, and
+exits with an error if anything differs. Re-running it resumes an interrupted download; files that
+already exist are skipped, so delete a file that fails verification before re-running. If every
+listed file is already present with the right size, the script does not contact Google Drive at
+all and only verifies (`--force-download` contacts it anyway); `--skip-verify` skips the check.
+Google Drive sometimes refuses large downloads for a while ("too many users have viewed or
 downloaded this file"); wait and re-run.
+
+Finally the script extracts the Fig 4j aggregates from `Edge_cutoff_data/edge_cutoff_data.zip`
+into `Edge_cutoff_data/edge_cutoff_data/` (6.2 GB more; `--no-extract` skips this). The archive
+uses Deflate64 compression, which Python's `zipfile` cannot read, so the script calls `unzip`
+(Info-ZIP, installed on macOS and most Linux systems) or, failing that, 7-Zip (`7z`, `7zz` or
+`7za`); `bsdtar` cannot read Deflate64. Files already extracted with the right size are skipped.
+Without either tool, the script prints the command to run and exits with an error. To extract by
+hand:
+
+```bash
+unzip -o "$AUNR_SMA_DATA/Edge_cutoff_data/edge_cutoff_data.zip" \
+      -d "$AUNR_SMA_DATA/Edge_cutoff_data/edge_cutoff_data"
+```
 
 `aunr_sma.config.data_dir()` finds the dataset from an explicit argument, then the `AUNR_SMA_DATA`
 environment variable, then `./data` in the working directory.
@@ -54,9 +69,7 @@ Notebook abbreviations (all in tag [v0.0.0](https://github.com/smglsn12/AuNR-SMA
 `raw_data_analysis_unlabeled_HT_run.ipynb`.
 
 Stored fit results (`.joblib`) are pickled v0 `Deconvolution_Output` objects, or lists of them for
-spectra whose fit was uncertain. Sizes are as downloaded (decimal MB).
-
-<!-- TODO(integration): fill the "pending" sizes and the total from data_manifest.csv. -->
+spectra whose fit was uncertain. Sizes are as downloaded, in decimal units (1 MB = 10⁶ bytes).
 
 ### Folders
 
@@ -71,10 +84,10 @@ spectra whose fit was uncertain. Sizes are as downloaded (decimal MB).
 | `TEM_Results/` | TEM size measurements: 64 `.mat` files (HT and manually measured samples, e.g. `A7_070721.mat`, `Long Rod.mat`), 38 CSV and 4 XLSX files for literature samples (`Murphy_Run_*`, `Sizes_Katy_*`), and a `README.txt` (`H1_Post_Clean` is actually well G7). | Main (cells 002, 004: attached to each fit) | truth values in Fig 2 and 4j–l; needed to regenerate the validation fits (stored fits already contain them) | 11.9 MB |
 | `Nimbus_033021_fits/` | 44 fits of the unlabelled 03/31/2021 HT plate (Application 1). | Main (cell 079) | Fig 3a–d (via `Spectra_amts_predicted_sizes.joblib`) | 86 MB |
 | `unlabeled_spec_from_lit/` | Digitised literature spectra, one sub-folder per source article, split into `No Size Information/` (501 CSVs, the Application 3 inputs), `Complete Size Information/` and similar; plus a zip of the same tree. | Main (cell 012) | Fig 3i–l (inputs) | 22 MB |
-| `unlabeled_spectra_fits/` | Fits of the literature spectra without size information: 113 accepted fits, and 35 uncertain fits moved by hand into `fit_uncertian/`. | Main (cells 037–050) | Fig 3i–l | pending |
+| `unlabeled_spectra_fits/` | Fits of the literature spectra without size information: 113 accepted fits, and 35 uncertain fits moved by hand into `fit_uncertian/`. | Main (cells 037–050) | Fig 3i–l | 301 MB |
 | `Application_2_data/` | `ML_models.joblib` (the fitted `GridSearchCV` objects), `Nimbus_070721_labeled_HT_Run.csv` (labelled HT validation run) and `Spectra_amts_predicted_sizes.joblib` (reagent amounts and predicted sizes). | App2 | Tables S1–S2, Fig 3e–h | 8.2 MB |
 | `Unlabeled_HT_Run_Raw_data/` | Raw NIRVANA spectra exports and NIMBUS input sheets of the 03/31/2021 HT plate, recipe notes, and the processed spectra. | HT-raw | inputs of Fig 3a–d (and so of Application 2) | 20 MB |
-| `Validation_HT_Run_data/` | The 07/07/2021 HT validation plate: NIMBUS input sheet, spectra before cleaning (`Nimbus_070721_pre_clean.csv`) and the merged amounts-and-spectra tables `Fact*.csv`. | HT-val | SI Fig S9 | pending |
+| `Validation_HT_Run_data/` | The 07/07/2021 HT validation plate: NIMBUS input sheet, spectra before cleaning (`Nimbus_070721_pre_clean.csv`) and the merged amounts-and-spectra tables `Fact*.csv`. | HT-val | SI Fig S9 | 6.7 MB |
 | `NaBH4_in_diglyme_experiments/` | NIRVANA exports, NIMBUS inputs and processed spectra of the NaBH4 stock-batch test. | NaBH4-1 | SI Fig S6 | 4.4 MB |
 | `NaBH4_in_diglyme_experiments_2/` | NIRVANA exports and processed spectra of the fresh vs aged (24 h) NaBH4-in-diglyme test. | NaBH4-2 | SI Fig S5 | 18 MB |
 
@@ -83,12 +96,12 @@ spectra whose fit was uncertain. Sizes are as downloaded (decimal MB).
 | File | Contents | v0 notebook | Paper figure / table | Size |
 |---|---|---|---|---|
 | `790_nm_on.joblib` | 47 validation fits that pass the filters: the paper's 41 plus 6 others. No cell in the repository creates it (see below). | Flow (cells 6–7), Edge (cell 10) | Fig 2i (the published histogram), Fig 4k (blue bar), Fig 4l (one-fit bar), SI Fig S3 | 377 MB |
-| `Size DF Corrections 11_23.csv` | Reported size statistics (true values) of the literature validation samples. | Main (cell 002), Edge, Flow | truth values in Fig 2 and 4j–l | pending |
-| `Long Rod.csv` | Spectrum of the manually measured long-rod sample (also in `All Spectra Corrected 11_23/`). | Fig1 | Fig 1c–d, 2a, SI Fig S1 | pending |
-| `Nirvana_data_processed_033021.csv` | Processed spectra of the 95 wells of the unlabelled 03/31/2021 HT plate. | Main (cell 008) | input of the Fig 3a–d fits | pending |
-| `Nirvana_data_processed_033021_amts.csv` | The same wells with their reagent amounts. | Main (cell 083) | Fig 3a–d | pending |
-| `Spectra_amts_predicted_sizes.joblib` | Pickled DataFrame of reagent amounts and predicted sizes per well (also in `Application_2_data/`). | Main (cell 090), App2 | Fig 3a–d, Fig 3e–h, Table S2 | pending |
-| `Nimbus_070721_post_clean_use.csv` | Spectra of the 07/07/2021 HT validation plate after cleaning. | Main (cells 015, 017) | input of the HT validation fits in Fig 2 | pending |
+| `Size DF Corrections 11_23.csv` | Reported size statistics (true values) of the literature validation samples. | Main (cell 002), Edge, Flow | truth values in Fig 2 and 4j–l | 14 kB |
+| `Long Rod.csv` | Spectrum of the manually measured long-rod sample (also in `All Spectra Corrected 11_23/`). | Fig1 | Fig 1c–d, 2a, SI Fig S1 | 11 kB |
+| `Nirvana_data_processed_033021.csv` | Processed spectra of the 95 wells of the unlabelled 03/31/2021 HT plate. | Main (cell 008) | input of the Fig 3a–d fits | 745 kB |
+| `Nirvana_data_processed_033021_amts.csv` | The same wells with their reagent amounts. | Main (cell 083) | Fig 3a–d | 748 kB |
+| `Spectra_amts_predicted_sizes.joblib` | Pickled DataFrame of reagent amounts and predicted sizes per well (also in `Application_2_data/`). | Main (cell 090), App2 | Fig 3a–d, Fig 3e–h, Table S2 | 687 kB |
+| `Nimbus_070721_post_clean_use.csv` | Spectra of the 07/07/2021 HT validation plate after cleaning. | Main (cells 015, 017) | input of the HT validation fits in Fig 2 | 329 kB |
 
 ### `edge_cutoff_data.zip`
 
@@ -100,7 +113,10 @@ them as `<c+5>_nm_on.joblib`.
 plots, for each file, the mean overlap and the number of the fits made with the variable cut-off
 (fits made with the 650 nm procedure are left out).
 
-<!-- TODO(integration): say where v1 expects the extracted files once the edge-cut-off API is final. -->
+v1 expects the extracted files in `Edge_cutoff_data/edge_cutoff_data/` inside the dataset folder,
+where `scripts/download_data.py` puts them: `aunr_sma.analysis.figure_data.fig4j_edge_cutoff()` reads
+them from there unless it is given another folder, and its error message gives the extraction
+command when they are missing.
 
 | File | Size (bytes) | File | Size (bytes) |
 |---|---:|---|---:|
@@ -113,8 +129,9 @@ plots, for each file, the mean overlap and the number of the fits made with the 
 | `765_nm_on.joblib` | 393,970,754 | `845_nm_on.joblib` | 345,310,100 |
 | `775_nm_on.joblib` | 387,319,445 | `855_nm_on.joblib` | 343,644,626 |
 
-Total 6,192,573,789 bytes uncompressed. Extract the archive outside the dataset folder if you want
-`scripts/make_data_manifest.py` to describe the download only.
+Total 6,192,573,789 bytes uncompressed. `scripts/make_data_manifest.py` lists every file under the
+dataset folder, so move `Edge_cutoff_data/edge_cutoff_data/` aside before regenerating the manifest;
+the download script's verification ignores files that are not in the manifest.
 
 ## Provenance caveats
 

@@ -19,7 +19,10 @@ creates the GitHub Release. Nothing is published to PyPI.
      ```
 
      The `## [X.Y.Z]` section becomes the release notes, so links in it must be absolute.
-   - Run the data regression tests locally (`AUNR_SMA_DATA=... uv run pytest`); CI cannot.
+   - Run the reproduction suite, which needs the dataset (`AUNR_SMA_DATA=... uv run pytest
+     verification`, or the manual "Verify v1 reproduction" workflow). If the release deliberately
+     changes results, the suite is expected to fail: record the change in `CHANGELOG.md` and
+     `KNOWN_ISSUES.md` and update the affected golden values ([verification.md](verification.md)).
 
 2. **Open a pull request from `dev` into `main`** with the label `release`. Wait for CI to pass and
    for review.

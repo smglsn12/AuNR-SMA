@@ -168,7 +168,8 @@ def round_and_regrid(
     wavelengths, absorbance : numpy.ndarray
         On a 1 nm grid.
     interpolated : bool
-        Whether linear interpolation was needed (no paper CSV needs it).
+        Whether linear interpolation was needed (40 dataset CSVs need it; none of
+        them reaches a paper figure, KI-093).
 
     Examples
     --------
