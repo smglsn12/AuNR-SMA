@@ -1,0 +1,49 @@
+Minimal mechanical patch that lets the v0.0.0 fitting code run on the locked modern stack
+(Python 3.12, numpy 2.5, pandas 3.1, scipy 1.18, numba 0.68). Used only by the T2 equivalence
+harness (verification/run_equivalence.py); it never changes what v0 computes.
+
+Apply to AuNR_Automated_Analysis.py from `git archive v0.0.0` AFTER converting its CRLF line
+endings to LF (Python reads both identically): `git apply -p1 v0_modern.patch`.
+
+Every hunk adds a "# T2 patch:" comment line in the code and states its reason after "WHY:".
+  1. L190  `.values` -> `.to_numpy(copy=True)`: same values, writable (pandas copy-on-write).
+  2. L5801/L5802/L5835  `np.trapz` -> `np.trapezoid`: identical algorithm, renamed in numpy 2.
+Nothing else is patched. Runtime shims that do not touch v0's source (profile-path redirection,
+non-interactive matplotlib, a stub for the `tabulate` printing package when it is not installed)
+are applied by verification/v0_runtime.py and documented in verification/README.md.
+
+--- a/AuNR_Automated_Analysis.py
++++ b/AuNR_Automated_Analysis.py
+@@ -187,7 +187,8 @@ WHY: pandas >= 3 copy-on-write: Series.values is read-only, and v0 rounds the wavelengths in place (L211).
+         # load the spectrum from csv
+         if type(self.filepath) == str: # this block loads the spectrum if the spectrum has been provided via a filepath
+             self.data = pd.read_csv(self.filepath)
+-            self.wavelengths = self.data.iloc[:,0].values  # wavelength values
++            # T2 patch: pandas >= 3 copy-on-write makes .values read-only; L211 rounds it in place
++            self.wavelengths = self.data.iloc[:,0].to_numpy(copy=True)  # wavelength values
+             # print(self.wavelengths)
+             self.intens = self.data.iloc[:, 1].values - min(self.data.iloc[:, 1].values)  # intensities and
+             # baseline subtraction
+@@ -5798,8 +5799,10 @@ WHY: numpy >= 2.4 has no np.trapz; np.trapezoid has the same body (whitespace-only diff vs numpy 1.21.5).
+             length_distribution.append(sum(length))
+         for diameter in self.population_matrix:
+             diameter_distribution.append(sum(diameter))
+-        normalize_length = np.trapz(y=length_distribution, x=self.long_dims)
+-        normalize_diameter = np.trapz(y=diameter_distribution, x=self.short_dims)
++        # T2 patch: numpy >= 2.4 removed np.trapz; np.trapezoid is the same code
++        normalize_length = np.trapezoid(y=length_distribution, x=self.long_dims)
++        # T2 patch: numpy >= 2.4 removed np.trapz; np.trapezoid is the same code
++        normalize_diameter = np.trapezoid(y=diameter_distribution, x=self.short_dims)
+ 
+         self.normal_length_distribution = length_distribution / normalize_length
+         self.normal_diameter_distribution = diameter_distribution / normalize_diameter
+@@ -5832,7 +5835,8 @@ WHY: numpy >= 2.4 has no np.trapz (as above).
+         ar_dist = compute_ar_dist(self.ars, ar_matrix,self.population_matrix)
+         ar_values_long_useful = np.arange(150, 1001, 1)
+ 
+-        normalize_ar = np.trapz(y=ar_dist, x=ar_values_long_useful)
++        # T2 patch: numpy >= 2.4 removed np.trapz; np.trapezoid is the same code
++        normalize_ar = np.trapezoid(y=ar_dist, x=ar_values_long_useful)
+         # plt.plot(ar_values_long, ar_dist / normalize_ar)
+         # print(np.trapz(y=ar_dist / normalize_ar, x=ar_values_long))
+         # plt.show()
