@@ -197,6 +197,71 @@ def test_si_s4():
     assert ax.get_title() == "Recration From Simualtions Using Measured Sizes"
 
 
+def test_si_s7_follows_v0_fit_jakob_styling():
+    wavelengths = np.arange(401, 1301)
+    rods = np.exp(-(((wavelengths - 785) / 60) ** 2))
+    spheres = 0.5 * np.exp(-(((wavelengths - 525) / 40) ** 2))
+    growth = 0.18 * np.linspace(1, 0, len(wavelengths))
+    total = rods + spheres + growth
+    recreation = si_extra.SpheresGrowthRecreation(
+        "toy",
+        wavelengths,
+        total / total.max(),
+        total / total.max(),
+        rods,
+        spheres,
+        growth,
+        0.5,
+        0.18,
+        (25.0, 4.0, 1.2, 0.2, 0.5),
+        (70.0, 9.0, 20.0, 3.0, 0.5),
+        (33.0, 8.7, 9.6, 2.5, 0.7),
+        True,
+    )
+    ax = si.plot_si_s7(recreation)
+    lines = ax.lines
+    assert [line.get_label() for line in lines] == [
+        "Prediction",
+        "Sample",
+        "Pure Spheres",
+        "Pure Rods",
+        "Growth Solution",
+    ]
+    assert [line.get_color() for line in lines] == [
+        "#1f77b4",
+        "red",
+        "darkorange",
+        "black",
+        "purple",
+    ]
+    assert [line.get_linestyle() for line in lines] == ["-", "-", "--", "--", "--"]
+    assert [line.get_linewidth() for line in lines] == [4, 4, 3, 3, 3]
+    assert ax.get_title() == "Predicted VS Sample"
+    assert ax.title.get_fontsize() == 28
+    assert ax.xaxis.label.get_fontsize() == ax.yaxis.label.get_fontsize() == 22
+    assert ax.get_ylabel() == "Absorbance"
+    assert ax.get_legend().get_texts()[0].get_fontsize() == 16
+    assert tuple(ax.figure.get_size_inches()) == (7.0, 6.0)
+    np.testing.assert_array_equal(lines[3].get_ydata(), rods)
+
+
+def test_si_s8_published_styling():
+    wavelengths = np.linspace(300.0, 1850.0, 129)
+    spherical = 1e-14 * np.exp(-(((wavelengths - 650) / 20) ** 2))
+    flat = 1.5e-14 * np.exp(-(((wavelengths - 705) / 20) ** 2))
+    ax = si.plot_si_s8(si_extra.TipGeometrySpectra(wavelengths, spherical, flat, 24.0, 56.988))
+    assert [line.get_label() for line in ax.lines] == ["Spherical Tips", "Flat Tips"]
+    assert [line.get_color() for line in ax.lines] == ["#1f77b4", "red"]
+    assert ax.get_xlim() == (400, 1000)
+    assert ax.get_title() == "Tip Geometry Comparison"
+    assert ax.title.get_fontsize() == 18
+    assert ax.xaxis.label.get_fontsize() == ax.yaxis.label.get_fontsize() == 16
+    assert ax.get_ylabel() == "Absorbance"
+    assert ax.get_legend().get_texts()[0].get_fontsize() == 14
+    assert tuple(ax.figure.get_size_inches()) == (6.9, 5.8)
+    np.testing.assert_array_equal(ax.lines[1].get_ydata(), flat)  # m^2, unscaled
+
+
 def test_si_s5_and_s6():
     wavelengths = np.arange(450.0, 1150.0)
     traces = [Trace(label, wavelengths, np.linspace(0, 1, 700)) for label in ("a", "b")]

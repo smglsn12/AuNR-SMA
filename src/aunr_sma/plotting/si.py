@@ -1,4 +1,4 @@
-"""Supporting Information figures S1-S6 and S9.
+"""Supporting Information figures S1-S7 and S9.
 
 Each function reproduces the v0 plotting code of its panel (figure size, font sizes,
 line widths, colours, limits), draws on the axes it is given (or on a new figure of
@@ -18,7 +18,11 @@ S2          :func:`plot_si_s2`                 three rows of :func:`plot_populat
 S3          :func:`plot_si_s3`                 Edge-cutoff notebook cells 14-15
 S4          :func:`plot_si_s4`                 none (rebuilt from the published panel)
 S5          :func:`plot_si_s5`                 NaBH4_in_diglyme_experiments_2 cell 12
+                                               (other samples, KI-097)
 S6          :func:`plot_si_s6`                 NaBH4_in_diglyme_experiments cell 14
+S7          :func:`plot_si_s7`                 ``fit_jakob_sphere_method`` show_plot
+                                               (rebuilt approximately)
+S8          :func:`plot_si_s8`                 none (rebuilt from the authors' simulations)
 S9          :func:`plot_si_s9`                 HT validation notebook cells 7-8
 ==========  =================================  ==========================================
 """
@@ -39,7 +43,11 @@ from aunr_sma.analysis.figure_data import (
     S1_S2_LIMITS,
     OverlapIllustration,
 )
-from aunr_sma.analysis.si_extra import SpectrumComparison
+from aunr_sma.analysis.si_extra import (
+    SpectrumComparison,
+    SpheresGrowthRecreation,
+    TipGeometrySpectra,
+)
 from aunr_sma.plotting.fig2 import plot_sample_spectrum, plot_size_distributions
 from aunr_sma.plotting.style import (
     new_axes,
@@ -58,6 +66,8 @@ __all__ = [
     "plot_si_s4",
     "plot_si_s5",
     "plot_si_s6",
+    "plot_si_s7",
+    "plot_si_s8",
     "plot_si_s9",
 ]
 
@@ -573,8 +583,9 @@ def plot_si_s4(comparison: SpectrumComparison, *, ax: Axes | None = None) -> Axe
 
 
 def plot_si_s5(traces: Sequence[Trace], *, ax: Axes | None = None) -> Axes:
-    """SI S5: fresh vs one-day-old NaBH4 stock (v0 NaBH4_in_diglyme_experiments_2 cell 12).
+    """SI S5: fresh vs 7-day-old NaBH4 stock (v0 NaBH4_in_diglyme_experiments_2 cell 12).
 
+    Drawn as v0 drew it, but v1 plots other samples than the published figure (KI-097).
     The x label reads "Energy (nm)", as published.
 
     Parameters
@@ -634,6 +645,88 @@ def plot_si_s6(traces: Sequence[Trace], *, ax: Axes | None = None) -> Axes:
     ax.set_title("Impact of NaBH4 Stock Solution", fontsize=20)
     set_tick_fontsize(ax, 16)
     ax.set_xlabel("Wavelength", fontsize=18)
+    return ax
+
+
+def plot_si_s7(recreation: SpheresGrowthRecreation, *, ax: Axes | None = None) -> Axes:
+    """SI S7 (rebuilt approximately): sample vs rods + spheres + growth solution.
+
+    The published panel has the styling of v0's ``fit_jakob_sphere_method`` plot
+    (L3116-3139): 7 x 6 in, "Prediction" (C0) and "Sample" (red) 4 pt wide, the three
+    components dashed 3 pt wide (dark orange, black, purple), legend 16 pt, title 28 pt,
+    axis labels 22 pt, ticks 16 pt.
+
+    Parameters
+    ----------
+    recreation : SpheresGrowthRecreation
+        Output of :func:`aunr_sma.analysis.si_extra.si_s7_recreation`.
+    ax : matplotlib.axes.Axes, optional
+        Axes to draw on (default: a new 7 x 6 in figure, as in v0).
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+
+    Examples
+    --------
+    .. code-block:: python
+
+        ax = plot_si_s7(si_s7_recreation())
+    """
+    ax = new_axes(ax, (7.0, 6.0))
+    wavelengths = recreation.wavelengths
+    ax.plot(wavelengths, recreation.prediction, linewidth=4, label="Prediction", color="#1f77b4")
+    ax.plot(wavelengths, recreation.sample, linewidth=4, label="Sample", color="red")
+    # Components are drawn over the two solid curves, as in v0.
+    for values, label, color in (
+        (recreation.spheres, "Pure Spheres", "darkorange"),
+        (recreation.rods, "Pure Rods", "black"),
+        (recreation.growth_solution, "Growth Solution", "purple"),
+    ):
+        ax.plot(wavelengths, values, color=color, linestyle="--", label=label, linewidth=3)
+    ax.legend(fontsize=16)
+    ax.set_title("Predicted VS Sample", fontsize=28)
+    ax.set_xlabel("Wavelength (nm)", fontsize=22)
+    ax.set_ylabel("Absorbance", fontsize=22)
+    set_tick_fontsize(ax, 16)
+    return ax
+
+
+def plot_si_s8(spectra: TipGeometrySpectra, *, ax: Axes | None = None) -> Axes:
+    """SI S8 (rebuilt): spherical vs flat tips on rods of identical size.
+
+    No v0 code drew S8. Figure size and font sizes were measured on the published panel, a
+    raster at 114 px/in: its 609 x 509 px axes frame gives a 6.9 x 5.8 in figure with
+    matplotlib's default margins, and its text matches title 18 pt, axis labels 16 pt,
+    legend 14 pt and default (10 pt) ticks. The lines keep matplotlib's default width,
+    "Spherical Tips" in C0 and "Flat Tips" in red, over 400-1000 nm. The y axis is the
+    cross-section in m^2, labelled "Absorbance" with matplotlib's 1e-14 offset, as published.
+
+    Parameters
+    ----------
+    spectra : TipGeometrySpectra
+        Output of :func:`aunr_sma.analysis.si_extra.si_s8_tip_geometry`.
+    ax : matplotlib.axes.Axes, optional
+        Axes to draw on (default: a new 6.9 x 5.8 in figure).
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+
+    Examples
+    --------
+    .. code-block:: python
+
+        ax = plot_si_s8(si_s8_tip_geometry())
+    """
+    ax = new_axes(ax, (6.9, 5.8))
+    ax.plot(spectra.wavelengths, spectra.spherical_tips, color="#1f77b4", label="Spherical Tips")
+    ax.plot(spectra.wavelengths, spectra.flat_tips, color="red", label="Flat Tips")
+    ax.set_xlim(400, 1000)
+    ax.set_title("Tip Geometry Comparison", fontsize=18)
+    ax.set_xlabel("Wavelength (nm)", fontsize=16)
+    ax.set_ylabel("Absorbance", fontsize=16)
+    ax.legend(fontsize=14)
     return ax
 
 

@@ -4,6 +4,13 @@
 - SI S4: the Long Rod spectrum next to a mixture spectrum simulated from its TEM-measured
   size distribution. **No v0 code made this figure**; it is rebuilt from the published
   panel (see :func:`si_s4_tem_recreation`), and the author confirmed the rebuild.
+- SI S7: a sample spectrum with spheres (AuNS) and unreacted growth solution recreated
+  from simulated rods, simulated spheres and the growth-solution (H12) spectrum. The
+  original was made with a pre-release fitting procedure that was never
+  version-controlled; it is rebuilt approximately (see :func:`si_s7_recreation`).
+- SI S8: simulated spectra of one rod with hemispherical and with flat tips. **No v0 code
+  made this figure**; the two SCUFF-EM spectra behind it ship with the package (see
+  :func:`si_s8_tip_geometry`).
 - Tables S1 and S2 in the SI layout (models as rows), with the published Table S2 values
   for the models that are too slow to recompute by default.
 """
@@ -13,30 +20,52 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
+from scipy.constants import speed_of_light
+from scipy.optimize import curve_fit
 
 from aunr_sma import legacy
 from aunr_sma.analysis.figure_data import LONG_ROD_040424
 from aunr_sma.analysis.overlap import tem_population_matrix
 from aunr_sma.config import data_dir
-from aunr_sma.core.grids import SIMULATION_WAVELENGTHS
+from aunr_sma.core.grids import SIMULATION_WAVELENGTHS, default_diameters, default_lengths
 from aunr_sma.core.kernels import calculate_spectrum
-from aunr_sma.io.profiles import load_profiles
+from aunr_sma.core.population import bivariate_gaussian_len_dia, model_spectrum
+from aunr_sma.core.preprocessing import smooth_spectrum
+from aunr_sma.io.profiles import (
+    SPHERE_ASPECT_RATIOS,
+    SPHERE_DIAMETERS,
+    load_profiles,
+    load_sphere_profiles,
+)
+from aunr_sma.io.tem import TEMSizes, read_tem_file
 from aunr_sma.workflows.application2 import OUTPUT_COLUMNS, PARAM_GRID, TABLE_S1_MODELS
 
 __all__ = [
     "LONG_ROD_CSV",
     "MODEL_LABELS",
     "OUTPUT_LABELS",
+    "S7_GROWTH_SOLUTION",
+    "S7_SAMPLE",
+    "S7_SPECTRA_CSV",
+    "S7_TEM_FILE",
+    "S8_SPECTRA_CSV",
     "TABLE_S2_PUBLISHED_PERCENT",
     "SpectrumComparison",
+    "SpheresGrowthRecreation",
+    "TipGeometrySpectra",
+    "fit_sphere_sizes",
     "long_rod_sample_spectrum",
     "published_table_s2",
+    "recreate_spheres_growth_solution",
     "si_s4_tem_recreation",
+    "si_s7_recreation",
+    "si_s8_tip_geometry",
     "table_s1",
     "table_s2_si_layout",
 ]
@@ -213,6 +242,503 @@ def si_s4_tem_recreation(
     # Both grids start at 401 nm in 1 nm steps: keep the sample's 401-1299 nm.
     simulated = spectrum[: len(wavelengths)]
     return SpectrumComparison(result.name, wavelengths, sample, simulated, population)
+
+
+#: SI S7 spectra: the post-clean spectra of the validation and Nimbus runs (dataset root).
+S7_SPECTRA_CSV: Path = Path("Nimbus_070721_post_clean_use.csv")
+
+#: SI S7 sample (row of :data:`S7_SPECTRA_CSV`), identified from the published curve.
+S7_SAMPLE: str = "H2_nimbus_052621"
+
+#: SI S7 growth-solution spectrum: well H12 of the 07/07/2021 plate (row of
+#: :data:`S7_SPECTRA_CSV`; ``Nimbus_070721.csv`` holds the same values as ``H12_Pre_Clean``).
+S7_GROWTH_SOLUTION: str = "H12_0707"
+
+#: SI S7 TEM sizes of the sample (dataset root).
+S7_TEM_FILE: Path = Path("TEM_Results") / "H2_nimbus_052621.mat"
+
+# Savitzky-Golay window and order of the lab-spectrometer spectra (SI text; the stored
+# results of the same 05/26/2021 run, e.g. C4_nimbus_052621, used (101, 3)).
+_S7_SMOOTHING: tuple[int, int] = (101, 3)
+
+# v0 fit_spheres_distributions (L3370-3479, called by full_fit 'fit_spheres_temp'
+# L5339-5348): fit window as indices on the 401 nm-based grid (501-575 nm), seeds
+# (create_x0s('fit_spheres_temp'), L4912) and bounds of (mean diameter, SD diameter,
+# mean AR, SD AR, correlation).
+_SPHERE_WINDOW: tuple[int, int] = (100, 175)
+_SPHERE_SEEDS: tuple[tuple[float, ...], ...] = ((20, 2, 1.2, 0.2, 0.4), (40, 4, 1.2, 0.2, 0.4))
+_SPHERE_BOUNDS: tuple[tuple[float, ...], tuple[float, ...]] = (
+    (12, 0.5, 1, 0.1, 0.2),
+    (95, 25, 1.6, 0.3, 0.8),
+)
+
+# v0 full_fit 'fit_spheres_temp' with fit_h12 (L5363-5364): bounds of the rods
+# (mean length, SD length, mean diameter, SD diameter, correlation) and of the
+# growth-solution fraction; the sphere fraction gets the same [0, 1] bound.
+_ROD_BOUNDS: tuple[tuple[float, ...], tuple[float, ...]] = (
+    (12, 1, 6, 0.5, 0.2),
+    (180, 50, 50, 20, 0.8),
+)
+_FRACTION_BOUNDS: tuple[float, float] = (0.0, 1.0)
+_FRACTION_SEED: tuple[float, float] = (0.5, 0.1)
+
+
+@dataclass(frozen=True)
+class SpheresGrowthRecreation:
+    """A sample spectrum recreated from rods, spheres and growth solution (SI S7).
+
+    All curves are on the plotted scale of v0's ``fit_jakob_sphere_method``: ``rods``
+    peaks at 1, ``spheres`` and ``growth_solution`` are scaled by their fitted
+    fractions, and ``prediction`` is their sum divided by its maximum.
+
+    Parameters
+    ----------
+    name : str
+        Sample name.
+    wavelengths : numpy.ndarray
+        Wavelengths (nm), 401-1300 nm for the paper sample.
+    sample : numpy.ndarray
+        Smoothed, min-subtracted and max-normalised sample spectrum.
+    prediction : numpy.ndarray
+        ``(rods + spheres + growth_solution) / max(...)``.
+    rods : numpy.ndarray
+        Rod spectrum, divided by its maximum over 401-1699 nm.
+    spheres : numpy.ndarray
+        Sphere spectrum, max-normalised and multiplied by ``sphere_fraction``.
+    growth_solution : numpy.ndarray
+        Growth-solution spectrum, min-max normalised and multiplied by
+        ``growth_solution_fraction``.
+    sphere_fraction, growth_solution_fraction : float
+        Fitted fractions (v0 ``sphere_ratio`` and ``h12_ratio``).
+    sphere_sizes : tuple of float
+        Sphere population (mean diameter, SD diameter, mean AR, SD AR, correlation).
+    rod_parameters : tuple of float
+        Rod population (mean length, SD length, mean diameter, SD diameter,
+        correlation): fitted when ``rods_fitted``, else the TEM values.
+    tem_parameters : tuple of float
+        The same five statistics of the TEM-measured rods.
+    rods_fitted : bool
+        Whether the rods were fitted (normal population) or taken from the TEM histogram.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        s7 = si_s7_recreation()
+        print(s7.sphere_fraction, s7.growth_solution_fraction)
+    """
+
+    name: str
+    wavelengths: np.ndarray
+    sample: np.ndarray
+    prediction: np.ndarray
+    rods: np.ndarray
+    spheres: np.ndarray
+    growth_solution: np.ndarray
+    sphere_fraction: float
+    growth_solution_fraction: float
+    sphere_sizes: tuple[float, ...]
+    rod_parameters: tuple[float, ...]
+    tem_parameters: tuple[float, ...]
+    rods_fitted: bool
+
+
+def _sphere_spectrum(
+    sizes: Sequence[float], sphere_profiles: np.ndarray, n_points: int
+) -> np.ndarray:
+    """Max-normalised sphere spectrum on the first ``n_points`` simulated wavelengths.
+
+    v0 ``fit_jakob_sphere_method`` L3057-3071 without the ``sphere_ratio`` factor.
+    """
+    mean_dia, std_dia, mean_ar, std_ar, correlation = sizes
+    cov = correlation * std_dia * std_ar
+    # v0 passes the AR grid as "lengths": the pdf is diameters x aspect ratios.
+    population = bivariate_gaussian_len_dia(
+        SPHERE_ASPECT_RATIOS,
+        SPHERE_DIAMETERS,
+        [mean_dia, mean_ar],
+        [[std_dia**2, cov], [cov, std_ar**2]],
+    )
+    spectrum = model_spectrum(population, sphere_profiles, [0, n_points])
+    return spectrum / max(spectrum)
+
+
+def _gaussian_rod_spectrum(
+    parameters: Sequence[float], profiles: np.ndarray, n_points: int
+) -> np.ndarray:
+    """Rod spectrum of a correlated normal (length, diameter) population (v0 L3074-3098)."""
+    mean_len, std_len, mean_dia, std_dia, correlation = parameters
+    cov = correlation * std_len * std_dia
+    population = bivariate_gaussian_len_dia(
+        default_lengths(),
+        default_diameters(),
+        [mean_dia, mean_len],
+        [[std_dia**2, cov], [cov, std_len**2]],
+    )
+    return model_spectrum(population, profiles, [0, n_points])
+
+
+def _combine(
+    rods: np.ndarray,
+    spheres: np.ndarray,
+    growth_solution: np.ndarray,
+    sphere_fraction: float,
+    growth_solution_fraction: float,
+) -> np.ndarray:
+    """v0 composite (L3102-3104): rods + scaled spheres + scaled growth solution, max = 1."""
+    total = rods + spheres * sphere_fraction + growth_solution * growth_solution_fraction
+    return total / max(total)
+
+
+def _tem_parameters(tem: TEMSizes) -> tuple[float, ...]:
+    """Mean and SD (ddof 0) of length and diameter, and their correlation."""
+    lengths, diameters = np.asarray(tem.lengths, float), np.asarray(tem.diameters, float)
+    correlation = np.corrcoef(lengths, diameters)[0, 1]
+    return tuple(
+        float(v)
+        for v in (lengths.mean(), lengths.std(), diameters.mean(), diameters.std(), correlation)
+    )
+
+
+def fit_sphere_sizes(sample: np.ndarray, sphere_profiles: np.ndarray) -> tuple[float, ...]:
+    """Fit the sphere population to the transverse window of a spectrum.
+
+    Port of v0 ``fit_spheres_distributions`` (L3370-3479), the first stage of
+    ``full_fit('fit_spheres_temp')``: the max-normalised sphere spectrum is fitted to
+    the max-normalised sample on indices 100-174 (501-575 nm for a spectrum that starts
+    at 401 nm) from v0's two seeds; the fit with the smaller residual is kept.
+
+    Parameters
+    ----------
+    sample : numpy.ndarray
+        Spectrum on the simulation grid from 401 nm (at least 175 points).
+    sphere_profiles : numpy.ndarray
+        Sphere profiles (:func:`aunr_sma.io.profiles.load_sphere_profiles`).
+
+    Returns
+    -------
+    tuple of float
+        (mean diameter, SD diameter, mean AR, SD AR, correlation).
+
+    Examples
+    --------
+    .. code-block:: python
+
+        sizes = fit_sphere_sizes(sample, load_sphere_profiles())
+    """
+    lo, hi = _SPHERE_WINDOW
+    target = sample[lo:hi] / max(sample[lo:hi])
+
+    def window_model(_: np.ndarray, *sizes: float) -> np.ndarray:
+        spectrum = _sphere_spectrum(sizes, sphere_profiles, len(sample))[lo:hi]
+        return spectrum / max(spectrum)
+
+    window = np.arange(lo, hi)
+    fits = []
+    for seed in _SPHERE_SEEDS:
+        sizes, _ = curve_fit(
+            window_model,
+            window,
+            target,
+            p0=seed,
+            sigma=np.full(hi - lo, 0.01),
+            bounds=_SPHERE_BOUNDS,
+            maxfev=80000,
+        )
+        residual = float(np.sum((window_model(window, *sizes) - target) ** 2))
+        fits.append((residual, tuple(float(v) for v in sizes)))
+    # v0 kept the seed with the lowest reduced chi-square, i.e. the lowest residual.
+    return min(fits)[1]
+
+
+def recreate_spheres_growth_solution(
+    name: str,
+    wavelengths: np.ndarray,
+    sample: np.ndarray,
+    growth_solution: np.ndarray,
+    tem: TEMSizes,
+    profiles: np.ndarray,
+    sphere_profiles: np.ndarray,
+    *,
+    sphere_sizes: Sequence[float] | None = None,
+    fit_rods: bool = True,
+) -> SpheresGrowthRecreation:
+    """Recreate a spectrum from rods, spheres and growth solution (SI S7 method).
+
+    The structure is v0's ``fit_jakob_sphere_method`` with its growth-solution branch
+    (L2996-3161), the closest surviving code to the unrecorded pre-release procedure
+    behind SI S7:
+
+    * spheres: the normal (diameter, AR) population of ``sphere_sizes`` on the sphere
+      profiles, max-normalised (default: fitted by :func:`fit_sphere_sizes`, as v0's
+      ``full_fit('fit_spheres_temp')`` did before calling the method);
+    * growth solution: ``growth_solution``, already min-max normalised (v0 ``self.h12``);
+    * rods: with ``fit_rods`` a correlated normal (length, diameter) population fitted
+      together with the two fractions, starting from the TEM statistics (v0 fitted the
+      rods and ``h12_ratio``; the sphere fraction was a fixed argument, here it is
+      fitted as the S7 caption says). Without ``fit_rods`` the rods are the TEM
+      histogram (as SI S4) and only the two fractions are fitted.
+    * model: ``(rods + f_s * spheres + f_gs * growth_solution) / max``, least squares
+      against ``sample`` with equal weights (v0: ``curve_fit``, sigma 0.01, maxfev 80000).
+
+    Parameters
+    ----------
+    name : str
+        Sample name (carried into the result).
+    wavelengths : numpy.ndarray
+        Sample wavelengths: the simulation grid from 401 nm in 1 nm steps.
+    sample : numpy.ndarray
+        Normalised sample spectrum on ``wavelengths``.
+    growth_solution : numpy.ndarray
+        Min-max normalised growth-solution spectrum on ``wavelengths``.
+    tem : TEMSizes
+        TEM-measured rods of the sample.
+    profiles : numpy.ndarray
+        Rod profiles ``(46, 491, n)`` with ``n >= len(wavelengths)``.
+    sphere_profiles : numpy.ndarray
+        Sphere profiles ``(7, 91, n)``.
+    sphere_sizes : sequence of float, optional
+        Sphere population (mean diameter, SD diameter, mean AR, SD AR, correlation).
+    fit_rods : bool, default True
+        Fit the rod population (True) or use the TEM histogram (False).
+
+    Returns
+    -------
+    SpheresGrowthRecreation
+
+    Raises
+    ------
+    ValueError
+        If ``wavelengths`` is not the simulation grid from 401 nm.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        result = recreate_spheres_growth_solution(
+            "H2", wavelengths, sample, h12, tem, load_profiles(), load_sphere_profiles()
+        )
+    """
+    n_points = len(wavelengths)
+    if not np.array_equal(wavelengths, SIMULATION_WAVELENGTHS[:n_points]):
+        raise ValueError("wavelengths must be the simulation grid from 401 nm in 1 nm steps")
+    if sphere_sizes is None:
+        sphere_sizes = fit_sphere_sizes(sample, sphere_profiles)
+    spheres = _sphere_spectrum(sphere_sizes, sphere_profiles, n_points)
+    tem_parameters = _tem_parameters(tem)
+    sigma = np.full(n_points, 0.01)
+    low, high = _FRACTION_BOUNDS
+    if fit_rods:
+
+        def full_model(_: np.ndarray, *parameters: float) -> np.ndarray:
+            rods = _gaussian_rod_spectrum(parameters[:5], profiles, n_points)
+            return _combine(rods, spheres, growth_solution, parameters[5], parameters[6])
+
+        # Start from the TEM statistics, moved inside v0's bounds if needed.
+        seed = [*np.clip(tem_parameters, *_ROD_BOUNDS), *_FRACTION_SEED]
+        bounds = ([*_ROD_BOUNDS[0], low, low], [*_ROD_BOUNDS[1], high, high])
+        fitted, _ = curve_fit(
+            full_model, wavelengths, sample, p0=seed, sigma=sigma, bounds=bounds, maxfev=80000
+        )
+        rod_parameters = tuple(float(v) for v in fitted[:5])
+        rods = _gaussian_rod_spectrum(rod_parameters, profiles, n_points)
+        sphere_fraction, growth_solution_fraction = float(fitted[5]), float(fitted[6])
+    else:
+        # As SI S4: density histogram of the measured rods (diameters x lengths).
+        population = tem_population_matrix(tem.lengths, tem.diameters).T
+        rods = model_spectrum(population, profiles, [0, n_points])
+
+        def fraction_model(_: np.ndarray, *fractions: float) -> np.ndarray:
+            return _combine(rods, spheres, growth_solution, *fractions)
+
+        fitted, _ = curve_fit(
+            fraction_model,
+            wavelengths,
+            sample,
+            p0=_FRACTION_SEED,
+            sigma=sigma,
+            bounds=([low, low], [high, high]),
+            maxfev=80000,
+        )
+        rod_parameters = tem_parameters
+        sphere_fraction, growth_solution_fraction = float(fitted[0]), float(fitted[1])
+    return SpheresGrowthRecreation(
+        name=name,
+        wavelengths=wavelengths,
+        sample=sample,
+        prediction=_combine(
+            rods, spheres, growth_solution, sphere_fraction, growth_solution_fraction
+        ),
+        rods=rods,
+        spheres=spheres * sphere_fraction,
+        growth_solution=growth_solution * growth_solution_fraction,
+        sphere_fraction=sphere_fraction,
+        growth_solution_fraction=growth_solution_fraction,
+        sphere_sizes=tuple(float(v) for v in sphere_sizes),
+        rod_parameters=rod_parameters,
+        tem_parameters=tem_parameters,
+        rods_fitted=fit_rods,
+    )
+
+
+def _s7_spectrum(absorbance: np.ndarray) -> np.ndarray:
+    """Min-subtract, max-normalise and smooth a lab spectrum (v0 load + smooth_spectrum)."""
+    absorbance = absorbance - min(absorbance)
+    return smooth_spectrum(absorbance / max(absorbance), _S7_SMOOTHING)[0]
+
+
+def si_s7_recreation(
+    data_root: str | os.PathLike[str] | None = None,
+    profiles: np.ndarray | None = None,
+    sphere_profiles: np.ndarray | None = None,
+    *,
+    fit_rods: bool = True,
+) -> SpheresGrowthRecreation:
+    """SI S7 (rebuilt approximately): sample with spheres and growth solution, recreated.
+
+    The published figure was made with a pre-release version of the fitting procedure
+    that was never version-controlled (the author). This rebuild uses the closest
+    surviving code, v0's ``fit_jakob_sphere_method`` with its growth-solution branch
+    (:func:`recreate_spheres_growth_solution`), on inputs identified from the published
+    panel:
+
+    * **Sample: H2_nimbus_052621** (05/26/2021 Nimbus run, row of
+      ``Nimbus_070721_post_clean_use.csv``). Of all 52 rows of that file, its spectrum
+      is the only one that matches the digitised published "Sample" curve: RMS 0.006
+      (largest deviation 0.02) over 400-1300 nm; the runner-up, H2_Post_Clean, is at
+      0.055. Smoothing as for the lab spectra (Savitzky-Golay 101, 3); the curve is
+      insensitive to it (RMS 0.006 for windows 5-101).
+    * **TEM:** ``TEM_Results/H2_nimbus_052621.mat``, 2358 class-2 rods (length
+      33.0 +- 8.7 nm, diameter 9.6 +- 2.5 nm).
+    * **Growth solution: H12_0707**, the H12 well of the 07/07/2021 validation plate
+      (same values as ``H12_Pre_Clean`` in ``Nimbus_070721.csv``), smoothed like the
+      sample, cut to 401-1300 nm and min-max normalised (v0 L3048-3050). Scaled to the
+      published purple curve its shape agrees to RMS 0.004. The 05/26/2021 run's own
+      H12 is not in the dataset; the unlabelled ``H12`` row of the same file falls to 0
+      by 894 nm and does not match (RMS 0.028).
+    * **Spheres:** sizes fitted to the 501-575 nm window as v0 did
+      (:func:`fit_sphere_sizes`), on ``sphere_profiles_091321.joblib``.
+    * **Rods:** fitted (default) as v0's method did, from the TEM statistics. The TEM
+      histogram alone (``fit_rods=False``, the S4 method) peaks at 765 nm, 20 nm blue of
+      the sample and of the published "Pure Rods" curve, so the published black curve
+      cannot be the plain TEM histogram.
+
+    Parameters
+    ----------
+    data_root : str or os.PathLike, optional
+        Dataset root (default: :func:`aunr_sma.config.data_dir`).
+    profiles : numpy.ndarray, optional
+        Rod profiles (loaded on first use when omitted).
+    sphere_profiles : numpy.ndarray, optional
+        Sphere profiles (loaded on first use when omitted).
+    fit_rods : bool, default True
+        Fit the rod population (True) or use the TEM histogram (False).
+
+    Returns
+    -------
+    SpheresGrowthRecreation
+        Curves on 401-1300 nm and the fitted fractions.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        from aunr_sma.analysis.si_extra import si_s7_recreation
+
+        s7 = si_s7_recreation()
+        print(f"{s7.sphere_fraction:.3f} {s7.growth_solution_fraction:.3f}")
+    """
+    root = data_dir(data_root)
+    table = pd.read_csv(root / S7_SPECTRA_CSV).set_index("Name")
+    # Columns 'a400' .. 'a1300' (nm).
+    all_wavelengths = np.array([float(column[1:]) for column in table.columns])
+    keep = all_wavelengths >= SIMULATION_WAVELENGTHS[0]
+    sample = _s7_spectrum(table.loc[S7_SAMPLE].to_numpy(dtype=float))[keep]
+    growth_solution = _s7_spectrum(table.loc[S7_GROWTH_SOLUTION].to_numpy(dtype=float))[keep]
+    # v0 renormalised self.h12 after cutting it to the fit range (L3049-3050).
+    growth_solution = growth_solution - min(growth_solution)
+    growth_solution = growth_solution / max(growth_solution)
+    return recreate_spheres_growth_solution(
+        S7_SAMPLE,
+        all_wavelengths[keep].astype(SIMULATION_WAVELENGTHS.dtype),
+        sample,
+        growth_solution,
+        read_tem_file(root / S7_TEM_FILE),
+        load_profiles() if profiles is None else profiles,
+        load_sphere_profiles() if sphere_profiles is None else sphere_profiles,
+        fit_rods=fit_rods,
+    )
+
+
+#: SI S8 spectra shipped in ``aunr_sma/resources`` (provenance in the file's header).
+S8_SPECTRA_CSV: str = "si_s8_tip_geometry.csv"
+
+
+@dataclass(frozen=True)
+class TipGeometrySpectra:
+    """Simulated spectra of one rod with two tip geometries (SI S8).
+
+    Parameters
+    ----------
+    wavelengths : numpy.ndarray
+        Wavelengths (nm), ascending; the simulations' own (uneven) grid.
+    spherical_tips : numpy.ndarray
+        Orientation-averaged absorption cross-section (m^2), hemispherically capped rod.
+    flat_tips : numpy.ndarray
+        The same for the flat-tipped rod.
+    diameter_nm : float
+        Rod diameter.
+    length_nm : float
+        Rod length.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        s8 = si_s8_tip_geometry()
+        plt.plot(s8.wavelengths, s8.flat_tips)
+    """
+
+    wavelengths: np.ndarray
+    spherical_tips: np.ndarray
+    flat_tips: np.ndarray
+    diameter_nm: float
+    length_nm: float
+
+
+def si_s8_tip_geometry() -> TipGeometrySpectra:
+    """Return the two simulated spectra of SI S8 (rods of identical size, two tip shapes).
+
+    **No v0 code made this figure.** The spectra are the authors' SCUFF-EM simulations of
+    a 24 x 56.988 nm gold rod (aspect ratio 2.375) with hemispherical ("wireSphEnds")
+    and flat ("wire") tips, identified among their simulations by matching the published
+    panel. They ship with the package as ``aunr_sma/resources/si_s8_tip_geometry.csv``.
+    The simulations' angular frequencies are converted with wavelength = 2 pi c / omega.
+
+    Returns
+    -------
+    TipGeometrySpectra
+        Both spectra on the simulations' 129 wavelengths (about 300-1850 nm).
+
+    Examples
+    --------
+    .. code-block:: python
+
+        s8 = si_s8_tip_geometry()
+        print(s8.wavelengths[s8.flat_tips.argmax()])  # about 705 nm
+    """
+    with files("aunr_sma").joinpath("resources", S8_SPECTRA_CSV).open() as handle:
+        table = pd.read_csv(handle, comment="#")
+    wavelengths = 2 * np.pi * speed_of_light / table["omega_rad_per_s"].to_numpy() * 1e9
+    # Frequencies ascend, so wavelengths descend: reverse everything to ascending wavelength.
+    order = np.argsort(wavelengths)
+    return TipGeometrySpectra(
+        wavelengths=wavelengths[order],
+        spherical_tips=table["spherical_tips_m2"].to_numpy()[order],
+        flat_tips=table["flat_tips_m2"].to_numpy()[order],
+        diameter_nm=24.0,
+        length_nm=56.988,
+    )
 
 
 def table_s1(

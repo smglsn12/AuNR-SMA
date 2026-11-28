@@ -50,7 +50,7 @@ uv run scripts/download_data.py                      # into ./data, then checks 
 uv run scripts/download_data.py --output /path/to/aunr-sma-data
 ```
 
-The download is 1,730 files and 4.3 GB (checksums in `data_manifest.csv`). Re-running the command
+The download is 1,745 files and 4.3 GB (checksums in `data_manifest.csv`). Re-running the command
 resumes an interrupted download, and skips Google Drive entirely when every file is already there.
 The script then extracts the per-cut-off aggregates behind Fig. 4j from
 `Edge_cutoff_data/edge_cutoff_data.zip` into `Edge_cutoff_data/edge_cutoff_data/` (a further
@@ -158,8 +158,9 @@ from the stored results in the dataset; Fig. 4j also needs the extracted edge-cu
 uv run --with jupyterlab jupyter lab notebooks/
 ```
 
-A few panels cannot be regenerated from the public code and data (for example Fig. 1b and SI
-Figs. S4, S7 and S8); KI-071 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists them with the reasons.
+A few panels had no surviving code and are rebuilt (Fig. 1b and SI Fig. S7 approximately, SI Figs.
+S4 and S8; S8's two simulated spectra ship with the package); KI-071 in
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists them with the reasons.
 
 ## How the analysis works
 

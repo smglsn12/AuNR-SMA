@@ -12,7 +12,8 @@ them are absolute.
 
 Work towards 1.0.0: the manuscript code rebuilt as an installable package that gives the same
 results and figures as v0.0.0
-([how this was checked](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md)).
+([how this was checked](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md)),
+except SI Fig. S5, which by the author's decision draws other samples (see Changed).
 
 ### Added
 
@@ -26,6 +27,9 @@ results and figures as v0.0.0
 - `aunr_sma.workflows`: high-throughput plate processing, Application 1 (Fig. 3a–d), Application 2
   (Tables S1–S2 and Fig. 3e–h, with the row order and seeds as explicit arguments) and the data of
   SI Figs. S5, S6 and S9.
+- Rebuilds of SI Figs. S4, S7 (approximately) and S8, whose generating code was never recorded
+  (`aunr_sma.analysis.si_extra`, KI-071). S8's two simulated spectra ship with the package
+  (`aunr_sma/resources/si_s8_tip_geometry.csv`).
 - `aunr_sma.plotting` and two notebooks, `notebooks/paper_figures.ipynb` and
   `notebooks/supplementary_figures.ipynb`, that regenerate the paper and SI figures.
 - Unit tests in `tests/`, run by CI on every push, and a reproduction suite in `verification/`
@@ -53,6 +57,11 @@ results and figures as v0.0.0
 - Inputs that crashed v0 on paths no paper result takes now raise clear errors.
 - Spectrum CSVs are parsed with pandas' current float parser; values can differ from the stored
   inputs by 1 ulp (KI-092 in KNOWN_ISSUES.md). The published figures use the stored results.
+- SI Fig. S5 compares two manual syntheses of one recipe, made with a fresh and with a 7-day-old
+  NaBH4 stock in diglyme (samples 020420b and 021120c), instead of the published robot wells, whose
+  records give different synthesis conditions (the author's decision; KI-097 in
+  [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md)). It reads the
+  dataset folder `Lab_Experiments_And_Visualization/`, now part of `data_manifest.csv`.
 
 ### Removed
 
@@ -62,7 +71,7 @@ results and figures as v0.0.0
 
 ### Fixed
 
-- None: results are preserved, including known v0 bugs; see
+- None: results are preserved, including known v0 bugs (SI Fig. S5 is changed, see above); see
   [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md).
 
 ## [0.0.0] - 2024-12-17

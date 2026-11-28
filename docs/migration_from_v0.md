@@ -174,7 +174,7 @@ port.
 | App2-fig 6–11 (Fig 3e–h) | `aunr_sma.workflows.application2.fig3eh_data` |
 | HT-raw 0–23 (`get_plate`, detector step, stitching, merge) | `aunr_sma.workflows.plates.read_plate`, `read_nirvana`, `detector_step`, `stitch_and_baseline`, `merge_amounts`, `process_ht_plate`, `unlabeled_ht_run` |
 | NaBH4-1 2–14 (SI S6) | `aunr_sma.workflows.nabh4.stock_solution_run`, `si_s6_data` |
-| NaBH4-2 8–12 (SI S5) | `aunr_sma.workflows.nabh4.si_s5_data` |
+| NaBH4-2 8–12 (SI S5) | none: v1's `aunr_sma.workflows.nabh4.si_s5_data` draws other samples (manual syntheses 020420b and 021120c, KI-097) |
 | HT-val 2–8 (SI S9) | `aunr_sma.workflows.ht_validation.si_s9_inputs`, `si_s9_data` |
 
 All figures are drawn by `notebooks/paper_figures.ipynb` (main text) and

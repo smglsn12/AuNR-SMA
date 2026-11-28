@@ -14,7 +14,7 @@ uv run scripts/download_data.py --output /path/to/data  # anywhere else
 export AUNR_SMA_DATA=/path/to/data                      # then tell the package where it is
 ```
 
-The folder holds 1,730 files, 4.34 GB (4,335,418,929 bytes). The script mirrors it, then checks
+The folder holds 1,745 files, 4.34 GB (4,344,039,187 bytes). The script mirrors it, then checks
 every file listed in [`data_manifest.csv`](../data_manifest.csv) for presence, size and SHA-256, and
 exits with an error if anything differs. Re-running it resumes an interrupted download; files that
 already exist are skipped, so delete a file that fails verification before re-running. If every
@@ -89,7 +89,8 @@ spectra whose fit was uncertain. Sizes are as downloaded, in decimal units (1 MB
 | `Unlabeled_HT_Run_Raw_data/` | Raw NIRVANA spectra exports and NIMBUS input sheets of the 03/31/2021 HT plate, recipe notes, and the processed spectra. | HT-raw | inputs of Fig 3a–d (and so of Application 2) | 20 MB |
 | `Validation_HT_Run_data/` | The 07/07/2021 HT validation plate: NIMBUS input sheet, spectra before cleaning (`Nimbus_070721_pre_clean.csv`) and the merged amounts-and-spectra tables `Fact*.csv`. | HT-val | SI Fig S9 | 6.7 MB |
 | `NaBH4_in_diglyme_experiments/` | NIRVANA exports, NIMBUS inputs and processed spectra of the NaBH4 stock-batch test. | NaBH4-1 | SI Fig S6 | 4.4 MB |
-| `NaBH4_in_diglyme_experiments_2/` | NIRVANA exports and processed spectra of the fresh vs aged (24 h) NaBH4-in-diglyme test. | NaBH4-2 | SI Fig S5 | 18 MB |
+| `NaBH4_in_diglyme_experiments_2/` | NIRVANA exports and processed spectra of the fresh vs aged (24 h) NaBH4-in-diglyme test. | NaBH4-2 | SI Fig S5 as published; v1 draws other samples (KI-097) | 18 MB |
+| `Lab_Experiments_And_Visualization/` | The authors' manual (bench) syntheses: `all_data_*.csv` (reagents, NaBH4 solvent and age, notes and spectra per sample; `all_data_071621.csv` is the latest and contains every sample of the earlier tables), the lab's own analysis notebooks (e.g. `Visualize_Data_old.ipynb`, `Solvent_Study_NaBH4.ipynb`) and `Nimbus_070721_post_clean_use.csv`. | none (its own lab notebooks) | SI Fig S5 as drawn by v1 (samples 020420b and 021120c, KI-097) | 8.6 MB |
 
 ### Files at the top level
 
@@ -156,6 +157,12 @@ the raw spectra. IDs in brackets are issue IDs from [KNOWN_ISSUES.md](../KNOWN_I
   aggregated joblibs in `edge_cutoff_data.zip` remain (A3-36).
 - **`Spectra_amts_predicted_sizes.joblib`** was written by a cell that is now commented out, and
   `Nirvana_data_processed_033021*.csv` are probably renamed outputs of HT-raw.
+
+## Shipped with the package
+
+- **`src/aunr_sma/resources/si_s8_tip_geometry.csv`**: the two SCUFF-EM spectra behind SI Fig S8
+  (a 24 x 56.988 nm gold rod with hemispherical and with flat tips), taken from the authors'
+  simulation folder, which is not on Google Drive. Provenance is in the file's header (KI-071).
 
 ## Not on Google Drive
 

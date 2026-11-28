@@ -11,12 +11,9 @@ def test_stock_solution_run_reproduces_stored_csv(data_root, read_csv_exact):
     assert np.array_equal(table.to_numpy(float), stored)
 
 
-def test_si_s5_s6_equal_v0_plotted_arrays(data_root, replay_digests, fingerprint):
+def test_si_s6_equal_v0_plotted_arrays(data_root, replay_digests, fingerprint):
+    # SI S5 is not compared: v1 draws other samples than v0 (KI-097).
     for i, trace in enumerate(nabh4.si_s6_data(nabh4.stock_solution_run(data_root))):
         assert trace.label == replay_digests[f"si_s6_high/ax0/line{i}/label"]
         assert fingerprint(trace.values) == replay_digests[f"si_s6_high/ax0/line{i}/y"]
         assert fingerprint(trace.wavelengths) == replay_digests[f"si_s6_high/ax0/line{i}/x"]
-    for i, trace in enumerate(nabh4.si_s5_data(data_root)):
-        assert trace.label == replay_digests[f"si_s5/ax0/line{i}/label"]
-        assert fingerprint(trace.values) == replay_digests[f"si_s5/ax0/line{i}/y"]
-        assert fingerprint(trace.wavelengths) == replay_digests[f"si_s5/ax0/line{i}/x"]

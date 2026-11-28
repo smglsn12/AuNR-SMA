@@ -10,7 +10,8 @@ This file lists the bugs, quirks, reproducibility hazards and paper/code differe
 the same results, so it keeps every behaviour that shapes a published number, on purpose, and does not fix it. v1
 changes only what cannot change a result (file paths, plotting side effects, library API changes), and it drops code
 that no paper figure used. If you change a behaviour listed in §1, you are changing the method: expect numbers that
-differ from the paper.
+differ from the paper. The one exception, by the author's decision, is SI S5, which v1 draws from other samples than
+the published figure (KI-097, status `changed`).
 
 ## How to read this file
 
@@ -23,6 +24,7 @@ differ from the paper.
   - `not-reproducible`: the item cannot be regenerated from the repository and the dataset.
   - `documented-only`: nothing to port (paper wording, provenance, notebook state); recorded so readers know.
   - `fixed-no-result-change`: a pure portability or robustness fix that cannot change any number.
+  - `changed`: by the author's decision, v1 departs from the published result; the entry says what v1 does instead.
 - **Audit refs**: IDs of the internal audit findings (A1-… to A7-…) and of the findings made while building v1
   (WP-CORE-…, WP-ANALYSIS-…, WP-WORKFLOWS-…) merged into the entry. The appendix maps every ID to its entry.
 - **Evidence.** Each entry says how it was checked. Numbers that come from an audit's or the reference re-run's own
@@ -185,7 +187,7 @@ Terms:
 | KI-094 | `run_fit_on_all` without an output folder fails after fitting | `fixed-no-result-change` |
 | KI-095 | The edge-cutoff archive uses Deflate64, which Python cannot read | `fixed-no-result-change` |
 | KI-096 | Narrow diameter spreads give several chi-square minima one grid step apart | `preserved` |
-| KI-097 | SI S5 compares two different recorded synthesis conditions (likely a robot glitch) | `preserved` |
+| KI-097 | SI S5 compares two different recorded synthesis conditions (likely a robot glitch) | `changed` |
 <!-- /INDEX -->
 
 ---
@@ -1206,8 +1208,26 @@ reference wherever the generating run is missing.
 - **SI S7** (rods + spheres + growth solution): made with a pre-release version of the fitting procedure that was
   later overwritten and never version-controlled (the author, 2026-11-28). The closest surviving code,
   `fit_jakob_sphere_method`, matches its styling, but its growth-solution path cannot run (`self.h12` is never set,
-  and list arithmetic then fails) and the growth-solution spectrum has no source in the repository. Not reproducible.
-- **SI S8** (hemispherical vs flat tips): no code and no data in the repository (searched). Not reproducible.
+  and list arithmetic then fails; A2-20). v1 rebuilds S7 approximately (`si_extra.si_s7_recreation`,
+  `plot_si_s7`) with that method's structure, on inputs suggested by the author and identified from the published
+  panel: sample H2_nimbus_052621 (the only post-clean spectrum matching the published sample, RMS 0.006); growth
+  solution H12_0707 (07/07/2021 plate; the 05/26 run's own H12 is not in the dataset); spheres from
+  `sphere_profiles_091321.joblib`, sized by v0's 501–575 nm window fit; rods fitted from the TEM statistics together
+  with the sphere (0.448) and growth-solution (0.178) fractions. The plain TEM histogram (`fit_rods=False`) peaks
+  20 nm blue of the published rods; the fitted rods keep the TEM aspect ratio (about 3.5) but are twice the TEM size
+  (L 69.8 vs 33.0 nm, D 19.7 vs 9.6 nm), so the caption's "TEM-measured" black curve is not literally reproduced.
+  The digitised published curves agree with v1's within RMS 0.004–0.019. Not yet confirmed by the author.
+- **SI S8** (hemispherical vs flat tips): no generating code in v0, and the simulations were not in the dataset. The
+  author supplied their SCUFF-EM simulation folders (2026-11-28). Among the 4,565 simulated rods in
+  `Simulations/data_wires_high_res.csv`, one size matches the published panel: D 24 nm, L 56.988 nm (aspect ratio
+  2.375; rows 2324 `wireSphEnds` and 3861 `wire`, gold "Au-Johnson" in a medium of permittivity 1.8). Against the
+  digitised published curves the RMS is 0.0063e-14 (spherical tips) and 0.0081e-14 m² (flat tips), about 0.6 % of
+  the peaks; the next-best sizes fit 3–4 times worse. A duplicate of the same rod on another frequency grid (L 57.000
+  nm, rows 1014 and 3519) fits almost as well (0.0070e-14, 0.0087e-14), but only the 56.988 nm grid reproduces the
+  corners of the published lines below 600 nm. v1 ships these two spectra with the package
+  (`aunr_sma/resources/si_s8_tip_geometry.csv`, provenance in its header) and draws S8 from them
+  (`si_extra.si_s8_tip_geometry`, `plot_si_s8`), converting frequency to wavelength as 2πc/ω (with c = 3e8 the fit
+  is worse: 0.010e-14, 0.014e-14). Verification test: `test_si_s8_matches_published`.
 - **SI S4** (experimental vs simulated-from-TEM spectrum): no generating code in v0 (no notebook simulates a spectrum
   from TEM sizes; `TEM_sizes.fit` is a string literal, not code). v1 rebuilds it from Long Rod's TEM size histogram
   and the simulated single-particle spectra, min-max normalised over 401–1699 nm; the digitised published curves sit
@@ -1221,8 +1241,8 @@ reference wherever the generating run is missing.
 - **Fig 4i**: no recorded code made it. The best match by far is Long Rod's predicted population as drawn by v0's
   `calculate_overlap` (`Fig_3_predicted_population.pdf`); the author confirmed, and v1 draws it that way.
 - **Fig 1a** is a drawing.
-- **v1 status:** `not-reproducible` (S7, S8, and the exact Fig 1b/1d curves; S2 rows 1–2, S4 and Fig 4i are rebuilt
-  and confirmed by the author).
+- **v1 status:** `not-reproducible` (the exact Fig 1b/1d curves; S7 rebuilt approximately; S8 rebuilt from the
+  authors' simulations; S2 rows 1–2, S4 and Fig 4i are rebuilt and confirmed by the author).
 - **Audit refs:** A2-20, A6-03
 
 ### KI-072 — Software environment of the published runs
@@ -1455,7 +1475,7 @@ bugs are listed for completeness; none affects a published result.
   `'len_dia_correlation_rel_std'`; nothing calls `full_fit`, `fit_bootstrap` or a variant directly.
 - **Notable bugs they contain:**
   - The growth-solution path of `fit_jakob_sphere_method` cannot run (`self.h12` never set; list arithmetic), which is
-    why SI S7 cannot be regenerated (KI-071); its non-h12 plot references an undefined variable.
+    why v1 rebuilds SI S7 only approximately (KI-071); its non-h12 plot references an undefined variable.
   - `'fit_spheres'` passes `bounds` into the wrong parameter and returns None; `'fit_spheres_temp'` needs
     `sphere_ratio`, which defaults to None; `'len_dia_correlation_temp'` has no initial guesses or bounds.
   - Sphere fits fill 90 of 91 Gaussian values, use `np.arange(1, 1.6, 0.1)` (7 values, not 6), lack `try/except`
@@ -1626,7 +1646,21 @@ section is ordered by ID, not by theme.
 - **Effect on published results:** SI S5. Per the author, its conclusion (NaBH4 in diglyme is stable for at least
   24 h) stands; the recorded reagent amounts for these runs, however, cannot be relied on. No other figure or table
   uses the 06/24 or 06/25 runs.
-- **v1 status:** `preserved` (v1 draws S5 exactly as published).
+- **v1 status:** `changed` (the author's decision, 2026-11-28). v1's S5 (`nabh4.si_s5_data`) draws two manual
+  syntheses of one recipe instead of the robot wells: `020420b` (02/04/2020, fresh 1.67 mM NaBH4 in diglyme) and
+  `021120c` (02/11/2020, a fresh dilution of a 7-day-old diglyme stock), both by the ascorbic-acid route with 100 µL
+  of NaBH4, from the authors' lab table `Lab_Experiments_And_Visualization/all_data_071621.csv` (added to the
+  dataset for this). Each is min-max normalised over 450–1050 nm, where the recorded spectra end. The v0-replay
+  comparison of S5 was removed from the verification suite.
+- **Why this pair (checked when choosing):** the lab tables hold 19 fresh-vs-aged diglyme pairs with matching recorded
+  conditions. On one metric (RMS of min-max-normalised spectra over 450–1000 nm, the 820–880 nm detector-noise band
+  excluded) this pair differs by 0.038, the closest of the 19; the published robot pair gives 0.060 and two fresh
+  syntheses made on the same day 0.075–0.077. The other pairs are mixed: the 02/04 vs 02/11 comparison at 50, 200 and
+  300 µL gives 0.361 (rod peak lost), 0.049 and 0.100; stock diluted after 2, 8 or 9 days gives 0.052–0.244; the only
+  24-hour pairs (1.67 mM solutions kept for a day, 02/05/2020) give 0.18–0.22 and lose or shift the rod peak. All
+  February 2020 runs used re-used stir bars, which the lab notes say to regard with caution. With new stir bars, a
+  5-day-old solution gives 0.053 (ascorbic acid, 07/2020) and 0.129 (hydroquinone), and a 12-day-old stock run the
+  same day as its fresh control 0.067 (hydroquinone, 08/06/2020).
 - **Audit refs:** WP-VERIFY-02
 
 ---

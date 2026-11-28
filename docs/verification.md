@@ -34,7 +34,7 @@ the repository as a reproduction suite (`verification/`) that can be re-run at a
   scipy 1.7.3, numba 0.53.1, scikit-learn 1.0.2, joblib 1.1.0, matplotlib 3.5.1. The authors'
   notebooks printed the same numpy, pandas, numba, matplotlib and joblib versions on Windows; their
   scipy and scikit-learn versions were not recorded ([KI-072](../KNOWN_ISSUES.md#ki-072--software-environment-of-the-published-runs)).
-- **Dataset:** the complete Google Drive folder (1,730 files, 4.34 GB), checked against the SHA-256
+- **Dataset:** the complete Google Drive folder (1,745 files, 4.34 GB), checked against the SHA-256
   manifest `data_manifest.csv`; the sizes of the top-level files were cross-checked against the
   Drive metadata and the edge-cut-off zip was CRC-checked.
 
@@ -99,8 +99,10 @@ notebook output (or with v0's code replayed on the same files). All differences 
   the CSVs were re-saved by a spreadsheet program,
   [KI-064](../KNOWN_ISSUES.md#ki-064--fig-3ad-inputs-an-unrecorded-fitting-run-and-a-pickled-table));
   v1's output is sha256-identical to the v0 replay.
-- **SI S5, S6, S9**: identical (S6's `stock_solution_run` equals the stored
-  `Nirvana_data_processed.csv` bit for bit; S9's 17 mean lines and 16 SD bands).
+- **SI S6, S9**: identical (S6's `stock_solution_run` equals the stored
+  `Nirvana_data_processed.csv` bit for bit; S9's 17 mean lines and 16 SD bands). SI S5 is not
+  compared: by the author's decision v1 draws other samples than v0
+  ([KI-097](../KNOWN_ISSUES.md#ki-097--si-s5-compares-two-different-recorded-synthesis-conditions-likely-a-robot-glitch)).
 
 These comparisons are tests of the verification suite (`verification/tests/`). Their golden values
 are committed as small JSON and CSV files, each with a note of the notebook cell or run it came
@@ -246,8 +248,11 @@ v0 seeded neither the row shuffle nor the random forests and gradient boosting
 - **Figures without code or data.** Fig 1b and the dotted curves of Fig 1d are redrawn
   approximately from the profiles file (the original `DF_Full_1_20_2021.joblib` is missing); SI S4
   is rebuilt from the TEM sizes of Long Rod with no v0 code behind it (confirmed by the author);
-  SI S7 is not reproduced because it was made with a pre-release version of the fitting procedure
-  that was overwritten and never version-controlled; SI S8 has no code or data
+  SI S7 is rebuilt approximately from H2_nimbus_052621, the H12 growth solution of the 07/07/2021
+  plate, the sphere profiles and rods fitted from its TEM statistics (its pre-release fitting code
+  was never version-controlled; the digitised published curves agree within RMS 0.02); SI S8 is
+  drawn from the authors' SCUFF-EM spectra of a 24 x 56.988 nm rod with spherical and flat tips,
+  shipped with the package (the digitised published curves agree within RMS 0.0081e-14 m²)
   ([KI-071](../KNOWN_ISSUES.md#ki-071--figures-that-cannot-be-regenerated-from-the-repository)).
 - **Random models.** Table S2's random-forest and gradient-boosting entries are reproduced
   statistically only, and Fig 3e–h is matched to the digitised published markers (3.0–3.3 px RMS)
