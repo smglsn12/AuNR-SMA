@@ -1,0 +1,9 @@
+# Keep the commit-SHA pins of GitHub Actions up to date. Actions are pinned to SHAs rather
+# than tags so that a moved or compromised tag cannot change what runs with write permission.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [infrastructure]
