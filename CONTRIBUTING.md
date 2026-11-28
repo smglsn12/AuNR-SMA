@@ -21,20 +21,20 @@ stale.
 ## Tests
 
 ```bash
-uv run pytest                     # unit tests; dataset tests are skipped without the data
-uv run pytest -m "not slow"       # skip the long-running fits
+uv run pytest -m "not data"       # unit tests only; no dataset needed
+uv run pytest                     # everything; needs the dataset
+uv run pytest -m "not slow"       # everything except the long-running fits
 ```
 
-Tests marked `@pytest.mark.data` need the dataset (see [docs/data.md](docs/data.md)). Point the
-suite at it to run them:
+Tests marked `@pytest.mark.data` read the dataset (see [docs/data.md](docs/data.md)); get it with
+`uv run scripts/download_data.py`, or point `AUNR_SMA_DATA` at an existing copy. They are never
+skipped silently: if they are selected and the dataset is missing, pytest stops and says how to fix
+it.
 
-```bash
-AUNR_SMA_DATA=/path/to/aunr-sma-data uv run pytest
-AUNR_SMA_DATA=/path/to/aunr-sma-data uv run pytest -m data    # only the dataset tests
-```
-
-CI has no copy of the dataset, so run the data tests locally before opening a pull request that
-touches numerical code. When writing tests:
+CI runs both halves. The `CI` workflow runs the unit tests on every supported Python version; the
+`Data tests` workflow downloads and verifies the dataset (cached between runs) and runs every
+dataset test, slow ones included, on pushes to `dev` and `main`, pull requests to `main`, and
+weekly. When writing tests:
 
 - Unit tests use small synthetic inputs and no data. Put them in `tests/<area>/test_*.py`.
 - Regression tests compare against golden values recorded from v0. Mark them `@pytest.mark.data`

@@ -211,7 +211,41 @@ def test_deterministic_models_reproduce_stored_cv_scores(
     _check_model(table_s2_dataset, stored_cv, table_s2_reference, model)
 
 
+# Six of SVR's 72 grid points (linear kernel with C = 1000) take 18-30 s per fit and push the
+# full grid to about 2 h. Their stored MAPEs are at least 0.015 above each output's best score,
+# so they cannot change Table S2; this test checks the other 66 points against the stored scores.
+_SVR_GRID = app2.PARAM_GRID["SVR"]
+SVR_TESTED_GRID = [
+    {**_SVR_GRID, "kernel": ["rbf", "sigmoid"]},
+    {**_SVR_GRID, "kernel": ["linear"], "C": [c for c in _SVR_GRID["C"] if c != 1.0e3]},
+]
+
+
 @pytest.mark.data
 @pytest.mark.slow
 def test_svr_reproduces_stored_cv_scores(table_s2_dataset, stored_cv, table_s2_reference):
-    _check_model(table_s2_dataset, stored_cv, table_s2_reference, "SVR")
+    stored_row = {
+        json.dumps(params, sort_keys=True): row
+        for row, params in enumerate(stored_cv["params"]["SVR"])
+    }
+    inputs = table_s2_dataset[list(app2.INPUT_COLUMNS)]
+    for output in app2.OUTPUT_COLUMNS:
+        searches = [
+            app2.grid_search("SVR", inputs, table_s2_dataset[output], param_grid=grid)
+            for grid in SVR_TESTED_GRID
+        ]
+        stored = stored_cv["scores"][output]["SVR"]
+        checked = 0
+        for search in searches:
+            splits = np.column_stack([search.cv_results_[f"split{k}_test_score"] for k in range(5)])
+            # Grid order differs from the stored search, so match rows by their parameters.
+            for scores, params in zip(splits, search.cv_results_["params"], strict=True):
+                row = stored_row[json.dumps(params, sort_keys=True)]
+                expected = stored["split_test_scores"][row]
+                assert np.allclose(scores, expected, rtol=SPLIT_RTOL["SVR"], atol=0), params
+                checked += 1
+        assert checked == 66
+        best = max(searches, key=lambda search: search.best_score_)
+        assert best.best_params_ == stored["best_params"], output
+        printed = table_s2_reference["notebook_cell18"][output]["SVR"]
+        assert round(-100 * best.best_score_, 1) == round(100 * printed, 1)
