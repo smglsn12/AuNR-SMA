@@ -1,0 +1,23 @@
+## Summary
+
+<!-- What changes and why. Target `dev` unless this is a release PR (`dev` -> `main`). -->
+
+## Verification
+
+<!-- Which checks ran, on which inputs, with what result. Tiers are defined in docs/verification.md. -->
+
+- [ ] Unit tests (no data): `uv run pytest`
+- [ ] Data regression tests: `AUNR_SMA_DATA=... uv run pytest -m data`
+- [ ] T1 (stored results) / T2 (v0 vs v1, same environment) / T3 (re-fits) / T4 (ML): <!-- say which, or "not applicable" -->
+
+## Known issues
+
+<!-- IDs from KNOWN_ISSUES.md that this PR touches or adds, or "none". Behaviour that affects
+published results is logged there, not changed. -->
+
+## Checklist
+
+- [ ] `uv run ruff check` and `uv run ruff format --check` pass
+- [ ] Tests added or updated
+- [ ] `CHANGELOG.md` entry under `[Unreleased]` (or label `skip-changelog`)
+- [ ] Docs updated (README, `docs/`, docstrings)

@@ -1,0 +1,31 @@
+# Categories for GitHub's auto-generated release notes, keyed by pull request label.
+# The label set is described in docs/releasing.md.
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: Breaking changes
+      labels:
+        - breaking
+    - title: Enhancements
+      labels:
+        - enhancement
+    - title: Bug fixes
+      labels:
+        - bug
+    - title: Reproducibility
+      labels:
+        - reproducibility
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Infrastructure
+      labels:
+        - infrastructure
+    - title: Data
+      labels:
+        - data
+    - title: Other changes
+      labels:
+        - "*"

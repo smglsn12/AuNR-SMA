@@ -1,56 +1,162 @@
-# AuNR-SMA
-The code base accompanying the manuscript "Automated Gold Nanorod Spectral Morphology Analysis Pipeline" (https://pubs.acs.org/doi/10.1021/acsnano.4c09753)
+# AuNR-SMA: automated gold nanorod spectral morphology analysis
 
-Python files: 
-"AuNR_Automated_Analysis.py" contains an object, called Absorption_decon, which runs most of the code discussed in this work. A few additional visualization and computation functions are included in this script as well.
-"Input_Object_Creation.py" contains a series of objects and functions that handles bulk visualization of the model validation samples used in this work. 
+[![CI](https://github.com/smglsn12/AuNR-SMA/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/smglsn12/AuNR-SMA/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-10.1021%2Facsnano.4c09753-blue.svg)](https://doi.org/10.1021/acsnano.4c09753)
 
-Notebooks:
-"AuNR_SMA_Use_and_analysis.ipynb" contains code showing how the model was used in Applications 1 and 3 (Figure 3 - discussed in the manuscript) and how the model was validation against labeled spectra (Figure 2). 
-It also generates a few example plots used to make the flowchat in Figure 4. 
+AuNR-SMA extracts the length and diameter distribution of a gold nanorod (AuNR) sample from its
+UV-vis-NIR absorption spectrum. It fits a two-dimensional population of simulated single-particle
+spectra to the measured spectrum and returns the length, diameter and aspect-ratio distributions.
+This repository is the code accompanying Gleason *et al.*, "Automated Gold Nanorod Spectral
+Morphology Analysis Pipeline", *ACS Nano* **2024**, 18, 34646
+([doi:10.1021/acsnano.4c09753](https://doi.org/10.1021/acsnano.4c09753)).
 
-"Application_2_code.ipynb" and "Application_2_Fig.ipynb" contains the scripts that generated the ML models used to predict the sizes of AuNRs from their reaction conditions. These results are shown in "Application_2_Fig.ipynb" and Figure 3 e-h, Application 2 
+## Versions
 
-"Edge_cutoff_threshold_selection.ipynb" creates the plot and illustrates the rational used to determine the edge cutoff threshold (795 nm) shown in Figure 4. 
+- **v1 (this release)** is the production version: an installable Python package with a locked
+  environment, tests and notebooks that regenerate the paper figures. It reproduces the results of
+  v0.0.0; [docs/verification.md](docs/verification.md) describes how this was checked. **Use v1.**
+- **[v0.0.0](https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0)** is the exact code submitted
+  with the manuscript, kept unchanged for provenance. It loads its data from hard-coded Windows
+  paths and was run on a 2021 software stack, so it does not run as is.
 
-"Figure 1 and overlap examples.ipynb" generates the plots used in figure 1 and the overlap metric/2d population distribution projection example figures in the SI 
+## Installation
 
-"NaBH4_in_diglyme_experiments.ipynb" and "NaBH4_in_diglyme_experiments_2.ipynb" show how the HT runs were used to validate digylme as a viable solvent for NaBH4 for HT synthesis, as discussed in the methods section and SI 
-
-"flowchart_overlap_bar_plots.ipynb" contains the bar plots shown in the flow chart in figure 4 justifying the different fitting procedures used by the model, depending on spectral shape, and the overall procedure throwing out uncertian fits
-
-"high_throughput_validation_data_processing.ipynb" and "raw_data_analysis_unlabeled_HT_run.ipynb" show how the high throughput data was processed and analyzed 
-
-The project data files can be found at https://drive.google.com/drive/folders/10ib3a317GnvsV7skDOs4LRmjGoQxSwdk?usp=sharing. The folders names are linked to data loading calls found in the notebooks/python files. 
-The data in "Au NR Profiles (for size prediction model)" is needed to use the objects in "AuNR_Automated_Analysis.py" and much of the remaining data and folders are used in AuNR_SMA_Use_and_analysis.ipynb. Increased organization of this dataset and a dryad publication is in progress, check back here for updates! 
-
-Relevant versions (see `pyproject.toml` for full dependencies):
-
-| Package    | Version |
-|-----------|---------|
-| Python    | 3.8–3.10 |
-| NumPy     | 1.21.5  |
-| Matplotlib| 3.5.1   |
-| Pandas    | 1.5.2   |
-| Numba     | 0.55.2  |
-| Joblib    | 1.1.0   |
-| SciPy     | ≥1.7    |
-| scikit-learn | ≥0.24 |
-| Tabulate  | ≥0.8    |
-| Plotly    | ≥5.0    |
-
-*Note: Pandas and Numba were updated from the original manuscript versions (1.3.5, 0.53.1) for compatibility with macOS ARM64.*
-
-## Installation (uv)
+AuNR-SMA needs Python 3.12 or newer (CI tests 3.12, 3.13 and 3.14). The recommended set-up uses
+[uv](https://docs.astral.sh/uv/), which installs the locked dependency versions from `uv.lock`:
 
 ```bash
+git clone https://github.com/smglsn12/AuNR-SMA.git
+cd AuNR-SMA
 uv sync
 ```
 
-This creates a `.venv` and installs pinned dependencies.
-
-Run scripts with:
+To install the package into another environment with pip, straight from GitHub:
 
 ```bash
-
+pip install "git+https://github.com/smglsn12/AuNR-SMA@v1.0.0"
 ```
+
+## Data
+
+The simulated single-particle spectra that every fit needs, the measured spectra and the stored
+results behind the paper figures are in a public
+[Google Drive folder](https://drive.google.com/drive/folders/10ib3a317GnvsV7skDOs4LRmjGoQxSwdk).
+Download and verify it with:
+
+```bash
+uv run scripts/download_data.py                      # into ./data, then checks every checksum
+uv run scripts/download_data.py --output /path/to/aunr-sma-data
+```
+
+<!-- TODO(integration): confirm the total against data_manifest.csv once the download completes. -->
+The download is about 4.4 GB, including `Edge_cutoff_data/edge_cutoff_data.zip` (0.8 GB, which
+extracts to a further 6.2 GB and is only needed for Fig. 4j). Re-running the command resumes an interrupted
+download. The package looks for the dataset in the `AUNR_SMA_DATA` environment variable, then in
+`./data`:
+
+```bash
+export AUNR_SMA_DATA=/path/to/aunr-sma-data
+```
+
+[docs/data.md](docs/data.md) describes every folder and which figure depends on it.
+
+## Quickstart
+
+<!-- TODO(integration): quickstart once API is final -->
+
+## Reproducing the paper figures
+
+The figures of the main text and of the Supporting Information are regenerated by two notebooks,
+`notebooks/paper_figures.ipynb` and `notebooks/supplementary_figures.ipynb`. With the dataset in
+place, open them with:
+
+```bash
+uv run --with jupyterlab jupyter lab notebooks/
+```
+
+## How the analysis works
+
+AuNR-SMA uses a library of single-particle absorption spectra, simulated with SCUFF-EM for nanorods
+on a 1 nm grid of lengths (10–500 nm) and diameters (5–50 nm). A candidate population is a 2D
+Gaussian over length and diameter (length mean and standard deviation, diameter mean and standard
+deviation, and their correlation); weighting each single-particle spectrum by the population and
+summing gives a simulated ensemble spectrum. The measured spectrum is smoothed with a
+Savitzky–Golay filter, baseline-subtracted and normalised, and the population parameters are fitted
+by least squares from several starting points (mean lengths of 50, 100 and 150 nm, with the initial
+aspect ratio taken from the longitudinal peak position); a fit that reaches a parameter bound
+counts as failed. Only the longitudinal plasmon region is fitted, to avoid absorption from spheres
+and unreacted growth solution: a spectrum is analysed only if its longitudinal peak lies above
+**795 nm**, and the fitted window is truncated at **790 nm**, so there are always at least 5 nm of
+data between the window edge and the peak (stored results named "790 nm on" use this truncation).
+If the spectrum returns to its baseline on the red edge, the five-parameter model is fitted on that
+window and the lowest-χ² fit that hits no bound is kept. Otherwise the window starts at 650 nm, the
+simulated spectrum is re-baselined, and a four-parameter model (one relative standard deviation
+shared by length and diameter) is tried before the five-parameter model; a result is accepted only
+if exactly one stable fit emerges, and the spectrum is otherwise discarded as uncertain. Accuracy
+on validation samples is scored with an overlap coefficient: the sum of the point-wise minimum of
+the predicted 2D distribution and a normal distribution built from the measured (TEM or reported)
+means and standard deviations.
+
+## Known issues
+
+v1 preserves every v0 behaviour that shapes the published numbers, including bugs and quirks (for
+example, v0 applies the 795 nm peak gate after fitting, with small differences between figures).
+These are documented in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) rather than fixed, because fixing them
+would change published results.
+
+## Repository layout
+
+<!-- TODO(integration): check this tree against the final layout (v0 files at the root?). -->
+
+```text
+src/aunr_sma/       the package
+  config.py         dataset location and the 795 / 790 / 650 nm constants
+  results.py        DeconvolutionOutput, the result container (v0-compatible attributes)
+  io/               reading spectra, simulated profiles and TEM data
+  core/             preprocessing, population model and fitting
+  pipeline.py       per-spectrum decision tree: which procedure, keep or discard
+  analysis/         overlap metric, validation statistics and filters
+  workflows/        high-throughput plates, Application 2 machine learning, NaBH4 experiments
+  plotting/         figure functions
+notebooks/          paper and supplementary figure notebooks
+scripts/            download_data.py, make_data_manifest.py
+tests/              unit tests and data regression tests
+verification/       harness comparing v0 and v1 outputs
+docs/               data, verification and release documentation
+data/               the dataset (not in git; see Data)
+```
+
+## Citing
+
+If you use AuNR-SMA, please cite the article (GitHub's "Cite this repository" button reads
+[CITATION.cff](CITATION.cff)):
+
+> S. P. Gleason, J. C. Dahl, M. Elzouka, X. Wang, D. O. Byrne, H. Cho, M. Gababa, R. S. Prasher,
+> S. Lubner, E. M. Chan and A. P. Alivisatos, "Automated Gold Nanorod Spectral Morphology Analysis
+> Pipeline", *ACS Nano* **2024**, 18 (51), 34646–34655. https://doi.org/10.1021/acsnano.4c09753
+
+```bibtex
+@article{gleason2024aunrsma,
+  title   = {Automated Gold Nanorod Spectral Morphology Analysis Pipeline},
+  author  = {Gleason, Samuel P. and Dahl, Jakob C. and Elzouka, Mahmoud and Wang, Xingzhi and
+             Byrne, Dana O. and Cho, Hannah and Gababa, Mumtaz and Prasher, Ravi S. and
+             Lubner, Sean and Chan, Emory M. and Alivisatos, A. Paul},
+  journal = {ACS Nano},
+  year    = {2024},
+  volume  = {18},
+  number  = {51},
+  pages   = {34646--34655},
+  doi     = {10.1021/acsnano.4c09753}
+}
+```
+
+## Licence
+
+The code is released under the [MIT licence](LICENSE). The dataset on Google Drive does not state a
+licence; contact the authors before redistributing it. The article itself is published under
+CC-BY-NC-ND 4.0.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
