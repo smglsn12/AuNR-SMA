@@ -43,3 +43,7 @@ data/
 
 # Paper PDFs (CC-BY-NC-ND 4.0; cite the DOI instead of redistributing)
 paper_pdfs/
+
+# Claude Code agent worktrees and local settings
+.claude/worktrees/
+.claude/settings.local.json
