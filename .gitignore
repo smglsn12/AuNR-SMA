@@ -37,3 +37,9 @@ Thumbs.db
 
 # uv
 .uv/
+
+# Project data (downloaded from Google Drive with scripts/download_data.py; never committed)
+data/
+
+# Paper PDFs (CC-BY-NC-ND 4.0; cite the DOI instead of redistributing)
+paper_pdfs/
