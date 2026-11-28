@@ -185,6 +185,7 @@ Terms:
 | KI-094 | `run_fit_on_all` without an output folder fails after fitting | `fixed-no-result-change` |
 | KI-095 | The edge-cutoff archive uses Deflate64, which Python cannot read | `fixed-no-result-change` |
 | KI-096 | Narrow diameter spreads give several chi-square minima one grid step apart | `preserved` |
+| KI-097 | SI S5 compares two different recorded synthesis conditions | `preserved` |
 <!-- /INDEX -->
 
 ---
@@ -1574,6 +1575,30 @@ section is ordered by ID, not by theme.
 - **v1 status:** `preserved`.
 - **Audit refs:** WP-VERIFY-01
 
+### KI-097 — SI S5 compares two different recorded synthesis conditions
+
+- **v0 ref:** `NaBH4_in_diglyme_experiments_2.ipynb` cell 11 (wells selected by name), cell 12 (plot); dataset
+  folder `NaBH4_in_diglyme_experiments_2/` (`Nimbus Input 0624/06252021.csv`, `0624/06252021_AuNR_Nirvana.csv`).
+- **What happens:** The caption describes repeat trials of one synthesis condition with a fresh and a one-day-old
+  NaBH4 stock. The figure plots 06/24/2021 well D12 (fresh) against 06/25/2021 well F5 (one day old). According to
+  both the robot input sheets and the processed tables, these are different conditions: D12 has H2O 25, HQ 100,
+  NaBH4 120 + 20 µL; F5 has H2O 185, HQ 40, NaBH4 40 + 0 µL (CTAB 160, Au 50, Ag 25 in both). D12's condition was
+  not run on 06/25; F5's condition was run on 06/24 in well E1. The same-condition pair E1 → F5 differs strongly
+  (RMS 0.20 on max-normalised spectra; E1 shows no clear longitudinal peak, F5 one near 775 nm), and across all 16
+  conditions run on both days the fresh and one-day-old spectra differ by RMS 0.044–0.29 (median 0.13), more than the
+  published pair (0.064) in 14 of 16 cases.
+- **Checked:** the processing did not swap wells. Each saved well spectrum matches the raw spectrometer well with the
+  same label (06/24: 93 of 94, the exception a near-tie; 06/25: 92 of 95 against `06252021_AuNr_nd_fast.txt`, the
+  exceptions near-ties); D12, E1 and F5 correlate 0.9997–0.99994 with their own raw wells. The saved 06/25 table was
+  built from the `_fast` read; the other 06/25 read (`06252021_AuNr_nd.txt`) does not match it well by well, and
+  what it contains is not recorded.
+- **Not established:** whether the figure was meant to use E1 rather than D12, whether the robot dispensed what the
+  06/24 plate map records, or whether the runs differed for another reason (only the authors can tell).
+- **Effect on published results:** SI S5 and its claim that NaBH4 in diglyme is stable for 24 h, as shown by this
+  pair. No other figure or table uses the 06/24 or 06/25 runs.
+- **v1 status:** `preserved` (v1 draws S5 exactly as published).
+- **Audit refs:** WP-VERIFY-02
+
 ---
 
 ## Appendix: audit ID → KI entry
@@ -1648,5 +1673,5 @@ cover it.
 | A2-27 | KI-088 | A4-22 | KI-090 | A6-24 | KI-060 | WP-WORKFLOWS-04 | KI-083 |
 | A2-28 | KI-088 | A4-23 | KI-090 | A6-25 | KI-075 | WP-WORKFLOWS-05 | KI-039 |
 | A2-29 | KI-014, KI-047 | A4-24 | KI-085, KI-090 | A6-26 | KI-091 | WP-VERIFY-01 | KI-096 |
-| A2-30 | KI-088 | A4-25 | KI-029, KI-083 | A6-27 | KI-091 |  |  |
+| A2-30 | KI-088 | A4-25 | KI-029, KI-083 | A6-27 | KI-091 | WP-VERIFY-02 | KI-097 |
 <!-- /APPENDIX -->
