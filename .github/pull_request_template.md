@@ -7,7 +7,9 @@
 <!-- Which checks ran, on which inputs, with what result. Tiers are defined in docs/verification.md. -->
 
 - [ ] Unit tests (no data): `uv run pytest`
-- [ ] Data regression tests: `AUNR_SMA_DATA=... uv run pytest -m data`
+- [ ] Paper-reproduction suite, if this touches numerical code: `uv run pytest verification`
+      (needs the dataset). A deliberate change to results must be recorded in CHANGELOG.md and
+      KNOWN_ISSUES.md, with the golden values it changes.
 - [ ] T1 (stored results) / T2 (v0 vs v1, same environment) / T3 (re-fits) / T4 (ML): <!-- say which, or "not applicable" -->
 
 ## Known issues

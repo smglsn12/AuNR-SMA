@@ -20,7 +20,8 @@ Run it with the paper-era interpreter (see ``reference_env/README.md``)::
 
 Outputs: ``<out>/replay.npz`` (plain numpy arrays, loadable without pickle in any
 environment; layout in :func:`flatten`), ``<out>/digests.json`` (sha256 fingerprints of
-every float array; copied to ``tests/fixtures/workflows/legacy_replay_digests.json``) and
+every float array; copied to ``verification/fixtures/workflows/legacy_replay_digests.json``)
+and
 ``<out>/environment.json`` (package versions).
 """
 

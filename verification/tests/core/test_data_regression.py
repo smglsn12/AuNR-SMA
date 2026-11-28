@@ -1,6 +1,6 @@
 """Regression tests against the paper dataset and golden values.
 
-Golden files (``tests/fixtures/core``) are written by
+Golden files (``verification/fixtures/core``) are written by
 ``verification/make_core_goldens.py``; see the ``_source`` field of each.
 Fits take 10-40 s each and are marked ``slow``.
 """
@@ -42,7 +42,6 @@ def _stored_routes(data_root: Path) -> dict[str, str]:
     return routes
 
 
-@pytest.mark.data
 def test_route_replication_literature(data_root: Path) -> None:
     # A1 replication: 75/75 fitted + 141/141 skipped over the 216 CSVs it saw; the full
     # 255-CSV folder gives 89 + 166.
@@ -63,7 +62,6 @@ def test_route_replication_literature(data_root: Path) -> None:
     assert (fitted, skipped) == (89, 166)
 
 
-@pytest.mark.data
 def test_route_replication_ht_validation(data_root: Path) -> None:
     # AuNR_SMA cell 17: HT spectra, smoothing (101, 3); columns a400..a1375 (cell 3).
     stored = _stored_routes(data_root)
@@ -81,7 +79,6 @@ def test_route_replication_ht_validation(data_root: Path) -> None:
     assert mismatches == []
 
 
-@pytest.mark.data
 @pytest.mark.parametrize(
     ("name", "edge"),
     [("Katherinne_Requejo_2018_Figure_6_Blue", 790), ("Chang_2018_Figure_3_Blue", 650)],
@@ -100,7 +97,6 @@ def test_preprocessing_matches_the_stored_inputs(data_root: Path, name: str, edg
     assert np.allclose(rebaseline(prepared.smoothed), stored.smoothed_spectrum, rtol=0, atol=1e-14)
 
 
-@pytest.mark.data
 def test_fig1_simulation_golden(data_root: Path, fixtures_dir: Path) -> None:
     golden = json.loads((fixtures_dir / "core" / "fig1_simulation.json").read_text())
     stored = legacy.load(
@@ -126,7 +122,6 @@ def _per_start(full_fit_output: list, accepted_flags: list[bool]) -> list[Any]:
     return [fits.pop(0) if ok else bad.pop(0) for ok in accepted_flags]
 
 
-@pytest.mark.data
 @pytest.mark.slow
 @pytest.mark.parametrize("cell", ["cell22", "cell24", "cell30", "cell35"])
 def test_notebook_restart_goldens(data_root: Path, fixtures_dir: Path, cell: str) -> None:
@@ -152,7 +147,6 @@ def test_notebook_restart_goldens(data_root: Path, fixtures_dir: Path, cell: str
     assert _rel(golden["best"], full[0][4]) < T3_TOLERANCE
 
 
-@pytest.mark.data
 @pytest.mark.slow
 def test_end_to_end_against_v1_golden(data_root: Path, fixtures_dir: Path) -> None:
     """Full procedure on one spectrum vs committed numbers (T2-verified equal to v0)."""

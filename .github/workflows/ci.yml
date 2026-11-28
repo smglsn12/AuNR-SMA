@@ -46,8 +46,8 @@ jobs:
       # Pass --python to both commands: without it, `uv run` would rebuild the
       # environment with the interpreter pinned in .python-version.
       - run: uv sync --locked --python ${{ matrix.python-version }}
-      # Unit tests only; the dataset tests run in data-tests.yml, which downloads the data.
-      - run: uv run --python ${{ matrix.python-version }} pytest -m "not data"
+      # Unit tests (tests/); the paper-reproduction suite is in verification/ (verify-v1.yml).
+      - run: uv run --python ${{ matrix.python-version }} pytest
 
   build:
     name: Build and install

@@ -74,12 +74,12 @@ convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
+"verification/tests/**" = ["D"]
 "scripts/**" = ["D"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers"]
 markers = [
-    "data: needs the project dataset (set AUNR_SMA_DATA or place it in ./data); skipped when absent",
     "slow: runs spectral fits or other long computations",
 ]

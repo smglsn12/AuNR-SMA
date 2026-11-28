@@ -1,14 +1,11 @@
 """T1 regression tests: v1 analysis of the stored v0 results vs v0's recorded outputs.
 
-Golden values live in ``tests/fixtures/analysis/*.json``; each file records the
+Golden values live in ``verification/fixtures/analysis/*.json``; each file records the
 notebook cell it was taken from. The verification standard is <= 1e-12
 relative (the values are in fact bit-identical on the reference machine).
 """
 
 import json
-import os
-import shutil
-import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -21,7 +18,6 @@ from aunr_sma.analysis.overlap import tem_population_matrix
 from aunr_sma.analysis.validation import SIZE_PARAMETERS
 from aunr_sma.io.tem import match_tem_file, particles_from_mat, truth_statistics, v0_file_order
 
-pytestmark = pytest.mark.data
 REL = 1e-12
 
 
@@ -220,24 +216,15 @@ def test_fig4_example_spectra(fig2) -> None:
     assert panels["4b"]["absorbance"].max() == 1.0
 
 
-@pytest.fixture(scope="module")
-def edge_cutoff_dir(data_root: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
-    # Pre-extracted folder, or extract the Deflate64 zip (Python's zipfile cannot).
-    given = os.environ.get("AUNR_SMA_EDGE_CUTOFF_DIR")
-    if given and (Path(given) / "705_nm_on.joblib").exists():
-        return Path(given)
-    unzip = shutil.which("unzip")
-    if unzip is None:
-        pytest.skip("set AUNR_SMA_EDGE_CUTOFF_DIR or install unzip to extract the aggregates")
-    target = tmp_path_factory.mktemp("edge_cutoff")
-    subprocess.run(
-        [unzip, "-q", str(data_root / fd.EDGE_CUTOFF_ZIP), "-d", str(target)], check=True
-    )
-    return target
-
-
 @pytest.mark.slow
-def test_fig4j_matches_edge_cells_17_to_21(edge_cutoff_dir: Path, gold) -> None:
+def test_fig4j_matches_edge_cells_17_to_21(data_root: Path, gold) -> None:
+    # The dataset ships the per-cutoff aggregates already extracted next to their zip.
+    edge_cutoff_dir = data_root / "Edge_cutoff_data" / "edge_cutoff_data"
+    if not edge_cutoff_dir.is_dir():
+        pytest.fail(
+            f"{edge_cutoff_dir} is missing; download the dataset with "
+            "`uv run scripts/download_data.py`"
+        )
     expected = gold("fig4j_edge_cutoff.json")
     frame = fd.fig4j_edge_cutoff(edge_cutoff_dir)
     assert frame["cutoff"].tolist() == expected["cutoffs"]

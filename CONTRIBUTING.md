@@ -20,27 +20,35 @@ stale.
 
 ## Tests
 
+There are two test suites with different jobs:
+
 ```bash
-uv run pytest -m "not data"       # unit tests only; no dataset needed
-uv run pytest                     # everything; needs the dataset
-uv run pytest -m "not slow"       # everything except the long-running fits
+uv run pytest                     # unit tests (tests/): self-contained, no dataset needed
+uv run pytest verification        # paper-reproduction suite (verification/tests/): needs the dataset
 ```
 
-Tests marked `@pytest.mark.data` read the dataset (see [docs/data.md](docs/data.md)); get it with
-`uv run scripts/download_data.py`, or point `AUNR_SMA_DATA` at an existing copy. They are never
-skipped silently: if they are selected and the dataset is missing, pytest stops and says how to fix
-it.
+- **Unit tests** (`tests/`) check the code's logic on small synthetic inputs. CI runs them on every
+  push and pull request, on every supported Python version.
+- **The paper-reproduction suite** (`verification/`) shows that v1.0.0 gives the same numbers as the
+  v0 manuscript code and the published results: golden values recorded from v0's notebooks, re-fits
+  of stored spectra, Table S2, and the v0-vs-v1 equivalence harness. It reads the dataset (get it
+  with `uv run scripts/download_data.py`, or point `AUNR_SMA_DATA` at a copy) and stops with an
+  error if the dataset is missing. It does not run automatically: start it locally, or on GitHub
+  with the manual **Verify v1 reproduction** workflow. See [docs/verification.md](docs/verification.md).
 
-CI runs both halves. The `CI` workflow runs the unit tests on every supported Python version; the
-`Data tests` workflow downloads and verifies the dataset (cached between runs) and runs every
-dataset test, slow ones included, on pushes to `dev` and `main`, pull requests to `main`, and
-weekly. When writing tests:
+A change that deliberately alters results, such as fixing a behaviour listed in
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md), is expected to make the reproduction suite fail. That is the
+point of it: record the change and its effect on the published numbers in `CHANGELOG.md` and
+`KNOWN_ISSUES.md`, and update or retire the affected checks in the same pull request.
 
-- Unit tests use small synthetic inputs and no data. Put them in `tests/<area>/test_*.py`.
-- Regression tests compare against golden values recorded from v0. Mark them `@pytest.mark.data`
-  (and `@pytest.mark.slow` if they fit spectra). Store the values as small JSON or CSV files under
-  `tests/fixtures/<area>/`, each with a note of where the value came from (notebook and cell, or
-  harness run).
+When writing tests:
+
+- Unit tests use small synthetic inputs and no data. Put them in `tests/<area>/test_*.py`; any small
+  committed inputs go in `tests/fixtures/<area>/`.
+- Checks against the dataset or against values recorded from v0 belong in
+  `verification/tests/<area>/` (mark long ones `@pytest.mark.slow`). Store golden values as small
+  JSON or CSV files under `verification/fixtures/<area>/`, each with a note of where the value came
+  from (notebook and cell, or harness run).
 
 ## Lint and format
 

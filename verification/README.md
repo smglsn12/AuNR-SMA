@@ -1,5 +1,15 @@
 # Verification: v1 against v0 and against the paper's stored results
 
+This folder is the paper-reproduction suite: a one-off proof that v1.0.0 gives the same results as
+the v0 manuscript code and the published paper (see `docs/verification.md`). It is not part of the
+regular test run; later versions that deliberately change results are expected to fail it.
+
+- `tests/` + `fixtures/`: golden-value tests against v0's recorded outputs and the stored results.
+  Run them with `uv run pytest verification` (needs the dataset; stops with instructions if it is
+  missing; `-m "not slow"` skips the tests that run fits).
+- `run_equivalence.py` (T2) and `run_t3.py` (T3): the harnesses described below.
+- `legacy_extraction/`: scripts that ran once in the paper-era environment.
+
 The v1 core (`aunr_sma.core`, `aunr_sma.io.spectra`, `aunr_sma.io.profiles`,
 `aunr_sma.pipeline`) is a port of the v0.0.0 manuscript code. Two checks show that the
 port changed nothing:
@@ -96,7 +106,7 @@ the "red cutoff" procedure) and `app1` (`Nimbus_033021_fits`, stored smoothing [
 
 ## Golden values for the tests
 
-`make_core_goldens.py` writes `tests/fixtures/core/`: the per-start-point values printed
+`make_core_goldens.py` writes `verification/fixtures/core/`: the per-start-point values printed
 by AuNR_SMA_Use_and_analysis cells 22, 24, 30 and 35 (read from the notebook in the
 v0.0.0 tag), v1's Fig 1d simulation and one end-to-end v1 fit. The last two are covered by
 the T2 cases `fig1_sim` and `requejo18_6_blue`, which show v1 equals v0 bit for bit.

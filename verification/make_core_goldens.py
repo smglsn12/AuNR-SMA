@@ -1,4 +1,4 @@
-"""Write the golden values used by ``tests/core`` into ``tests/fixtures/core/``.
+"""Write the golden values of ``verification/tests/core`` into ``verification/fixtures/core/``.
 
 * ``notebook_restarts.json``: every start point's printed size moments,
   reduced chi-square and accept/reject verdict from
@@ -31,7 +31,7 @@ from aunr_sma.core import AbsorptionDeconvolution
 from aunr_sma.pipeline import analyze_spectrum
 
 REPO = Path(__file__).resolve().parents[1]
-FIXTURES = REPO / "tests" / "fixtures" / "core"
+FIXTURES = REPO / "verification" / "fixtures" / "core"
 LIT = "All Spectra Corrected 11_23"
 FIG1_POPULATION = (
     "040424_validation/790 nm on with true vals/len_dia_rel_stdLong Rod650_nm_on.joblib"

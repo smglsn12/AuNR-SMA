@@ -22,7 +22,11 @@ What is extracted:
 Usage::
 
     reference_env/.venv/bin/python -I verification/legacy_extraction/extract_application2.py \
-        --data <dataset root> --out tests/fixtures/workflows/application2
+        --data <dataset root> --out <output dir>
+
+``row_order.csv``, ``cv_results.json`` and ``provenance.json`` are committed to
+``tests/fixtures/workflows/application2`` (the unit tests read them too),
+``fitted_data.json`` to ``verification/fixtures/workflows/application2``.
 """
 
 from __future__ import annotations
