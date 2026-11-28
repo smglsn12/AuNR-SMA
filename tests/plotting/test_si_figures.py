@@ -46,7 +46,7 @@ def illustration() -> OverlapIllustration:
 
 
 def test_s1a_sample_spectrum_uses_v0_cell_11_settings():
-    # S1a is the Fig 2a panel (same data, same v0 code).
+    # The Fig 2a panel function keeps v0's settings; plot_si_s1 restyles its output for S1a.
     wavelengths = np.arange(401.0, 1300.0)
     absorbance = np.exp(-(((wavelengths - 1060) / 80) ** 2))
     ax = fig2.plot_sample_spectrum(wavelengths, absorbance)
@@ -58,7 +58,7 @@ def test_s1a_sample_spectrum_uses_v0_cell_11_settings():
 
 
 def test_s1b_size_distribution_panel():
-    # S1b-d are the Fig 2b-d panels (same data, same v0 code).
+    # The Fig 2b-d panel function keeps v0's settings; plot_si_s1 restyles it for S1b-d.
     values = np.random.default_rng(0).normal(100, 15, 500)
     counts, edges = np.histogram(values, bins=20, density=True)
     x = np.linspace(25, 175, 50)
@@ -75,6 +75,64 @@ def test_s1b_size_distribution_panel():
     assert ax.get_xlabel() == "Length (nm)"
     assert ax.lines[0].get_color() == "red"
     assert list(ax.get_yticks()) == [0.0, 0.01, 0.02, 0.03]
+
+
+def _toy_distributions() -> dict[str, dict]:
+    """Fig 2b-d style input: a TEM histogram and a fitted normal per size parameter."""
+    rng = np.random.default_rng(0)
+    panels = {}
+    for label, mean, sd in (("Length", 110, 15), ("Diameter", 19, 3), ("Aspect Ratio", 5.8, 0.9)):
+        values = rng.normal(mean, sd, 500)
+        counts, edges = np.histogram(values, bins=20, density=True)
+        x = np.linspace(mean - 4 * sd, mean + 4 * sd, 50)
+        pdf = np.exp(-(((x - mean) / sd) ** 2) / 2) / (sd * np.sqrt(2 * np.pi))
+        panels[label] = {"histogram": HistogramData(values, counts, edges), "x": x, "pdf": pdf}
+    return panels
+
+
+def test_si_s1_follows_the_published_figure(illustration):
+    wavelengths = np.arange(401.0, 1300.0)
+    absorbance = np.exp(-(((wavelengths - 1060) / 80) ** 2))
+    fig = si.plot_si_s1((wavelengths, absorbance), _toy_distributions(), illustration)
+    # Printed size: 468 x 380 pt.
+    assert np.allclose(fig.get_size_inches(), (6.5, 380 / 72))
+    panels = [ax for ax in fig.axes if ax.get_title()]
+    titles = [ax.get_title() for ax in panels]
+    assert titles == [
+        "Sample Spectrum",
+        "Lengths",
+        "Diameters",
+        "Aspect Ratios",
+        "Overlap Matrix",
+        "True Population",
+        "Predicted Population",
+    ]
+    a, b, c, d, e, f, g = panels
+    letters = [text.get_text() for text in fig.texts]
+    assert letters == ["a.", "b.", "c.", "d.", "e.", "f.", "g."]
+    # S1a: 350-1350 nm, ticks 400/800/1200, no y ticks; v0 cell 11 drew 600/900/1200.
+    assert a.get_xlim() == (350, 1350)
+    assert list(a.get_xticks()) == [400, 800, 1200]
+    assert list(a.get_yticks()) == []
+    assert a.lines[0].get_linewidth() == pytest.approx(1.74)
+    # S1b-d: no y ticks, one y label, no 12.5 tick, the printed curve colours.
+    assert [ax.get_ylabel() for ax in (b, c, d)] == ["Proportion", "", ""]
+    assert all(list(ax.get_yticks()) == [] for ax in (b, c, d))
+    assert list(d.get_xticks()) == [2.5, 5.0, 7.5, 10.0]
+    assert d.get_xlabel() == "Aspect Ratio (nm)"
+    assert c.lines[0].get_color() == "#3853A4"
+    # S1e-g: published axes boxes (page pt -> figure fraction) and colour bars labelled at
+    # every other contour level.
+    x0, top, x1, bottom = 301.40, 270.01, 378.43, 340.36
+    assert np.allclose(
+        e.get_position().bounds,
+        ((x0 - 72) / 468, 1 - (bottom - 120) / 380, (x1 - x0) / 468, (bottom - top) / 380),
+    )
+    for ax in (e, f, g):
+        colorbar = ax.collections[0].colorbar
+        assert np.allclose(colorbar.get_ticks(), colorbar.mappable.levels[::2])
+        assert list(ax.get_xticks()) == [50, 100, 150, 200]
+    assert f.get_ylabel() == "Diameters (nm)"
 
 
 @pytest.mark.parametrize(
@@ -120,7 +178,11 @@ def test_si_s3_table_and_panels(illustration):
     titles = [ax.get_title() for ax in fig.axes if ax.get_title()]
     assert titles == ["Predicted Population", "Measured Population Projected", "Overlap Matrix"] * 2
     panel = next(ax for ax in fig.axes if ax.get_title() == "Overlap Matrix")
-    assert panel.get_xlim() == S3_LIMITS["xlim"]
+    # As published: 10-75 nm, so the last length tick is 60 (v0's code: 10-80, tick 80).
+    assert panel.get_xlim() == (10, 75)
+    assert panel.get_ylim() == S3_LIMITS["ylim"]
+    ticks = panel.get_xticks()
+    assert list(ticks[(ticks >= 10) & (ticks <= 75)]) == [20, 40, 60]
 
 
 def test_si_s4():

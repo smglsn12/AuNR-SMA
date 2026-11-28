@@ -3,7 +3,9 @@
 Each function reproduces the plotting code v0 ran for one panel (figure size,
 font sizes, limits, colours). The published panels were then trimmed by hand
 (titles and some tick labels removed or renamed, KNOWN_ISSUES KI-070); those
-edits are not reproduced.
+edits are not reproduced, except by :func:`style_sample_spectrum_as_published`
+and :func:`style_size_distributions_as_published`, which restyle Fig 2a-d like
+the paper (the same drawing functions also make SI Figure S1a-d).
 
 ==============  ==========================================  ================================
 Panel           Function                                    v0 plotting code
@@ -38,6 +40,7 @@ from aunr_sma.plotting.style import (
 )
 
 __all__ = [
+    "FIG2BD_PUBLISHED_XTICKS",
     "PARITY_STYLE",
     "SIZE_DISTRIBUTION_STYLE",
     "plot_overlap_histogram",
@@ -45,6 +48,8 @@ __all__ = [
     "plot_sample_spectrum",
     "plot_size_distribution",
     "plot_size_distributions",
+    "style_sample_spectrum_as_published",
+    "style_size_distributions_as_published",
 ]
 
 #: Fig 2b-d: colour and y ticks per panel (v0 ``plot_all_distributions``).
@@ -53,6 +58,19 @@ SIZE_DISTRIBUTION_STYLE: dict[str, dict[str, Any]] = {
     "Diameter": {"color": DIAMETER_COLOR, "yticks": [0.00, 0.04, 0.08, 0.12]},
     "Aspect Ratio": {"color": ASPECT_RATIO_COLOR, "yticks": [0.0, 0.2, 0.4]},
 }
+
+#: Fig 2b-d x tick positions as published (v0's aspect-ratio panel had a tick every 2.5).
+FIG2BD_PUBLISHED_XTICKS: dict[str, list[float]] = {
+    "Length": [0, 100, 200],
+    "Diameter": [0, 20, 40],
+    "Aspect Ratio": [2.5, 7.5, 12.5],
+}
+
+# Text size (pt) of the published labels and tick labels on v0's figure sizes: the paper
+# re-set all Fig 2a-d text at one size, about 1.6 times v0's on the 7 x 6 in Fig 2a and
+# 1.2 times on the 3 x 3 in Fig 2b-d.
+_FIG2A_PUBLISHED_FONTSIZE = 38
+_FIG2BD_PUBLISHED_FONTSIZE = 20
 
 #: Fig 2e-h: identity-line grid, axis limits and axis label per v0 parameter code
 #: (``test_spectra_fit.r_squared``).
@@ -310,3 +328,77 @@ def plot_overlap_histogram(
     ax.set_ylabel("Count", fontsize=26)
     set_tick_fontsize(ax, 26)
     return ax
+
+
+def _remove_y_axis_text(ax: Axes) -> None:
+    # The paper removed the title, the y label and the y ticks of every Fig 2a-d panel.
+    ax.set_title("")
+    ax.set_ylabel("")
+    ax.set_yticks([])
+
+
+def style_sample_spectrum_as_published(ax: Axes) -> Axes:
+    """Restyle a :func:`plot_sample_spectrum` panel like the published Fig 2a.
+
+    The paper removed the title, the y label and the y ticks after export and set
+    the x label and tick labels about 1.6 times larger (KI-070). The x ticks
+    (600, 900, 1200), the curve and the limits are v0's.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes drawn by :func:`plot_sample_spectrum`.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The restyled axes.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        style_sample_spectrum_as_published(plot_sample_spectrum(wavelengths, absorbance))
+    """
+    _remove_y_axis_text(ax)
+    ax.xaxis.label.set_fontsize(_FIG2A_PUBLISHED_FONTSIZE)
+    ax.tick_params(labelsize=_FIG2A_PUBLISHED_FONTSIZE)
+    return ax
+
+
+def style_size_distributions_as_published(axes: Sequence[Axes]) -> list[Axes]:
+    """Restyle the :func:`plot_size_distributions` panels like the published Fig 2b-d.
+
+    The paper removed the titles, the y labels and the y ticks after export, labelled
+    the aspect ratio without v0's "(nm)" (KI-059), kept three x ticks per panel
+    (:data:`FIG2BD_PUBLISHED_XTICKS`) and set the text about 1.2 times larger
+    (KI-070). The bars, curves and limits are v0's. The legend box of the paper was
+    drawn at figure assembly and is not reproduced.
+
+    Parameters
+    ----------
+    axes : sequence of matplotlib.axes.Axes
+        Length, diameter and aspect-ratio axes drawn by
+        :func:`plot_size_distributions`.
+
+    Returns
+    -------
+    list of matplotlib.axes.Axes
+        The restyled axes.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        axes = plot_size_distributions(fig2_size_distributions())
+        style_size_distributions_as_published(axes)
+    """
+    for ax, label in zip(axes, SIZE_DISTRIBUTION_STYLE, strict=True):
+        _remove_y_axis_text(ax)
+        ax.set_xticks(FIG2BD_PUBLISHED_XTICKS[label])
+        ax.set_xlabel(
+            label if label == "Aspect Ratio" else f"{label} (nm)",
+            fontsize=_FIG2BD_PUBLISHED_FONTSIZE,
+        )
+        ax.tick_params(labelsize=_FIG2BD_PUBLISHED_FONTSIZE)
+    return list(axes)

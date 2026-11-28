@@ -3,7 +3,7 @@
 - SI S1a: the Long Rod sample spectrum as Figure 1 notebook cells 10-11 normalised it.
 - SI S4: the Long Rod spectrum next to a mixture spectrum simulated from its TEM-measured
   size distribution. **No v0 code made this figure**; it is rebuilt from the published
-  panel (see :func:`si_s4_tem_recreation`) and needs the author's confirmation.
+  panel (see :func:`si_s4_tem_recreation`), and the author confirmed the rebuild.
 - Tables S1 and S2 in the SI layout (models as rows), with the published Table S2 values
   for the models that are too slow to recompute by default.
 """
@@ -152,7 +152,7 @@ def si_s4_tem_recreation(
     """SI S4 (rebuilt): Long Rod spectrum vs the mixture spectrum of its TEM sizes.
 
     No v0 code made S4; this reconstruction was identified from the published panel
-    and **needs the author's confirmation**:
+    and **confirmed by the author**:
 
     * Sample: **Long Rod**. The orange "Sample Spectrum" curve digitised from a 300-dpi
       render of the SI page agrees with :func:`long_rod_sample_spectrum` to 0.003

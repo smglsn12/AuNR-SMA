@@ -24,7 +24,7 @@ from aunr_sma.analysis.validation import OverlapSummary
 from aunr_sma.core.grids import default_diameters, default_lengths
 from aunr_sma.plotting import fig1, fig2, fig3, fig4
 from aunr_sma.workflows.application1 import FIG3_PARAMETERS, ContourPanel
-from aunr_sma.workflows.application2 import ParityData
+from aunr_sma.workflows.application2 import FIG3EH_PUBLISHED_SETTINGS, ParityData
 
 RNG = np.random.default_rng(0)
 
@@ -128,6 +128,24 @@ def test_fig2_draws_on_given_axes_without_new_figures():
     assert plt.get_fignums() == [fig.number]
 
 
+def test_fig2ad_published_style():
+    wl = np.arange(401, 1300, dtype=float)
+    ax = fig2.style_sample_spectrum_as_published(fig2.plot_sample_spectrum(wl, wl / wl.max()))
+    assert ax.get_title() == ax.get_ylabel() == "" and len(ax.get_yticks()) == 0
+    assert list(ax.get_xticks()) == [600, 900, 1200] and ax.get_xlim() == (390, 1310)
+    values = RNG.normal(5, 1, 200)
+    x = np.linspace(0, 250, 50)
+    panel = {"histogram": _histogram(values, 20), "x": x, "pdf": np.exp(-((x - 5) ** 2))}
+    drawn = fig2.plot_size_distributions(
+        {"Length": panel, "Diameter": panel, "Aspect Ratio": panel}
+    )
+    axes = fig2.style_size_distributions_as_published(drawn)
+    assert [ax.get_xlabel() for ax in axes] == ["Length (nm)", "Diameter (nm)", "Aspect Ratio"]
+    assert [list(ax.get_xticks()) for ax in axes] == list(fig2.FIG2BD_PUBLISHED_XTICKS.values())
+    assert all(ax.get_title() == ax.get_ylabel() == "" for ax in axes)
+    assert all(len(ax.get_yticks()) == 0 for ax in axes)
+
+
 # ------------------------------------------------------------------------------ Fig 3
 
 
@@ -149,6 +167,23 @@ def test_fig3_contour_parity_and_histogram():
     assert ax.get_xlim() == ax.get_ylim()
     ax = fig3.plot_unlabeled_histogram(_histogram(y), fig3.UNLABELED_TITLES["3i"])
     assert ax.get_title() == "len means"
+
+
+def test_fig3eh_published_style():
+    assert list(fig3.FIG3EH_PUBLISHED_LABELS) == list(FIG3EH_PUBLISHED_SETTINGS)
+    assert list(fig3.FIG3EH_PUBLISHED_TICKS) == list(FIG3EH_PUBLISHED_SETTINGS)
+    y = np.linspace(0.54, 1.61, 10)  # the AR SD range, around the published ticks
+    parity = ParityData("Predicted AR Std", [], [], y, y * 0.95, y[:3], y[:3], {})
+    ax = fig3.plot_ml_parity(parity)
+    limits = ax.get_xlim()
+    fig3.style_ml_parity_as_published(ax, parity.output)
+    assert ax.get_title() == "" and ax.get_legend() is None
+    assert (ax.get_xlabel(), ax.get_ylabel()) == (
+        "AuNP-SMA Predicted \u03c3AR",
+        "ML Predicted \u03c3AR",
+    )
+    assert list(ax.get_xticks()) == list(ax.get_yticks()) == [0.6, 1.0, 1.4]
+    assert ax.get_xlim() == ax.get_ylim() == limits  # data, lines and limits untouched
 
 
 # ------------------------------------------------------------------------------ Fig 4

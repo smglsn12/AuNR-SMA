@@ -14,7 +14,8 @@ Data: :func:`aunr_sma.workflows.application1.fig3_contour_data`,
 :func:`aunr_sma.analysis.figure_data.fig3_unlabeled_histograms`. The column
 headers ("Application #1" ...), the shared legend of e-h and the restyled axis
 labels of e-h and i-l were added after export (KNOWN_ISSUES KI-070); the
-functions draw what v0's code drew.
+functions draw what v0's code drew, and :func:`style_ml_parity_as_published`
+restyles a Fig 3e-h panel like the published one.
 """
 
 from __future__ import annotations
@@ -34,10 +35,13 @@ from aunr_sma.workflows.application2 import ParityData
 
 __all__ = [
     "CONTOUR_LABELS",
+    "FIG3EH_PUBLISHED_LABELS",
+    "FIG3EH_PUBLISHED_TICKS",
     "UNLABELED_TITLES",
     "plot_ml_parity",
     "plot_synthesis_contour",
     "plot_unlabeled_histogram",
+    "style_ml_parity_as_published",
 ]
 
 #: Fig 3a-d colour-bar labels (v0 cell 104, by panel order).
@@ -47,6 +51,28 @@ CONTOUR_LABELS: dict[str, str] = {
     "AR Mean": "Predicted " + r"$\tilde{AR}$",
     "AR Std": "Predicted " + "\u03c3" + "AR",
 }
+
+#: Fig 3e-h (x label, y label) as published, by output. The published text has uneven
+#: spacing ("μL(nm)", "ML  Predicted"), normalised here to single spaces; the y label of
+#: panel g is "AR", not "μAR", in the paper.
+FIG3EH_PUBLISHED_LABELS: dict[str, tuple[str, str]] = {
+    "Predicted Length Mean": ("AuNP-SMA Predicted \u03bcL (nm)", "ML Predicted \u03bcL (nm)"),
+    "Predicted Length Std": ("AuNP-SMA Predicted \u03c3L (nm)", "ML Predicted \u03c3L (nm)"),
+    "Predicted AR Mean": ("AuNP-SMA Predicted \u03bcAR", "ML Predicted AR"),
+    "Predicted AR Std": ("AuNP-SMA Predicted \u03c3AR", "ML Predicted \u03c3AR"),
+}
+
+#: Fig 3e-h tick positions (both axes) as published; v0's panel h had a tick every 0.2.
+FIG3EH_PUBLISHED_TICKS: dict[str, list[float]] = {
+    "Predicted Length Mean": [40, 60, 80],
+    "Predicted Length Std": [5, 10, 15],
+    "Predicted AR Mean": [3, 4, 5],
+    "Predicted AR Std": [0.6, 1.0, 1.4],
+}
+
+# Text size (pt) of the published Fig 3e-h labels and tick labels on v0's 6 x 4 in panel:
+# the paper re-set them about 1.5 times larger than v0's 16 pt.
+_FIG3EH_PUBLISHED_FONTSIZE = 24
 
 #: Fig 3i-l titles v0 gave its histograms (cells 45, 46, 49, 50).
 UNLABELED_TITLES: dict[str, str] = {
@@ -149,10 +175,12 @@ def plot_ml_parity(panel: ParityData, title: str | None = None, ax: Axes | None 
 
     Notes
     -----
-    The predicted (y) values cannot match the paper exactly: v0 never seeded
-    the shuffle or the forests (KI-039/KI-040). The published panels were
-    restyled (labels "AuNP-SMA Predicted μL" / "ML Predicted μL", shared legend;
-    KI-070).
+    The predicted (y) values match the paper only as closely as the forest
+    seeds of :data:`~aunr_sma.workflows.application2.FIG3EH_PUBLISHED_SETTINGS`
+    allow (v0 never seeded the shuffle or the forests, KI-039/KI-040). The
+    published panels were restyled (labels "AuNP-SMA Predicted μL" / "ML
+    Predicted μL", shared legend; KI-070): see
+    :func:`style_ml_parity_as_published`.
 
     Examples
     --------
@@ -190,6 +218,50 @@ def plot_ml_parity(panel: ParityData, title: str | None = None, ax: Axes | None 
     ax.plot(grid, 0.8 * grid, color="k", linestyle="--")
     ax.set_xlim(min_value, max_value)
     ax.set_ylim(min_value, max_value)
+    return ax
+
+
+def style_ml_parity_as_published(ax: Axes, output: str) -> Axes:
+    """Restyle a :func:`plot_ml_parity` panel like the published Fig 3e-h panel.
+
+    The paper replaced v0's text after export (KI-070): no title and no legend
+    (the paper has one legend for the column, drawn at assembly), the axis labels
+    of :data:`FIG3EH_PUBLISHED_LABELS`, the ticks of
+    :data:`FIG3EH_PUBLISHED_TICKS`, and labels and tick labels about 1.5 times
+    v0's size. The font family stays as drawn (the paper's labels are set in
+    another sans-serif typeface). The data, lines and limits are unchanged.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes drawn by :func:`plot_ml_parity`.
+    output : str
+        The panel's output column, e.g. ``'Predicted Length Mean'`` (panel e).
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The restyled axes.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        panel = fig3eh_data(application2_dataset())[0]
+        style_ml_parity_as_published(plot_ml_parity(panel), panel.output)
+    """
+    xlabel, ylabel = FIG3EH_PUBLISHED_LABELS[output]
+    ax.set_title("")
+    legend = ax.get_legend()
+    if legend is not None:
+        legend.remove()
+    # Relabelling keeps the label's font family (Arial when v0's font is installed).
+    ax.set_xlabel(xlabel, fontsize=_FIG3EH_PUBLISHED_FONTSIZE)
+    ax.set_ylabel(ylabel, fontsize=_FIG3EH_PUBLISHED_FONTSIZE)
+    ticks = FIG3EH_PUBLISHED_TICKS[output]
+    ax.set_xticks(ticks)
+    ax.set_yticks(ticks)
+    ax.tick_params(labelsize=_FIG3EH_PUBLISHED_FONTSIZE)
     return ax
 
 

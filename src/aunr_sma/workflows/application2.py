@@ -12,7 +12,8 @@ S2) and ``Application_2_Fig.ipynb`` (Figure 3e-h):
   grid search per model and output with 5-fold cross-validation scored by the mean
   absolute percentage error (MAPE); Table S2 is the best mean CV MAPE.
 - :func:`fig3eh_data` (figure cells 7-11): a random forest per output trained on 75 % of
-  the rows, with its train and test predictions.
+  the rows, with its train and test predictions; by default with the forest settings and
+  seeds that reproduce the published panels (:data:`FIG3EH_PUBLISHED_SETTINGS`).
 
 v0 seeded nothing (A7-01..A7-03): the rows were shuffled with an unseeded
 ``DataFrame.sample(frac=1.0)`` and the 5 folds of the unshuffled ``KFold`` follow that
@@ -21,7 +22,9 @@ row order and every seed explicit arguments. The order behind Table S2 was recov
 from the authors' model file (:data:`TABLE_S2_ROW_ORDER`, see
 ``verification/legacy_extraction/extract_application2.py``); with it the deterministic
 models reproduce Table S2. The order behind Figure 3e-h is lost, but its test split was
-read off the published panels (:data:`FIG3EH_TEST_SAMPLES`).
+read off the published panels (:data:`FIG3EH_TEST_SAMPLES`), and the forest settings and
+seeds that come closest to the published predictions were found by matching the
+digitised panels (:data:`FIG3EH_PUBLISHED_SETTINGS`).
 
 Example (Table S2 of the deterministic models)::
 
@@ -53,11 +56,13 @@ from aunr_sma.workflows.application1 import PREDICTION_COLUMNS, stored_predicted
 
 __all__ = [
     "FIG3EH_PARAM_GRID",
+    "FIG3EH_PUBLISHED_SETTINGS",
     "FIG3EH_TEST_SAMPLES",
     "INPUT_COLUMNS",
     "MODEL_NAMES",
     "OUTPUT_COLUMNS",
     "PARAM_GRID",
+    "SVR_FAST_GRID",
     "TABLE_S1_MODELS",
     "TABLE_S2_ROW_ORDER",
     "ParityData",
@@ -115,6 +120,21 @@ PARAM_GRID: dict[str, dict[str, list[Any]]] = {
     },
 }
 
+#: SVR grid for recomputing the Table S2 SVR row in seconds: the 72-point
+#: ``PARAM_GRID["SVR"]`` without its six linear-kernel points with C = 1000 (2 epsilons x
+#: 3 gammas), 66 points. Those six take 18-30 s per fit (about 2 h for the full grid) and,
+#: in the authors' stored search, score at least 0.015 (MAPE) worse than the best point for
+#: every output, so they cannot change Table S2. A list of two grids, as ``GridSearchCV``
+#: accepts.
+SVR_FAST_GRID: list[dict[str, list[Any]]] = [
+    {**PARAM_GRID["SVR"], "kernel": ["rbf", "sigmoid"]},
+    {
+        **PARAM_GRID["SVR"],
+        "kernel": ["linear"],
+        "C": [c for c in PARAM_GRID["SVR"]["C"] if c != 1.0e3],
+    },
+]
+
 #: Random-forest grid of the Figure 3e-h notebook (figure cell 10; differs from Table S1,
 #: A7-11).
 FIG3EH_PARAM_GRID: dict[str, list[Any]] = {
@@ -147,12 +167,34 @@ TABLE_S2_ROW_ORDER: tuple[str, ...] = (
 #: true value on the x axis, and the axes span exactly the range of the 73 true values.
 #: In the six parity panels, all 81 complete orange markers lie within 0.9 px of a value
 #: of these samples and all 89 complete blue (training) markers within 0.8 px of a value
-#: of the other 54 (WP-WORKFLOWS report).
+#: of the other 54 (WP-WORKFLOWS report). The ten shuffled rows v0 printed (cell 7, first
+#: and last five) agree: each lands on a test position exactly when it is listed here.
 FIG3EH_TEST_SAMPLES: tuple[str, ...] = (
     "A10", "A12_Post_Clean", "A3", "A7_Post_Clean", "B8_Post_Clean", "C12", "C3_Post_Clean",
     "C4_Post_Clean", "C6", "D12", "D4_Post_Clean", "D5", "D6", "E3", "F6", "G3_nimbus_052621",
     "G4", "G6", "H5",
 )  # fmt: skip
+
+#: Random-forest settings and seeds that reproduce the published Figure 3e-h panels with
+#: :func:`fig3eh_data`'s default row order (v0 chose them by an unseeded grid search, so
+#: neither the choice nor the forests can be regenerated, A7-02). Found by matching the
+#: forests' predictions to all markers of the published panels, digitised from the v0
+#: outputs (``verification/legacy_extraction/digitize_fig3eh.py``; 68-71 of 73 markers per
+#: panel are determined, the rest are hidden): for each of the 20 grid settings, the RMS
+#: distance to the published markers over 200 seeds, then the best of seeds 0-999 for the
+#: two best settings. ``min_samples_leaf=1`` is clear for all four panels (any larger leaf
+#: is at least 1.9 times as far on average); ``max_features`` is clear for panels f-h (the
+#: runner-up is 7-10 % further, 8-14 standard errors), while 0.1 and 0.3 are equally good
+#: for panel e, where 0.3 has the closer best seed. With these seeds the predictions lie
+#: 3.0-3.3 px RMS from the published markers on the 72-dpi panels (a marker is 7 px wide;
+#: a typical seed gives 4.4-5.0 px). The two diameter outputs are not in the paper and
+#: keep the grid search.
+FIG3EH_PUBLISHED_SETTINGS: dict[str, dict[str, Any]] = {
+    "Predicted Length Mean": {"min_samples_leaf": 1, "max_features": 0.3, "random_state": 736},
+    "Predicted Length Std": {"min_samples_leaf": 1, "max_features": 0.1, "random_state": 869},
+    "Predicted AR Mean": {"min_samples_leaf": 1, "max_features": 1.0, "random_state": 679},
+    "Predicted AR Std": {"min_samples_leaf": 1, "max_features": 0.1, "random_state": 927},
+}
 
 _ESTIMATORS: dict[str, type[RegressorMixin]] = {
     "ENET": ElasticNet,
@@ -339,7 +381,7 @@ def grid_search(
     inputs: pd.DataFrame | np.ndarray,
     target: pd.Series | np.ndarray,
     *,
-    param_grid: Mapping[str, Sequence[Any]] | None = None,
+    param_grid: Mapping[str, Sequence[Any]] | Sequence[Mapping[str, Sequence[Any]]] | None = None,
     scoring: str = "neg_mean_absolute_percentage_error",
     random_state: int | None = None,
     n_jobs: int | None = None,
@@ -356,8 +398,9 @@ def grid_search(
         Reagent volumes, rows in the cross-validation order.
     target : pandas.Series or numpy.ndarray
         One output column.
-    param_grid : mapping, optional
-        Grid to search (default: ``PARAM_GRID[model]``).
+    param_grid : mapping or sequence of mappings, optional
+        Grid to search (default: ``PARAM_GRID[model]``), or a list of grids such as
+        :data:`SVR_FAST_GRID`.
     scoring : str, default ``"neg_mean_absolute_percentage_error"``
         scikit-learn scorer name.
     random_state : int, optional
@@ -377,9 +420,11 @@ def grid_search(
         search = grid_search("SVR", data[list(INPUT_COLUMNS)], data["Predicted Length Mean"])
         print(-search.best_score_)
     """
+    grid = PARAM_GRID[model] if param_grid is None else param_grid
     search = GridSearchCV(
         make_estimator(model, random_state),
-        param_grid=dict(PARAM_GRID[model] if param_grid is None else param_grid),
+        # GridSearchCV takes one grid (a dict) or a list of grids.
+        param_grid=dict(grid) if isinstance(grid, Mapping) else [dict(g) for g in grid],
         scoring=scoring,
         cv=KFold(n_splits=5),
         n_jobs=n_jobs,
@@ -392,6 +437,7 @@ def grid_search_all(
     *,
     models: Sequence[str] = MODEL_NAMES,
     outputs: Sequence[str] = OUTPUT_COLUMNS,
+    param_grids: Mapping[str, Any] | None = None,
     random_state: int | None = None,
     n_jobs: int | None = None,
 ) -> dict[str, dict[str, GridSearchCV]]:
@@ -405,6 +451,9 @@ def grid_search_all(
         Models to fit.
     outputs : sequence of str, default all six
         Output columns.
+    param_grids : mapping, optional
+        Grid per model where it differs from :data:`PARAM_GRID`, e.g.
+        ``{"SVR": SVR_FAST_GRID}``.
     random_state : int, optional
         Seed for ``RFR``/``GBR``.
     n_jobs : int, optional
@@ -422,10 +471,16 @@ def grid_search_all(
         searches = grid_search_all(order_rows(dataset, order=names), models=("ENET",))
     """
     inputs = dataset[list(INPUT_COLUMNS)]
+    grids = {} if param_grids is None else param_grids
     return {
         output: {
             model: grid_search(
-                model, inputs, dataset[output], random_state=random_state, n_jobs=n_jobs
+                model,
+                inputs,
+                dataset[output],
+                param_grid=grids.get(model),
+                random_state=random_state,
+                n_jobs=n_jobs,
             )
             for model in models
         }
@@ -474,7 +529,8 @@ class ParityData:
     train_true, train_predicted, test_true, test_predicted : numpy.ndarray
         Values drawn as the blue (train) and orange (test) points.
     best_params : dict
-        Random-forest parameters chosen by the grid search.
+        Random-forest parameters used (``n_estimators``, ``min_samples_leaf``,
+        ``max_features``): the fixed settings or those chosen by the grid search.
 
     Examples
     --------
@@ -502,6 +558,7 @@ def fig3eh_data(
     random_state: int = 17,
     split_random_state: int = 34,
     outputs: Sequence[str] = OUTPUT_COLUMNS,
+    settings: Mapping[str, Mapping[str, Any]] | None = FIG3EH_PUBLISHED_SETTINGS,
 ) -> list[ParityData]:
     """Fit the Figure 3e-h random forests and return their parity data (figure cells 7-11).
 
@@ -510,28 +567,38 @@ def fig3eh_data(
     scoring='neg_mean_squared_error')`` with 5 unshuffled folds on the training rows, and
     predictions of the refitted best forest. v0's shuffle and forests were unseeded (its
     ``random.seed(17)`` seeds Python's ``random``, which neither pandas nor scikit-learn
-    use, A7-02); here ``random_state`` seeds both. By default the published train/test
-    split is restored (:data:`FIG3EH_TEST_SAMPLES`), so every point sits at its published
-    x position; the forests' predictions (y) still depend on the seed and on the order of
-    the training rows, which is lost. Paper panels: e = length mean, f = length std,
-    g = AR mean, h = AR std (the diameter panels are not in the paper).
+    use, A7-02); here ``random_state`` seeds the shuffle. By default the published
+    train/test split is restored (:data:`FIG3EH_TEST_SAMPLES`), so every point sits at its
+    published x position, and each paper panel's forest is fitted with the settings and
+    seed of :data:`FIG3EH_PUBLISHED_SETTINGS`, whose predictions lie about 3 px RMS from
+    the published markers (on the 72-dpi panels). Those seeds hold for the default row
+    order only: another ``random_state``, ``order``, ``test_samples`` or
+    ``split_random_state`` changes the training rows' order and so the forests. Paper
+    panels: e = length mean, f = length std, g = AR mean, h = AR std (the diameter outputs
+    are not in the paper).
 
     Parameters
     ----------
     dataset : pandas.DataFrame
         Output of :func:`assemble_dataset` (unshuffled).
     order : sequence of str, optional
-        Explicit row order; when given, ``random_state`` only seeds the forests.
+        Explicit row order; when given, ``random_state`` only seeds the grid-search
+        forests.
     test_samples : sequence of str or None, default :data:`FIG3EH_TEST_SAMPLES`
         Samples to put in the test split: they are moved to the row positions that
         ``train_test_split`` draws for testing, the other rows keep their relative order.
         ``None`` keeps the split the shuffle gives (v0's procedure with a seed).
     random_state : int, default 17
-        Seed of the row shuffle and of the random forests.
+        Seed of the row shuffle and of the grid-search forests.
     split_random_state : int, default 34
         Seed of ``train_test_split`` (v0 value).
     outputs : sequence of str, default all six
         Output columns.
+    settings : mapping or None, default :data:`FIG3EH_PUBLISHED_SETTINGS`
+        Fixed forest settings per output (``min_samples_leaf``, ``max_features`` and the
+        forest's ``random_state``; ``n_estimators`` is 100, as in v0's grid). Outputs
+        missing from it are tuned by v0's grid search; ``None`` runs the grid search for
+        every output (v0's procedure, with seeded forests).
 
     Returns
     -------
@@ -544,7 +611,8 @@ def fig3eh_data(
 
         from aunr_sma.workflows.application2 import application2_dataset, fig3eh_data
 
-        panels = fig3eh_data(application2_dataset(), random_state=17)
+        panels = fig3eh_data(application2_dataset())  # the published panels
+        searched = fig3eh_data(application2_dataset(), settings=None)  # v0's grid search
     """
     # The dataset's index labels repeat (two source tables); a positional index lets the
     # split rows be traced back to sample names. The split itself depends only on the
@@ -559,24 +627,36 @@ def fig3eh_data(
         x_train, x_test, y_train, y_test = train_test_split(
             inputs, shuffled[output], random_state=split_random_state
         )
-        search = grid_search(
-            "RFR",
-            x_train,
-            y_train,
-            param_grid=FIG3EH_PARAM_GRID,
-            scoring="neg_mean_squared_error",
-            random_state=random_state,
-        )
+        fixed = None if settings is None else settings.get(output)
+        if fixed is None:
+            search = grid_search(
+                "RFR",
+                x_train,
+                y_train,
+                param_grid=FIG3EH_PARAM_GRID,
+                scoring="neg_mean_squared_error",
+                random_state=random_state,
+            )
+            forest, params = search.best_estimator_, dict(search.best_params_)
+        else:
+            # v0's refit of the grid-search winner, with the winner and its seed given.
+            params = {
+                "n_estimators": 100,
+                "min_samples_leaf": fixed["min_samples_leaf"],
+                "max_features": fixed["max_features"],
+            }
+            forest = make_estimator("RFR", fixed["random_state"]).set_params(**params)
+            forest.fit(x_train, y_train)
         panels.append(
             ParityData(
                 output=output,
                 train_names=list(names[x_train.index]),
                 test_names=list(names[x_test.index]),
                 train_true=y_train.to_numpy(dtype=float),
-                train_predicted=search.best_estimator_.predict(x_train),
+                train_predicted=forest.predict(x_train),
                 test_true=y_test.to_numpy(dtype=float),
-                test_predicted=search.best_estimator_.predict(x_test),
-                best_params=dict(search.best_params_),
+                test_predicted=forest.predict(x_test),
+                best_params=params,
             )
         )
     return panels

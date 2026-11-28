@@ -4,6 +4,8 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import ParameterGrid
 
 from aunr_sma.workflows import application2 as app2
 
@@ -85,6 +87,24 @@ def test_grid_search_and_table_s2_on_toy_data():
     assert table.loc["Predicted Length Mean", "ENET"] == -search.best_score_
 
 
+def test_svr_fast_grid_drops_only_the_linear_c1000_points():
+    full = list(ParameterGrid(app2.PARAM_GRID["SVR"]))
+    fast = list(ParameterGrid(app2.SVR_FAST_GRID))
+    dropped = [p for p in full if p not in fast]
+    assert len(full) == 72 and len(fast) == 66
+    assert all(p in full for p in fast)
+    assert all(p["kernel"] == "linear" and p["C"] == 1.0e3 for p in dropped)
+
+
+def test_grid_search_all_takes_a_list_of_grids_per_model():
+    data = _toy_dataset()
+    grids = [{"alpha": [0.1], "l1_ratio": [0.5]}, {"alpha": [1.0], "l1_ratio": [0.0, 1.0]}]
+    searches = app2.grid_search_all(
+        data, models=("ENET",), outputs=("Predicted Length Mean",), param_grids={"ENET": grids}
+    )
+    assert len(searches["Predicted Length Mean"]["ENET"].cv_results_["params"]) == 3
+
+
 def _toy_dataset(n: int = 40) -> pd.DataFrame:
     rng = np.random.default_rng(1)
     data = pd.DataFrame(rng.uniform(1, 10, size=(n, 7)), columns=list(app2.INPUT_COLUMNS))
@@ -108,18 +128,84 @@ def test_fig3eh_data_places_the_requested_test_split():
     data = _toy_dataset()
     wanted = [f"S{i}" for i in range(10)]  # 25 % of 40 rows
     (panel,) = app2.fig3eh_data(
-        data, test_samples=wanted, random_state=0, outputs=("Predicted Length Mean",)
+        data,
+        test_samples=wanted,
+        random_state=0,
+        outputs=("Predicted Length Mean",),
+        settings=None,
     )
     assert sorted(panel.test_names) == sorted(wanted)
     assert len(panel.train_names) == 30 and not set(panel.train_names) & set(wanted)
     expected = data.set_index("Name").loc[panel.test_names, "Predicted Length Mean"]
     assert np.array_equal(panel.test_true, expected.to_numpy())
     again = app2.fig3eh_data(
-        data, test_samples=wanted, random_state=0, outputs=("Predicted Length Mean",)
+        data,
+        test_samples=wanted,
+        random_state=0,
+        outputs=("Predicted Length Mean",),
+        settings=None,
     )[0]
     assert np.array_equal(again.test_predicted, panel.test_predicted)  # seeded
+    assert set(panel.best_params) == set(app2.FIG3EH_PARAM_GRID)
     with pytest.raises(ValueError):
         app2.fig3eh_data(data, test_samples=wanted[:3], outputs=("Predicted Length Mean",))
+
+
+def test_published_settings_cover_the_paper_panels_within_v0_grid():
+    settings = app2.FIG3EH_PUBLISHED_SETTINGS
+    # Fig 3e-h: length mean/SD, AR mean/SD; the diameter outputs keep the grid search
+    assert list(settings) == [
+        "Predicted Length Mean",
+        "Predicted Length Std",
+        "Predicted AR Mean",
+        "Predicted AR Std",
+    ]
+    for setting in settings.values():
+        assert set(setting) == {"min_samples_leaf", "max_features", "random_state"}
+        assert setting["min_samples_leaf"] in app2.FIG3EH_PARAM_GRID["min_samples_leaf"]
+        assert setting["max_features"] in app2.FIG3EH_PARAM_GRID["max_features"]
+
+
+def test_fig3eh_data_fits_the_fixed_settings_with_their_seed():
+    data = _toy_dataset()
+    wanted = [f"S{i}" for i in range(10)]
+    output = "Predicted Length Mean"
+    fixed = {output: {"min_samples_leaf": 2, "max_features": 0.6, "random_state": 5}}
+    (panel,) = app2.fig3eh_data(data, test_samples=wanted, outputs=(output,), settings=fixed)
+    assert panel.best_params == {"n_estimators": 100, "min_samples_leaf": 2, "max_features": 0.6}
+    # the same forest fitted by hand on the training rows, in the split's row order
+    rows = data.set_index("Name")
+    forest = RandomForestRegressor(
+        n_estimators=100, min_samples_leaf=2, max_features=0.6, random_state=5
+    ).fit(rows.loc[panel.train_names, list(app2.INPUT_COLUMNS)], panel.train_true)
+    test_inputs = rows.loc[panel.test_names, list(app2.INPUT_COLUMNS)]
+    assert np.array_equal(panel.test_predicted, forest.predict(test_inputs))
+    # the forest seed comes from the settings, not from random_state (the row shuffle)
+    reseeded = {output: fixed[output] | {"random_state": 6}}
+    other = app2.fig3eh_data(data, test_samples=wanted, outputs=(output,), settings=reseeded)
+    assert not np.array_equal(other[0].test_predicted, panel.test_predicted)
+
+
+def test_fig3eh_data_grid_searches_outputs_without_fixed_settings(monkeypatch):
+    searched = []
+    real_grid_search = app2.grid_search
+
+    def small_grid_search(model, inputs, target, **kwargs):
+        searched.append(target.name)
+        kwargs["param_grid"] = {"n_estimators": [5], "min_samples_leaf": [1, 2]}
+        return real_grid_search(model, inputs, target, **kwargs)
+
+    monkeypatch.setattr(app2, "grid_search", small_grid_search)
+    data = _toy_dataset()
+    data["Predicted Length Std"] = data["H2O"] * 0.5
+    outputs = ("Predicted Length Mean", "Predicted Length Std")
+    fixed = {outputs[0]: {"min_samples_leaf": 8, "max_features": 0.1, "random_state": 0}}
+    test_samples = [f"S{i}" for i in range(10)]
+    app2.fig3eh_data(data, test_samples=test_samples, outputs=outputs, settings=fixed)
+    assert searched == ["Predicted Length Std"]
+    searched.clear()
+    app2.fig3eh_data(data, test_samples=test_samples, outputs=outputs, settings=None)
+    assert searched == list(outputs)
 
 
 # ---------------------------------------------------------------- extracted reference values

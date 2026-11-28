@@ -975,17 +975,18 @@ def si_s2_projection_examples(
     and the normal built from its rounded statistics (right, the "projected"
     truth of the overlap metric), drawn with the S1/S2 limits (10-200 x 5-40 nm).
 
-    Row identification (only row 3 is recorded in a notebook):
+    Row identification (only row 3 is recorded in a notebook; rows 1 and 2 were
+    identified as below and confirmed by the author):
 
     * Row 1 = **B3_Post_Clean** (TEM file ``B3_Post_Clean_Sonic_0720.mat``; truth
-      48.3(17.7) x 12.6(5.1) nm). High confidence: among all 64 TEM files only
+      48.3(17.7) x 12.6(5.1) nm). Among all 64 TEM files only
       B3_Post_Clean, B4_Pre_Clean_sonic_0720 and B4_2_sonic_070721 give both
       published colour-bar scales (measured 0-9.0e-3 in steps of 1.5e-3,
       projected 0-2.0e-3 in steps of 2.5e-4), and only B3 matches the blob
       extents measured on the page (projected L 13.6-82.4, D 5.7-23.1 nm on the
       page; B3 13-83 / 5-22; the B4 files reach L 94-95 nm).
     * Row 2 = **A12_Post_Clean** (``A12_Post_Clean.mat``; 44.6(13.8) x 12.0(3.9)
-      nm). High confidence: the only TEM data whose automatic contour levels
+      nm). The only TEM data whose automatic contour levels
       match both colour bars (0-2.0e-2 step 2.5e-3; 0-3.2e-3 step 4e-4); measured
       extent L 15-62, D 8-17 nm on the page versus 18-63 / 9-16 at the first level.
       ``A12_070721.mat`` holds the same particles.

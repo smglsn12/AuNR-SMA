@@ -89,12 +89,8 @@ def test_deterministic_models_reproduce_stored_cv_scores(
 
 # Six of SVR's 72 grid points (linear kernel with C = 1000) take 18-30 s per fit and push the
 # full grid to about 2 h. Their stored MAPEs are at least 0.015 above each output's best score,
-# so they cannot change Table S2; this test checks the other 66 points against the stored scores.
-_SVR_GRID = app2.PARAM_GRID["SVR"]
-SVR_TESTED_GRID = [
-    {**_SVR_GRID, "kernel": ["rbf", "sigmoid"]},
-    {**_SVR_GRID, "kernel": ["linear"], "C": [c for c in _SVR_GRID["C"] if c != 1.0e3]},
-]
+# so they cannot change Table S2; this test checks the other 66 points (app2.SVR_FAST_GRID,
+# which the notebook's RECOMPUTE_SVR option uses) against the stored scores.
 
 
 @pytest.mark.slow
@@ -107,7 +103,7 @@ def test_svr_reproduces_stored_cv_scores(table_s2_dataset, stored_cv, table_s2_r
     for output in app2.OUTPUT_COLUMNS:
         searches = [
             app2.grid_search("SVR", inputs, table_s2_dataset[output], param_grid=grid)
-            for grid in SVR_TESTED_GRID
+            for grid in app2.SVR_FAST_GRID
         ]
         stored = stored_cv["scores"][output]["SVR"]
         checked = 0
@@ -124,3 +120,51 @@ def test_svr_reproduces_stored_cv_scores(table_s2_dataset, stored_cv, table_s2_r
         assert best.best_params_ == stored["best_params"], output
         printed = table_s2_reference["notebook_cell18"][output]["SVR"]
         assert round(-100 * best.best_score_, 1) == round(100 * printed, 1)
+
+
+# ---------------------------------------------------------------- Figure 3e-h
+
+#: RMS distance (px on the 72-dpi panels, where a marker is 7 px wide) allowed between the
+#: forests of FIG3EH_PUBLISHED_SETTINGS and the digitised published markers. The settings
+#: give 3.0-3.3 px; a typical seed of the same settings gives 4.4-5.0 px, and the seed-17
+#: grid search of earlier v1 versions gave 20 px on panel e.
+FIG3EH_MAX_RMS_PX = 3.5
+
+
+@pytest.fixture(scope="module")
+def published_markers(workflow_fixtures):
+    with open(workflow_fixtures / "application2" / "fig3eh_published_markers.json") as handle:
+        return json.load(handle)["panels"]
+
+
+def test_digitised_markers_match_the_published_split_and_true_values(published_markers, data_root):
+    dataset = app2.application2_dataset(data_root).set_index("Name")
+    for panel in published_markers.values():
+        markers = panel["markers"]
+        assert len(markers) == 73 and sum(m["assigned"] for m in markers) >= 68
+        test = {m["name"] for m in markers if m["split"] == "test"}
+        assert test == set(app2.FIG3EH_TEST_SAMPLES)
+        true = dataset.loc[[m["name"] for m in markers], panel["output"]].to_numpy()
+        assert np.array_equal(true, [m["true"] for m in markers])
+        # x calibration: isolated markers lie within the 0.5 px rounding of their true value
+        assert panel["calibration"]["x_residual_px_max"] < 0.55
+
+
+def test_published_settings_reproduce_the_published_markers(published_markers, data_root):
+    outputs = [panel["output"] for panel in published_markers.values()]
+    assert outputs == list(app2.FIG3EH_PUBLISHED_SETTINGS)
+    fitted = app2.fig3eh_data(app2.application2_dataset(data_root), outputs=outputs)
+    for panel, parity in zip(published_markers.values(), fitted, strict=True):
+        names = parity.train_names + parity.test_names
+        values = np.r_[parity.train_predicted, parity.test_predicted]
+        predicted = dict(zip(names, values, strict=True))
+        published = {m["name"]: m["published"] for m in panel["markers"] if m["assigned"]}
+        tied = {name for group in panel["ties"] for name in group}
+        residuals = [predicted[n] - value for n, value in published.items() if n not in tied]
+        # Same-colour markers in one pixel column are interchangeable: compare them sorted.
+        for group in panel["ties"]:
+            ours = np.sort([predicted[name] for name in group])
+            residuals.extend(ours - np.sort([published[name] for name in group]))
+        assert len(residuals) == len(published)
+        rms_px = np.sqrt(np.mean(np.square(residuals))) * panel["calibration"]["px_per_unit_y"]
+        assert rms_px < FIG3EH_MAX_RMS_PX, (panel["output"], rms_px)

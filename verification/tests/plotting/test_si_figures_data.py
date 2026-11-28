@@ -28,7 +28,7 @@ def _close_figures():
 
 
 def test_si_s1_panels():
-    """S1a-g: Long Rod spectrum, 1-D distributions and overlap matrices (Figure 1 nb)."""
+    """S1a-g: Long Rod spectrum, distributions and overlap matrices (Figure 1 nb), as published."""
     wavelengths, absorbance = si_extra.long_rod_sample_spectrum()
     assert wavelengths[0] == 401 and wavelengths[-1] == 1299
     assert absorbance.min() == 0.0 and absorbance.max() == 1.0
@@ -49,6 +49,16 @@ def test_si_s1_panels():
     ):
         _, colorbar = si.plot_population(s1.lengths, s1.diameters, matrix, "", limits=s1.limits)
         assert colorbar.mappable.levels[-1] == pytest.approx(top)
+
+    # The whole figure as published: colour bars of e, f, g labelled at every other level.
+    fig = si.plot_si_s1((wavelengths, absorbance), panels, s1)
+    colorbars = [c.colorbar for ax in fig.axes for c in ax.collections if c.colorbar]
+    labelled = [list(np.round(colorbar.get_ticks(), 6)) for colorbar in colorbars]
+    assert labelled == [
+        [0.0, 8e-4, 1.6e-3, 2.4e-3],
+        [0.0, 1e-3, 2e-3, 3e-3, 4e-3],
+        [0.0, 8e-4, 1.6e-3, 2.4e-3],
+    ]
 
 
 def test_si_s2_colour_bars_match_published():

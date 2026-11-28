@@ -2,14 +2,17 @@
 
 Each function reproduces the v0 plotting code of its panel (figure size, font sizes,
 line widths, colours, limits), draws on the axes it is given (or on a new figure of
-v0's size) and returns the matplotlib objects. The numbers come from
+v0's size) and returns the matplotlib objects. S1 and S3 instead follow the published
+figures, which were edited after v0's code drew them (labels, ticks, layout, axis
+range); their data are unchanged. The numbers come from
 :mod:`aunr_sma.analysis.figure_data`, :mod:`aunr_sma.analysis.si_extra` and
 :mod:`aunr_sma.workflows`.
 
 ==========  =================================  ==========================================
 SI item     Function                           v0 plotting code
 ==========  =================================  ==========================================
-S1a-d       the Fig 2a-d panels of :mod:`aunr_sma.plotting.fig2` (same data and v0 code)
+S1          :func:`plot_si_s1`                 Fig 2a-d panels + :func:`plot_population`,
+                                               restyled as published
 S1e-g, S2   :func:`plot_population`            ``calc_overlap_from_lit(show_plot=True)``
 S2          :func:`plot_si_s2`                 three rows of :func:`plot_population`
 S3          :func:`plot_si_s3`                 Edge-cutoff notebook cells 14-15
@@ -23,20 +26,21 @@ S9          :func:`plot_si_s9`                 HT validation notebook cells 7-8
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import Any, NamedTuple
 
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.colorbar import Colorbar
+from matplotlib.colors import ListedColormap
 from matplotlib.figure import Figure
 
 from aunr_sma.analysis.figure_data import (
     S1_S2_LIMITS,
-    S3_LIMITS,
     OverlapIllustration,
 )
 from aunr_sma.analysis.si_extra import SpectrumComparison
+from aunr_sma.plotting.fig2 import plot_sample_spectrum, plot_size_distributions
 from aunr_sma.plotting.style import (
     new_axes,
     scientific_formatter,
@@ -48,6 +52,7 @@ from aunr_sma.workflows.nabh4 import Trace
 __all__ = [
     "S9_COLORS",
     "plot_population",
+    "plot_si_s1",
     "plot_si_s2",
     "plot_si_s3",
     "plot_si_s4",
@@ -67,6 +72,9 @@ _S3_PANELS: tuple[tuple[str, str], ...] = (
     ("truth", "Measured Population Projected"),
     ("overlap_matrix", "Overlap Matrix"),
 )
+#: SI S3 panel limits (nm) as published: the screenshot's length axis ends at 75 nm (so
+#: its last tick is 60), while v0's committed code (``S3_LIMITS``) draws 10-80 nm.
+_S3_PUBLISHED_LIMITS: dict[str, tuple[float, float]] = {"xlim": (10, 75), "ylim": (5, 20)}
 
 
 #: Size (in) of one population panel in a multi-panel figure: room for the labels and
@@ -76,6 +84,148 @@ _CELL_IN: tuple[float, float] = (5.8, 3.7)
 #: default subplot box of v0's 4 x 3 in figure (0.775 x 4, 0.77 x 3), so tick spacing
 #: and the colour bar (taken from the axes, as ``plt.colorbar`` did) come out as in v0.
 _AXES_IN: tuple[float, float, float, float] = (1.15, 0.8, 0.775 * 4.0, 0.77 * 3.0)
+
+
+class _S1Panel(NamedTuple):
+    """Published layout of one SI S1 panel, in page coordinates (pt, x right, y down)."""
+
+    #: Axes box (x0, top, x1, bottom); for e-g without the colour bar.
+    box: tuple[float, float, float, float]
+    #: Panel letter: left x and baseline y.
+    letter: tuple[float, float]
+    #: Title text, centre x and baseline y.
+    title: tuple[str, float, float]
+    #: x label: centre x and baseline y.
+    xlabel: tuple[float, float]
+    #: y label: baseline x and centre y (None: no y label).
+    ylabel: tuple[float, float] | None
+    xticks: tuple[float, ...]
+    yticks: tuple[float, ...]
+    #: Published (Myriad Pro) sizes of the title, axis labels, tick and colour-bar labels.
+    fonts: tuple[float, float, float, float]
+    #: Gaps (pt) from the x, y and colour-bar ticks to their labels.
+    pads: tuple[float, float, float]
+    #: Spine and tick width, tick length (pt).
+    spine: float
+    tick: float
+
+
+#: SI S1 is drawn at its printed size: the figure is the 468 x 380 pt region of the
+#: published SI page (page 10) whose top-left corner is the page point (72, 120).
+_S1_ORIGIN_PT: tuple[float, float] = (72.0, 120.0)
+_S1_SIZE_PT: tuple[float, float] = (468.0, 380.0)
+#: The published text is Myriad Pro (set in Illustrator); DejaVu Sans, matplotlib's
+#: font, is wider, so its sizes are the published ones times this width ratio.
+_S1_FONT_SCALE = 0.87
+#: Published sizes (pt) of the panel letters, and of the title, axis labels, tick labels
+#: and colour-bar labels of a-d (no colour bar) and f-g.
+_S1_LETTER_SIZE = 15.3
+_S1_TOP_FONTS = (11.9, 10.2, 9.35, 0.0)
+_S1_SMALL_FONTS = (7.65, 7.65, 6.8, 6.37)
+_S1_POPULATION_TICKS = {"xticks": (50, 100, 150, 200), "yticks": (5, 15, 25, 35)}
+#: Layout of the seven panels, measured on the published PDF (S1 is vector art there).
+#: The titles, ticks and y labels are the published ones, edited after v0's code ran.
+_S1_PANELS: dict[str, _S1Panel] = {
+    "a": _S1Panel(
+        box=(91.58, 140.85, 183.15, 217.31),
+        letter=(76.98, 138.66),
+        title=("Sample Spectrum", 138.14, 138.03),
+        xlabel=(133.32, 238.67),
+        ylabel=(84.41, 181.26),
+        xticks=(400, 800, 1200),
+        yticks=(),
+        fonts=_S1_TOP_FONTS,
+        pads=(2.6, 0.0, 0.0),
+        spine=0.46,
+        tick=1.64,
+    ),
+    "b": _S1Panel(
+        box=(263.23, 140.34, 344.49, 219.50),
+        letter=(248.82, 138.66),
+        title=("Lengths", 300.22, 138.96),
+        xlabel=(303.11, 237.05),
+        ylabel=(257.11, 179.43),
+        xticks=(0, 100, 200),
+        yticks=(),
+        fonts=_S1_TOP_FONTS,
+        pads=(0.93, 0.0, 0.0),
+        spine=0.39,
+        tick=1.70,
+    ),
+    "c": _S1Panel(
+        box=(359.50, 140.60, 440.23, 219.25),
+        letter=(346.41, 138.66),
+        title=("Diameters", 398.36, 138.85),
+        xlabel=(399.83, 237.05),
+        ylabel=None,
+        xticks=(0, 20, 40),
+        yticks=(),
+        fonts=_S1_TOP_FONTS,
+        pads=(1.19, 0.0, 0.0),
+        spine=0.37,
+        tick=1.69,
+    ),
+    "d": _S1Panel(
+        box=(454.48, 140.60, 535.21, 219.25),
+        letter=(440.26, 138.66),
+        title=("Aspect Ratios", 495.20, 138.81),
+        xlabel=(495.33, 237.05),
+        ylabel=None,
+        xticks=(2.5, 5.0, 7.5, 10.0),
+        yticks=(),
+        fonts=_S1_TOP_FONTS,
+        pads=(1.19, 0.0, 0.0),
+        spine=0.37,
+        tick=1.69,
+    ),
+    "e": _S1Panel(
+        box=(301.40, 270.01, 378.43, 340.36),
+        letter=(289.49, 268.20),
+        title=("Overlap Matrix", 334.48, 267.42),
+        xlabel=(339.27, 359.18),
+        ylabel=(284.98, 306.41),
+        **_S1_POPULATION_TICKS,
+        fonts=(8.63, 10.2, 9.35, 8.5),
+        pads=(1.23, 1.8, 1.5),
+        spine=0.35,
+        tick=1.51,
+    ),
+    "f": _S1Panel(
+        box=(238.84, 427.14, 296.82, 480.09),
+        letter=(230.44, 425.60),
+        title=("True Population", 268.32, 425.19),
+        xlabel=(267.27, 494.26),
+        ylabel=(226.48, 454.63),
+        **_S1_POPULATION_TICKS,
+        fonts=_S1_SMALL_FONTS,
+        pads=(1.09, 1.6, 1.14),
+        spine=0.26,
+        tick=1.14,
+    ),
+    "g": _S1Panel(
+        box=(365.85, 425.77, 425.76, 480.50),
+        letter=(351.35, 425.60),
+        title=("Predicted Population", 399.03, 423.76),
+        xlabel=(394.52, 495.14),
+        ylabel=(353.08, 455.00),
+        **_S1_POPULATION_TICKS,
+        fonts=_S1_SMALL_FONTS,
+        pads=(1.27, 1.9, 1.17),
+        spine=0.27,
+        tick=1.17,
+    ),
+}
+#: S1a-d data lines as printed: widths (pt) and, for b-d, the colours of the published
+#: PDF (its CMYK conversion of v0's red, blue, purple and grey).
+_S1_LINE_WIDTHS: dict[str, float] = {"a": 1.74, "b": 1.46, "c": 1.39, "d": 1.37}
+_S1_CURVE_COLORS: dict[str, str] = {"b": "#ED1F24", "c": "#3853A4", "d": "#7D287E"}
+_S1_BAR_COLOR = "#949698"
+#: S1e-g contour bands as printed (the same conversion of viridis), by number of bands:
+#: 7 in e and g, 8 in f.
+_S1_BAND_COLORS: dict[int, tuple[str, ...]] = {
+    7: ("#48276C", "#3F488A", "#2D6E8F", "#1A928E", "#29B27D", "#7BC257", "#CEDC29"),
+    8: ("#48266A", "#414187", "#31648F", "#25828F", "#16A089", "#41B872", "#89C64D", "#D7E027"),
+}
 
 
 def _panel_grid(nrows: int, ncols: int, extra_height: float = 0.0) -> tuple[Figure, np.ndarray]:
@@ -118,8 +268,9 @@ def plot_population(
     title : str
         Panel title, e.g. ``'Predicted Population'``.
     limits : mapping, default :data:`~aunr_sma.analysis.figure_data.S1_S2_LIMITS`
-        ``{'xlim': ..., 'ylim': ...}``: 10-200 x 5-40 nm for S1/S2, 10-80 x 5-20 nm
-        (:data:`~aunr_sma.analysis.figure_data.S3_LIMITS`) for S3.
+        ``{'xlim': ..., 'ylim': ...}``: 10-200 x 5-40 nm for S1/S2; v0's S3 code used
+        10-80 x 5-20 nm (:data:`~aunr_sma.analysis.figure_data.S3_LIMITS`), the
+        published S3 10-75 x 5-20 nm.
     ax : matplotlib.axes.Axes, optional
         Axes to draw on (default: a new 4 x 3 in figure, as in v0).
 
@@ -147,6 +298,150 @@ def plot_population(
     colorbar = ax.figure.colorbar(mesh, ax=ax, format=scientific_formatter())
     colorbar.ax.tick_params(labelsize=14)
     return ax, colorbar
+
+
+def _s1_figure_xy(x: float, y: float) -> tuple[float, float]:
+    """Convert a point of the published SI page (pt, y down) to S1 figure coordinates."""
+    return (
+        (x - _S1_ORIGIN_PT[0]) / _S1_SIZE_PT[0],
+        1.0 - (y - _S1_ORIGIN_PT[1]) / _S1_SIZE_PT[1],
+    )
+
+
+def _restyle_s1_panel(ax: Axes, panel: _S1Panel, colorbar: Colorbar | None) -> None:
+    """Give one S1 panel drawn by v0's code the published labels, ticks, fonts and strokes."""
+    x0, top, x1, bottom = panel.box
+
+    def axes_xy(x: float, y: float) -> tuple[float, float]:
+        # Page point -> axes fraction of the published axes box.
+        return (x - x0) / (x1 - x0), (bottom - y) / (bottom - top)
+
+    title_size, label_size, tick_size, colorbar_size = (
+        size * _S1_FONT_SCALE for size in panel.fonts
+    )
+    text, title_x, title_y = panel.title
+    tx, ty = axes_xy(title_x, title_y)
+    ax.set_title(text, fontsize=title_size, x=tx, y=ty, pad=0)
+    ax.xaxis.set_label_coords(*axes_xy(*panel.xlabel))
+    ax.xaxis.label.set(fontsize=label_size, verticalalignment="baseline")
+    if panel.ylabel is None:
+        ax.set_ylabel("")
+    else:
+        ax.yaxis.set_label_coords(*axes_xy(*panel.ylabel))
+        ax.yaxis.label.set(fontsize=label_size, verticalalignment="baseline")
+    ax.set_xticks(panel.xticks)
+    ax.set_yticks(panel.yticks)
+    ax.tick_params(labelsize=tick_size, width=panel.spine, length=panel.tick)
+    ax.tick_params(axis="x", pad=panel.pads[0])
+    ax.tick_params(axis="y", pad=panel.pads[1])
+    for spine in ax.spines.values():
+        spine.set_linewidth(panel.spine)
+    if colorbar is not None:
+        # The published colour bars label every other contour level.
+        colorbar.set_ticks(colorbar.mappable.levels[::2])
+        colorbar.ax.tick_params(
+            labelsize=colorbar_size, width=panel.spine, length=panel.tick, pad=panel.pads[2]
+        )
+        # Centre the labels on their whole box: with the exponent this puts the digits level
+        # with the tick, as in the published (retyped) labels.
+        for label in colorbar.ax.get_yticklabels():
+            label.set_verticalalignment("center")
+        colorbar.outline.set_linewidth(panel.spine)
+
+
+def plot_si_s1(
+    spectrum: tuple[np.ndarray, np.ndarray],
+    distributions: Mapping[str, Mapping[str, Any]],
+    illustration: OverlapIllustration,
+) -> Figure:
+    """SI S1: how the overlap metric is computed (Long Rod), laid out as published.
+
+    The panels are drawn by v0's code (S1a-d are the Fig 2a-d panels, S1e-g
+    :func:`plot_population`), then placed and restyled like the published figure, which
+    was edited after the code ran: titles "Lengths", "Diameters", "Aspect Ratios" and
+    "True Population" (v0: "... Distribution", "Measured Population Projected"); no y ticks
+    and only one y label in a-d; S1a over 350-1350 nm with ticks at 400/800/1200 nm; no
+    12.5 tick in d; colour bars labelled at every other level; panel letters; the
+    published panel sizes, font sizes and line widths; the printed colours of the curves,
+    bars and contour bands (the published PDF's CMYK conversion of v0's colours). The
+    figure is the printed size (6.5 x 5.3 in). The arrows, sums and equations drawn
+    between the panels are not reproduced, nor is the published typeface (Myriad Pro).
+
+    Parameters
+    ----------
+    spectrum : tuple of numpy.ndarray
+        Wavelengths and normalised absorbance, from
+        :func:`aunr_sma.analysis.si_extra.long_rod_sample_spectrum`.
+    distributions : mapping
+        Output of :func:`aunr_sma.analysis.figure_data.fig2_size_distributions`.
+    illustration : OverlapIllustration
+        Output of :func:`aunr_sma.analysis.figure_data.si_s1_overlap_illustration`.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+
+    Examples
+    --------
+    .. code-block:: python
+
+        fig = plot_si_s1(
+            long_rod_sample_spectrum(),
+            fig2_size_distributions(),
+            si_s1_overlap_illustration(),
+        )
+    """
+    fig = plt.figure(figsize=(_S1_SIZE_PT[0] / 72.0, _S1_SIZE_PT[1] / 72.0))
+    matrices = {
+        "e": illustration.overlap.overlap_matrix,
+        "f": illustration.overlap.truth,
+        "g": illustration.overlap.predicted,
+    }
+    axes: dict[str, Axes] = {}
+    for key, panel in _S1_PANELS.items():
+        x0, top, x1, bottom = panel.box
+        left, low = _s1_figure_xy(x0, bottom)
+        width = (x1 - x0) / _S1_SIZE_PT[0]
+        if key in matrices:
+            # plot_population's colour bar takes 20 % of the axes width (fraction 0.15 + pad
+            # 0.05), as in the published panels.
+            width /= 0.8
+        axes[key] = fig.add_axes((left, low, width, (bottom - top) / _S1_SIZE_PT[1]))
+
+    plot_sample_spectrum(*spectrum, ax=axes["a"])
+    axes["a"].set_xlim(350, 1350)
+    plot_size_distributions(distributions, axes=[axes[key] for key in "bcd"])
+    for key, width in _S1_LINE_WIDTHS.items():
+        axes[key].lines[0].set_linewidth(width)
+    for key, color in _S1_CURVE_COLORS.items():
+        axes[key].lines[0].set_color(color)
+        for bar in axes[key].patches:
+            bar.set_facecolor(_S1_BAR_COLOR)
+
+    colorbars: dict[str, Colorbar] = {}
+    for key, matrix in matrices.items():
+        _, colorbars[key] = plot_population(
+            illustration.lengths,
+            illustration.diameters,
+            matrix,
+            _S1_PANELS[key].title[0],
+            limits=illustration.limits,
+            ax=axes[key],
+        )
+        mesh = colorbars[key].mappable
+        bands = _S1_BAND_COLORS.get(len(mesh.levels) - 1)
+        if bands is not None:  # other data than the published Long Rod keep viridis
+            mesh.set_cmap(ListedColormap(bands))
+
+    for key, panel in _S1_PANELS.items():
+        _restyle_s1_panel(axes[key], panel, colorbars.get(key))
+        fig.text(
+            *_s1_figure_xy(*panel.letter),
+            f"{key}.",
+            fontsize=_S1_LETTER_SIZE * _S1_FONT_SCALE,
+            verticalalignment="baseline",
+        )
+    return fig
 
 
 def plot_si_s2(rows: Sequence[OverlapIllustration]) -> Figure:
@@ -186,7 +481,8 @@ def plot_si_s3(rows: Mapping[str, Mapping[str, Any]]) -> Figure:
 
     The published figure is a screenshot of the notebook: for each sample, v0's
     ``tabulate`` results table (truth in the header, overlap and prediction in the row)
-    above the predicted, projected-truth and overlap panels (10-80 x 5-20 nm).
+    above the predicted, projected-truth and overlap panels. The panels span 10-75 x
+    5-20 nm as published (no 80 nm tick); v0's committed code draws 10-80 nm.
 
     Parameters
     ----------
@@ -230,7 +526,12 @@ def plot_si_s3(rows: Mapping[str, Mapping[str, Any]]) -> Figure:
         for ax, (attribute, title) in zip(panel_axes, _S3_PANELS, strict=True):
             matrix = getattr(illustration.overlap, attribute)
             plot_population(
-                illustration.lengths, illustration.diameters, matrix, title, limits=S3_LIMITS, ax=ax
+                illustration.lengths,
+                illustration.diameters,
+                matrix,
+                title,
+                limits=_S3_PUBLISHED_LIMITS,
+                ax=ax,
             )
     return fig
 
