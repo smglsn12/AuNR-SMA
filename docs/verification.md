@@ -248,9 +248,12 @@ v0 seeded neither the row shuffle nor the random forests and gradient boosting
 - **Figures without code or data.** Fig 1b and the dotted curves of Fig 1d are redrawn
   approximately from the profiles file (the original `DF_Full_1_20_2021.joblib` is missing); SI S4
   is rebuilt from the TEM sizes of Long Rod with no v0 code behind it (confirmed by the author);
-  SI S7 is rebuilt approximately from H2_nimbus_052621, the H12 growth solution of the 07/07/2021
-  plate, the sphere profiles and rods fitted from its TEM statistics (its pre-release fitting code
-  was never version-controlled; the digitised published curves agree within RMS 0.02); SI S8 is
+  SI S7 is rebuilt as a three-case analysis of H2_nimbus_052621 with the H12 growth solution of the
+  07/07/2021 plate, the valid sphere profiles and its TEM spheres, and its panel is the
+  TEM-informed case (its pre-release fitting code was never version-controlled; the digitised
+  published sample and growth-solution curves agree within RMS 0.0064 and 0.0011). The tests fit
+  the rods-only and TEM-informed cases; the 54-start a priori case (about 10 minutes) is run only
+  by the notebook, and the tests evaluate its model once at the recorded best fit; SI S8 is
   drawn from the authors' SCUFF-EM spectra of a 24 x 56.988 nm rod with spherical and flat tips,
   shipped with the package (the digitised published curves agree within RMS 0.0081e-14 m²)
   ([KI-071](../KNOWN_ISSUES.md#ki-071--figures-that-cannot-be-regenerated-from-the-repository)).

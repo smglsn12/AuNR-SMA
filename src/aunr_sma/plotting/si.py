@@ -21,7 +21,9 @@ S5          :func:`plot_si_s5`                 NaBH4_in_diglyme_experiments_2 ce
                                                (other samples, KI-097)
 S6          :func:`plot_si_s6`                 NaBH4_in_diglyme_experiments cell 14
 S7          :func:`plot_si_s7`                 ``fit_jakob_sphere_method`` show_plot
-                                               (rebuilt approximately)
+                                               (rebuilt: TEM-informed case);
+            :func:`plot_si_s7_overlap`,        S3-style overlap row and TEM aspect
+            :func:`plot_si_s7_aspect_ratios`   ratios of the three-case analysis
 S8          :func:`plot_si_s8`                 none (rebuilt from the authors' simulations)
 S9          :func:`plot_si_s9`                 HT validation notebook cells 7-8
 ==========  =================================  ==========================================
@@ -43,11 +45,14 @@ from aunr_sma.analysis.figure_data import (
     S1_S2_LIMITS,
     OverlapIllustration,
 )
+from aunr_sma.analysis.overlap import OverlapResult
 from aunr_sma.analysis.si_extra import (
+    CompositeFit,
     SpectrumComparison,
-    SpheresGrowthRecreation,
+    TEMSpheres,
     TipGeometrySpectra,
 )
+from aunr_sma.core.grids import default_diameters, default_lengths
 from aunr_sma.plotting.fig2 import plot_sample_spectrum, plot_size_distributions
 from aunr_sma.plotting.style import (
     new_axes,
@@ -67,6 +72,8 @@ __all__ = [
     "plot_si_s5",
     "plot_si_s6",
     "plot_si_s7",
+    "plot_si_s7_aspect_ratios",
+    "plot_si_s7_overlap",
     "plot_si_s8",
     "plot_si_s9",
 ]
@@ -85,6 +92,11 @@ _S3_PANELS: tuple[tuple[str, str], ...] = (
 #: SI S3 panel limits (nm) as published: the screenshot's length axis ends at 75 nm (so
 #: its last tick is 60), while v0's committed code (``S3_LIMITS``) draws 10-80 nm.
 _S3_PUBLISHED_LIMITS: dict[str, tuple[float, float]] = {"xlim": (10, 75), "ylim": (5, 20)}
+#: SI S7 overlap panels (nm): one range for all three cases (the rods-only fit reaches
+#: about 150 nm in length and 40 nm in diameter).
+_S7_LIMITS: dict[str, tuple[float, float]] = {"xlim": (10, 150), "ylim": (5, 50)}
+#: Height (in) of the results-table strip above an S3-style row.
+_TABLE_IN = 0.7
 
 
 #: Size (in) of one population panel in a multi-panel figure: room for the labels and
@@ -509,41 +521,59 @@ def plot_si_s3(rows: Mapping[str, Mapping[str, Any]]) -> Figure:
 
         fig = plot_si_s3(si_s3_examples())
     """
-    table_height = 0.7
-    fig, axes = _panel_grid(len(rows), 3, extra_height=table_height)
-    fig_h = fig.get_figheight()
-    row_h = _CELL_IN[1] + table_height
+    fig, axes = _panel_grid(len(rows), 3, extra_height=_TABLE_IN)
+    row_h = _CELL_IN[1] + _TABLE_IN
     for r, (panel_axes, row) in enumerate(zip(axes, rows.values(), strict=True)):
-        # Table strip above the row's panels, centred over the three panels.
-        y0 = (len(rows) - r) * row_h - table_height
-        table_ax = fig.add_axes((0.2, y0 / fig_h, 0.6, table_height / fig_h))
         illustration: OverlapIllustration = row["illustration"]
-        # The table as v0's tabulate printed it: overlap in "g" format (6 significant digits).
-        table_ax.axis("off")
-        cells = [row["fit_type"], f"{illustration.overlap.overlap:g}", row["prediction_summary"]]
-        table = table_ax.table(
-            cellText=[cells],
-            colLabels=["Model Type", "Overlap", f"Predictions {row['truth_summary']}"],
-            cellLoc="left",
-            loc="center",
-            colWidths=[0.36, 0.14, 0.5],
+        _overlap_row(
+            panel_axes,
+            (len(rows) - r) * row_h - _TABLE_IN,
+            (row["fit_type"], row["prediction_summary"], row["truth_summary"]),
+            illustration.overlap,
+            illustration.lengths,
+            illustration.diameters,
+            _S3_PUBLISHED_LIMITS,
         )
-        table.auto_set_font_size(False)
-        table.scale(1.0, 1.8)
-        for cell in table.get_celld().values():
-            cell.get_text().set_fontfamily("monospace")
-            cell.get_text().set_fontsize(13)
-        for ax, (attribute, title) in zip(panel_axes, _S3_PANELS, strict=True):
-            matrix = getattr(illustration.overlap, attribute)
-            plot_population(
-                illustration.lengths,
-                illustration.diameters,
-                matrix,
-                title,
-                limits=_S3_PUBLISHED_LIMITS,
-                ax=ax,
-            )
     return fig
+
+
+def _overlap_row(
+    panel_axes: Sequence[Axes],
+    table_bottom: float,
+    summaries: tuple[str, str, str],
+    overlap: OverlapResult,
+    lengths: np.ndarray,
+    diameters: np.ndarray,
+    limits: Mapping[str, tuple[float, float]],
+) -> None:
+    """Draw one S3-style row: v0's results table above three population panels.
+
+    ``table_bottom`` is the bottom of the table strip in inches from the figure bottom;
+    ``summaries`` are the model type, the prediction and the truth ('L(sL) D(sD) AR(sAR)').
+    """
+    model_type, prediction, truth = summaries
+    fig = panel_axes[0].figure
+    fig_h = fig.get_figheight()
+    # Table strip above the row's panels, centred over the three panels.
+    table_ax = fig.add_axes((0.2, table_bottom / fig_h, 0.6, _TABLE_IN / fig_h))
+    # The table as v0's tabulate printed it: overlap in "g" format (6 significant digits).
+    table_ax.axis("off")
+    table = table_ax.table(
+        cellText=[[model_type, f"{overlap.overlap:g}", prediction]],
+        colLabels=["Model Type", "Overlap", f"Predictions {truth}"],
+        cellLoc="left",
+        loc="center",
+        colWidths=[0.36, 0.14, 0.5],
+    )
+    table.auto_set_font_size(False)
+    table.scale(1.0, 1.8)
+    for cell in table.get_celld().values():
+        cell.get_text().set_fontfamily("monospace")
+        cell.get_text().set_fontsize(13)
+    for ax, (attribute, title) in zip(panel_axes, _S3_PANELS, strict=True):
+        plot_population(
+            lengths, diameters, getattr(overlap, attribute), title, limits=limits, ax=ax
+        )
 
 
 def plot_si_s4(comparison: SpectrumComparison, *, ax: Axes | None = None) -> Axes:
@@ -648,18 +678,19 @@ def plot_si_s6(traces: Sequence[Trace], *, ax: Axes | None = None) -> Axes:
     return ax
 
 
-def plot_si_s7(recreation: SpheresGrowthRecreation, *, ax: Axes | None = None) -> Axes:
-    """SI S7 (rebuilt approximately): sample vs rods + spheres + growth solution.
+def plot_si_s7(case: CompositeFit, *, ax: Axes | None = None) -> Axes:
+    """SI S7 (rebuilt): sample vs rods + spheres + growth solution of one fitted case.
 
     The published panel has the styling of v0's ``fit_jakob_sphere_method`` plot
     (L3116-3139): 7 x 6 in, "Prediction" (C0) and "Sample" (red) 4 pt wide, the three
     components dashed 3 pt wide (dark orange, black, purple), legend 16 pt, title 28 pt,
-    axis labels 22 pt, ticks 16 pt.
+    axis labels 22 pt, ticks 16 pt. Only the components the case has are drawn.
 
     Parameters
     ----------
-    recreation : SpheresGrowthRecreation
-        Output of :func:`aunr_sma.analysis.si_extra.si_s7_recreation`.
+    case : CompositeFit
+        One case of :func:`aunr_sma.analysis.si_extra.si_s7_cases`; the SI panel is
+        :func:`aunr_sma.analysis.si_extra.si_s7_recreation`.
     ax : matplotlib.axes.Axes, optional
         Axes to draw on (default: a new 7 x 6 in figure, as in v0).
 
@@ -674,21 +705,112 @@ def plot_si_s7(recreation: SpheresGrowthRecreation, *, ax: Axes | None = None) -
         ax = plot_si_s7(si_s7_recreation())
     """
     ax = new_axes(ax, (7.0, 6.0))
-    wavelengths = recreation.wavelengths
-    ax.plot(wavelengths, recreation.prediction, linewidth=4, label="Prediction", color="#1f77b4")
-    ax.plot(wavelengths, recreation.sample, linewidth=4, label="Sample", color="red")
+    wavelengths = case.wavelengths
+    ax.plot(wavelengths, case.prediction, linewidth=4, label="Prediction", color="#1f77b4")
+    ax.plot(wavelengths, case.sample, linewidth=4, label="Sample", color="red")
     # Components are drawn over the two solid curves, as in v0.
     for values, label, color in (
-        (recreation.spheres, "Pure Spheres", "darkorange"),
-        (recreation.rods, "Pure Rods", "black"),
-        (recreation.growth_solution, "Growth Solution", "purple"),
+        (case.spheres, "Pure Spheres", "darkorange"),
+        (case.rods, "Pure Rods", "black"),
+        (case.growth_solution, "Growth Solution", "purple"),
     ):
-        ax.plot(wavelengths, values, color=color, linestyle="--", label=label, linewidth=3)
+        if values is not None:
+            ax.plot(wavelengths, values, color=color, linestyle="--", label=label, linewidth=3)
     ax.legend(fontsize=16)
     ax.set_title("Predicted VS Sample", fontsize=28)
     ax.set_xlabel("Wavelength (nm)", fontsize=22)
     ax.set_ylabel("Absorbance", fontsize=22)
     set_tick_fontsize(ax, 16)
+    return ax
+
+
+def _size_summary(statistics: Sequence[float]) -> str:
+    """'L(sL) D(sD) AR(sAR)' with NumPy rounding to 0.1, as v0's results table."""
+    text = [str(np.round(np.float64(value), 1)) for value in statistics]
+    return f"{text[0]}({text[1]}) {text[2]}({text[3]}) {text[4]}({text[5]})"
+
+
+def plot_si_s7_overlap(case: CompositeFit) -> Figure:
+    """One SI S7 case's overlap with the TEM rods, laid out as an SI S3 row.
+
+    v0's results table (model type, overlap, predicted 'L(sL) D(sD) AR(sAR)' from the
+    population-weighted moments; the TEM statistics in the header) above the predicted
+    population, the TEM rods projected onto a normal and the overlap matrix
+    (:func:`plot_population`). All three cases use one range, 10-150 x 5-50 nm.
+
+    Parameters
+    ----------
+    case : CompositeFit
+        One case of :func:`aunr_sma.analysis.si_extra.si_s7_cases`.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+
+    Examples
+    --------
+    .. code-block:: python
+
+        fig = plot_si_s7_overlap(si_s7_cases().rods_only)
+    """
+    fig, axes = _panel_grid(1, 3, extra_height=_TABLE_IN)
+    _overlap_row(
+        axes[0],
+        _CELL_IN[1],
+        (case.label, _size_summary(case.size_statistics), _size_summary(case.truth)),
+        case.overlap,
+        default_lengths(),
+        default_diameters(),
+        _S7_LIMITS,
+    )
+    return fig
+
+
+def plot_si_s7_aspect_ratios(tem: TEMSpheres, *, ax: Axes | None = None) -> Axes:
+    """Aspect ratios of the particles measured by TEM in the SI S7 sample.
+
+    Stacked histogram (0.05 bins) of the spheres used for the TEM-informed case, the
+    spheres discarded (off the simulated range or on an invalid simulated cell) and the
+    rods; the dashed line marks the end of the simulated sphere aspect ratios (1.65, the
+    edge of the 1.6 cell). Not a published panel.
+
+    Parameters
+    ----------
+    tem : TEMSpheres
+        ``si_s7_cases().tem`` (:func:`aunr_sma.analysis.si_extra.tem_spheres`).
+    ax : matplotlib.axes.Axes, optional
+        Axes to draw on (default: a new 7 x 5 in figure).
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+
+    Examples
+    --------
+    .. code-block:: python
+
+        ax = plot_si_s7_aspect_ratios(si_s7_cases().tem)
+    """
+    ax = new_axes(ax, (7.0, 5.0))
+    groups = (
+        (tem.aspect_ratios[tem.used], "Spheres used", "darkorange"),
+        (tem.aspect_ratios[~tem.used], "Spheres discarded", "navajowhite"),
+        (np.asarray(tem.rods.aspect_ratios, dtype=float), "Rods", "dimgray"),
+    )
+    top = np.concatenate([values for values, _, _ in groups]).max()
+    ax.hist(
+        [values for values, _, _ in groups],
+        bins=np.arange(1.0, top + 0.1, 0.05),
+        stacked=True,
+        color=[color for _, _, color in groups],
+        label=[f"{label} ({len(values)})" for values, label, _ in groups],
+    )
+    ax.axvline(1.65, color="black", linestyle="--", linewidth=1, label="End of sphere simulations")
+    ax.set_title("TEM particles of the S7 sample", fontsize=16)
+    ax.set_xlabel("Aspect ratio (long / short axis)", fontsize=16)
+    ax.set_ylabel("Particles", fontsize=16)
+    set_tick_fontsize(ax, 12)
+    ax.legend(fontsize=12)
     return ax
 
 

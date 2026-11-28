@@ -188,6 +188,7 @@ Terms:
 | KI-095 | The edge-cutoff archive uses Deflate64, which Python cannot read | `fixed-no-result-change` |
 | KI-096 | Narrow diameter spreads give several chi-square minima one grid step apart | `preserved` |
 | KI-097 | SI S5 compares two different recorded synthesis conditions (likely a robot glitch) | `changed` |
+| KI-098 | The sphere profiles hold empty and negative cells; their "diameter" is the long axis | `documented-only` |
 <!-- /INDEX -->
 
 ---
@@ -1208,15 +1209,35 @@ reference wherever the generating run is missing.
 - **SI S7** (rods + spheres + growth solution): made with a pre-release version of the fitting procedure that was
   later overwritten and never version-controlled (the author, 2026-11-28). The closest surviving code,
   `fit_jakob_sphere_method`, matches its styling, but its growth-solution path cannot run (`self.h12` is never set,
-  and list arithmetic then fails; A2-20). v1 rebuilds S7 approximately (`si_extra.si_s7_recreation`,
-  `plot_si_s7`) with that method's structure, on inputs suggested by the author and identified from the published
-  panel: sample H2_nimbus_052621 (the only post-clean spectrum matching the published sample, RMS 0.006); growth
-  solution H12_0707 (07/07/2021 plate; the 05/26 run's own H12 is not in the dataset); spheres from
-  `sphere_profiles_091321.joblib`, sized by v0's 501–575 nm window fit; rods fitted from the TEM statistics together
-  with the sphere (0.448) and growth-solution (0.178) fractions. The plain TEM histogram (`fit_rods=False`) peaks
-  20 nm blue of the published rods; the fitted rods keep the TEM aspect ratio (about 3.5) but are twice the TEM size
-  (L 69.8 vs 33.0 nm, D 19.7 vs 9.6 nm), so the caption's "TEM-measured" black curve is not literally reproduced.
-  The digitised published curves agree with v1's within RMS 0.004–0.019. Not yet confirmed by the author.
+  and list arithmetic then fails; A2-20). v1 rebuilds S7 as a three-case analysis of why a sample with spheres and
+  unreacted growth solution defeats a fit of its whole spectrum (`si_extra.si_s7_cases`; designed with and approved
+  by the author, 2026-11-28).
+  - **Inputs** (identified from the published panel): sample H2_nimbus_052621 (the only post-clean spectrum matching
+    the published sample, RMS 0.006; Savitzky-Golay 101, 3; 401–1300 nm); growth solution H12_0707 (07/07/2021
+    plate; the 05/26 run's own H12 is not in the dataset), smoothed with Savitzky-Golay (251, 1) because its raw
+    spectrum is dominated by detector noise above about 900 nm and has no sharp features (scaled, it matches the
+    published purple curve to RMS 0.0011); TEM `H2_nimbus_052621.mat`, 2358 rods (the overlap's truth,
+    33.0(8.7) × 9.6(2.5) nm) and 2848 near-spherical particles; `sphere_profiles_091321.joblib`, whose invalid cells
+    are discarded, never repaired (KI-098).
+  - **Method:** the paper's rod model (`len_dia_correlation`: its nine start points from the 784 nm peak, its bounds
+    and bound-hit rule; maxfev 80000), v0's composite `(rods + f_s·spheres + f_gs·growth) / max`, and the paper's
+    overlap with the TEM rods. (1) Rods only (9 starts, all agree): rods 115.1 ± 16.9 × 39.3 ± 8.7 nm, fit RMS
+    0.039, overlap 0.0007. (2) A priori: rods, a normal sphere population (v0's seeds and bounds) and both amounts
+    all fitted from 54 starts (9 × 2 sphere seeds × 3 amount starts): the best spectral fit (RMS 0.0086, reduced χ²
+    0.744; spheres 0.427, growth solution 0.178) but rods of 73.7 × 21.0 nm (overlap 0.0008); 50 starts accepted,
+    35 of them at this fit and the rest in a flat valley of near-equal fits (χ² 0.750–0.764, rods 70–90 nm long);
+    4 sphere-heavy fits (rods 22 × 6 nm with D on its bound, spheres 0.90) rejected by the bound-hit rule; the
+    sphere sizes end at their bounds. (3) TEM-informed: each TEM sphere is binned at its long axis and aspect ratio
+    on the simulations; the 1319 on valid cells (long axis 20.7 ± 4.2 nm; discarded: 1218 on invalid cells, 242
+    with a long axis below 9.5 nm, 75 with an aspect ratio above 1.6) give a summed sphere peak of 0.491 relative to
+    the counted rods' peak, which fixes the sphere amount; rods and growth amount fitted from 18 starts, all agree:
+    rods 31.7 ± 3.3 × 8.3 ± 0.8 nm, growth solution 0.298, fit RMS 0.017, overlap 0.31.
+  - **Panel = TEM-informed case** (`si_extra.si_s7_recreation`, `plot_si_s7`). Differences from the published
+    panel: growth solution 0.298 against 0.177; spheres 0.491 against about 0.50; fitted rod spreads about a third
+    of the TEM's (the correlation at its 0.2 bound). Against the digitised published curves: prediction RMS 0.022,
+    rods 0.025, spheres 0.032, growth solution 0.056.
+  - **Verification:** the tests fit cases 1 and 3 and evaluate case 2's model once at its recorded best fit; the
+    full 54-start sweep of case 2 (about 10 minutes) is run only by the notebook.
 - **SI S8** (hemispherical vs flat tips): no generating code in v0, and the simulations were not in the dataset. The
   author supplied their SCUFF-EM simulation folders (2026-11-28). Among the 4,565 simulated rods in
   `Simulations/data_wires_high_res.csv`, one size matches the published panel: D 24 nm, L 56.988 nm (aspect ratio
@@ -1241,8 +1262,9 @@ reference wherever the generating run is missing.
 - **Fig 4i**: no recorded code made it. The best match by far is Long Rod's predicted population as drawn by v0's
   `calculate_overlap` (`Fig_3_predicted_population.pdf`); the author confirmed, and v1 draws it that way.
 - **Fig 1a** is a drawing.
-- **v1 status:** `not-reproducible` (the exact Fig 1b/1d curves; S7 rebuilt approximately; S8 rebuilt from the
-  authors' simulations; S2 rows 1–2, S4 and Fig 4i are rebuilt and confirmed by the author).
+- **v1 status:** `not-reproducible` (the exact Fig 1b/1d curves; S7 rebuilt as a three-case analysis, panel =
+  TEM-informed case; S8 rebuilt from the authors' simulations; S2 rows 1–2, S4 and Fig 4i are rebuilt and confirmed
+  by the author).
 - **Audit refs:** A2-20, A6-03
 
 ### KI-072 — Software environment of the published runs
@@ -1663,6 +1685,29 @@ section is ordered by ID, not by theme.
   same day as its fresh control 0.067 (hydroquinone, 08/06/2020).
 - **Audit refs:** WP-VERIFY-02
 
+### KI-098 — The sphere profiles hold empty and negative cells; their "diameter" is the long axis
+
+- **v0 ref:** `AAA.py` L130 (`self.sphere_profiles` from `sphere_profiles_091321.joblib`), L3057–3071
+  (`fit_jakob_sphere_method`), L3370–3479 (`fit_spheres_distributions`); grids `self.sphere_dias` (10–100 nm) and
+  `self.sphere_matrix_ars` (1.0–1.6).
+- **What happens:** The sphere simulations are a 7 × 91 grid of (aspect ratio 1.0–1.6, diameter 10–100 nm) spectra.
+  Over 401–1300 nm, 124 of the 637 cells are not usable. 82 hold only zeros: 45 of the AR 1.5 row (scattered from 10
+  nm, and all of 78–100 nm), 23 of the AR 1.6 row (83–100 nm and five below 21 nm) and 14 single cells at the other
+  aspect ratios. 42 have negative absorption (15 of them are nowhere positive), all at small sizes: diameters 10–14 nm
+  at AR 1.0, 10–15 to 10–17 nm at AR 1.1–1.4 (and 21 nm at AR 1.2), 17 nm at AR 1.5 and 11–19 nm at AR 1.6. v1's
+  check (`si_extra.valid_sphere_cells`): maximum positive, minimum not below −0.1 % of it, maximum at 500–700 nm and
+  the 401 nm value 15–80 % of the maximum; it passes 513 cells, and every non-empty cell it rejects has negative
+  values. The grid's "diameter" is the particle's **long** axis (short axis = diameter / AR): at equal diameter the
+  integrated absorption (in photon energy) of AR 1.1, 1.2, 1.3 and 1.4 is 0.87, 0.77, 0.69 and 0.63 of AR 1.0, as for
+  a volume ∝ D³/AR² (0.83, 0.69, 0.59, 0.51) with a modest per-volume gain of elongated particles; a short-axis
+  diameter would give 1.1–1.4 (volume ∝ D³·AR).
+- **Effect on published results:** none. Only v0's sphere-fit variants read these profiles, and they are dead code
+  (KI-088). SI S7 was made with a pre-release procedure (KI-071); v1's rebuild treats the invalid cells as zero
+  absorption in its a priori case and discards the TEM spheres that land on them (1218 of 2848) in its TEM-informed
+  case. No cell is repaired.
+- **v1 status:** `documented-only`.
+- **Audit refs:** WP-VERIFY-03
+
 ---
 
 ## Appendix: audit ID → KI entry
@@ -1673,69 +1718,70 @@ cover it.
 <!-- APPENDIX -->
 | Audit | KI | Audit | KI | Audit | KI | Audit | KI |
 |---|---|---|---|---|---|---|---|
-| A1-01 | KI-001 | A3-01 | KI-001 | A4-26 | KI-029 | A6-28 | KI-020 |
-| A1-02 | KI-006 | A3-02 | KI-001 | A4-27 | KI-083 | A6-29 | KI-058 |
-| A1-03 | KI-007 | A3-03 | KI-001 | A4-28 | KI-085 | A7-01 | KI-039 |
-| A1-04 | KI-085 | A3-04 | KI-003, KI-048 | A4-29 | KI-029, KI-090 | A7-02 | KI-040 |
-| A1-05 | KI-078, KI-085 | A3-05 | KI-002, KI-083 | A4-30 | KI-023, KI-083, KI-085 | A7-03 | KI-041 |
-| A1-06 | KI-078 | A3-06 | KI-004, KI-047 | A4-31 | KI-001 | A7-04 | KI-041, KI-053 |
-| A1-07 | KI-005, KI-048 | A3-07 | KI-016 | A4-32 | KI-036 | A7-05 | KI-039 |
-| A1-08 | KI-089 | A3-08 | KI-017 | A4-33 | KI-086 | A7-06 | KI-053 |
-| A1-09 | KI-080 | A3-09 | KI-021 | A4-34 | KI-026 | A7-07 | KI-051 |
-| A1-10 | KI-078 | A3-10 | KI-012 | A4-35 | KI-084 | A7-08 | KI-068 |
-| A1-11 | KI-078 | A3-11 | KI-012, KI-016 | A4-36 | KI-076 | A7-09 | KI-068 |
-| A1-12 | KI-005 | A3-12 | KI-011 | A4-37 | KI-023 | A7-10 | KI-052 |
-| A1-13 | KI-004 | A3-13 | KI-010 | A4-38 | KI-019 | A7-11 | KI-054 |
-| A1-14 | KI-078 | A3-14 | KI-009 | A5-01 | KI-033 | A7-12 | KI-055 |
-| A1-15 | KI-078, KI-079 | A3-15 | KI-009 | A5-02 | KI-017, KI-046 | A7-13 | KI-039 |
-| A1-16 | KI-038, KI-075, KI-076 | A3-16 | KI-008 | A5-03 | KI-002 | A7-14 | KI-086 |
-| A1-17 | KI-074, KI-087 | A3-17 | KI-044 | A5-04 | KI-001 | A7-15 | KI-072 |
-| A1-18 | KI-079, KI-089 | A3-18 | KI-020 | A5-05 | KI-028 | A7-16 | KI-085 |
-| A1-19 | KI-078 | A3-19 | KI-088 | A5-06 | KI-032, KI-050 | A7-17 | KI-066 |
-| A1-20 | KI-014 | A3-20 | KI-018 | A5-07 | KI-031 | A7-18 | KI-067, KI-068 |
-| A1-21 | KI-089 | A3-21 | KI-088 | A5-08 | KI-049, KI-060, KI-064 | A7-19 | KI-059, KI-068 |
-| A1-22 | KI-018 | A3-22 | KI-018 | A5-09 | KI-064 | A7-20 | KI-042 |
-| A1-23 | KI-089 | A3-23 | KI-087 | A5-10 | KI-068, KI-091 | A7-21 | KI-042, KI-064 |
-| A1-24 | KI-089 | A3-24 | KI-088 | A5-11 | KI-091 | A7-22 | KI-064, KI-084 |
-| A1-25 | KI-089 | A3-25 | KI-088 | A5-12 | KI-034 | A7-23 | KI-042 |
-| A1-26 | KI-089 | A3-26 | KI-088 | A5-13 | KI-034 | A7-24 | KI-085 |
-| A1-27 | KI-038 | A3-27 | KI-088 | A5-14 | KI-077 | A7-25 | KI-081 |
-| A1-28 | KI-080, KI-087 | A3-28 | KI-088 | A5-15 | KI-026 | A7-26 | KI-067 |
-| A1-29 | KI-076 | A3-29 | KI-088 | A5-16 | KI-035 | A7-27 | KI-059 |
-| A1-30 | KI-089 | A3-30 | KI-088 | A5-17 | KI-076 | A7-28 | KI-091 |
-| A1-31 | KI-010 | A3-31 | KI-015 | A5-18 | KI-024 | A7-29 | KI-074 |
-| A1-32 | KI-019 | A3-32 | KI-035, KI-077 | A5-19 | KI-070 | A7-30 | KI-075 |
-| A1-33 | KI-019 | A3-33 | KI-073 | A5-20 | KI-058, KI-075 | A7-31 | KI-067 |
-| A1-34 | KI-072 | A3-34 | KI-049 | A5-21 | KI-074 | A7-32 | KI-059 |
-| A1-35 | KI-008 | A3-35 | KI-037 | A5-22 | KI-087 | A7-33 | KI-091 |
-| A2-01 | KI-013 | A3-36 | KI-060, KI-061, KI-062, KI-063, KI-064 | A5-23 | KI-081 | A7-34 | KI-075, KI-091 |
-| A2-02 | KI-010 | A3-37 | KI-081 | A5-24 | KI-016 | A7-35 | KI-091 |
-| A2-03 | KI-009 | A3-38 | KI-013 | A5-25 | KI-068 | A7-36 | KI-085, KI-091 |
-| A2-04 | KI-035 | A3-39 | KI-014, KI-047 | A6-01 | KI-069 | A7-37 | KI-068 |
-| A2-05 | KI-015 | A3-40 | KI-009 | A6-02 | KI-069 | A7-38 | KI-084 |
-| A2-06 | KI-009, KI-021 | A4-01 | KI-022 | A6-03 | KI-067, KI-071 | A7-39 | KI-091 |
-| A2-07 | KI-044 | A4-02 | KI-023 | A6-04 | KI-038, KI-056 | A7-40 | KI-064 |
-| A2-08 | KI-012, KI-045 | A4-03 | KI-023 | A6-05 | KI-027 | A7-41 | KI-085 |
-| A2-09 | KI-008 | A4-04 | KI-023 | A6-06 | KI-061 | A7-42 | KI-002, KI-043 |
-| A2-10 | KI-008 | A4-05 | KI-023 | A6-07 | KI-062 | WP-CORE-01 | KI-092 |
-| A2-11 | KI-087 | A4-06 | KI-069 | A6-08 | KI-001 | WP-CORE-02 | KI-007 |
-| A2-12 | KI-088 | A4-07 | KI-073, KI-075 | A6-09 | KI-001 | WP-CORE-03 | KI-007 |
-| A2-13 | KI-088 | A4-08 | KI-076 | A6-10 | KI-063 | WP-CORE-04 | KI-078 |
-| A2-14 | KI-088 | A4-09 | KI-076 | A6-11 | KI-037 | WP-CORE-05 | KI-017 |
-| A2-15 | KI-088 | A4-10 | KI-025 | A6-12 | KI-036 | WP-CORE-06 | KI-093 |
-| A2-16 | KI-088 | A4-11 | KI-024 | A6-13 | KI-062, KI-068 | WP-CORE-07 | KI-094 |
-| A2-17 | KI-088 | A4-12 | KI-024, KI-082 | A6-14 | KI-062, KI-068 | WP-CORE-08 | KI-019 |
-| A2-18 | KI-088 | A4-13 | KI-082 | A6-15 | KI-062 | WP-ANALYSIS-01 | KI-025 |
-| A2-19 | KI-088 | A4-14 | KI-079 | A6-16 | KI-068 | WP-ANALYSIS-02 | KI-023 |
-| A2-20 | KI-071, KI-088 | A4-15 | KI-082 | A6-17 | KI-062, KI-067 | WP-ANALYSIS-03 | KI-095 |
-| A2-21 | KI-088 | A4-16 | KI-020 | A6-18 | KI-069 | WP-ANALYSIS-04 | KI-027 |
-| A2-22 | KI-088 | A4-17 | KI-090 | A6-19 | KI-076 | WP-ANALYSIS-05 | KI-023 |
-| A2-23 | KI-088 | A4-18 | KI-090 | A6-20 | KI-023 | WP-ANALYSIS-06 | KI-024 |
-| A2-24 | KI-088 | A4-19 | KI-076, KI-090 | A6-21 | KI-024 | WP-WORKFLOWS-01 | KI-064 |
-| A2-25 | KI-088 | A4-20 | KI-030 | A6-22 | KI-081 | WP-WORKFLOWS-02 | KI-092 |
-| A2-26 | KI-088 | A4-21 | KI-090 | A6-23 | KI-066, KI-081 | WP-WORKFLOWS-03 | KI-052 |
-| A2-27 | KI-088 | A4-22 | KI-090 | A6-24 | KI-060 | WP-WORKFLOWS-04 | KI-083 |
-| A2-28 | KI-088 | A4-23 | KI-090 | A6-25 | KI-075 | WP-WORKFLOWS-05 | KI-039 |
-| A2-29 | KI-014, KI-047 | A4-24 | KI-085, KI-090 | A6-26 | KI-091 | WP-VERIFY-01 | KI-096 |
-| A2-30 | KI-088 | A4-25 | KI-029, KI-083 | A6-27 | KI-091 | WP-VERIFY-02 | KI-097 |
+| A1-01 | KI-001 | A3-02 | KI-001 | A4-28 | KI-085 | A7-02 | KI-040 |
+| A1-02 | KI-006 | A3-03 | KI-001 | A4-29 | KI-029, KI-090 | A7-03 | KI-041 |
+| A1-03 | KI-007 | A3-04 | KI-003, KI-048 | A4-30 | KI-023, KI-083, KI-085 | A7-04 | KI-041, KI-053 |
+| A1-04 | KI-085 | A3-05 | KI-002, KI-083 | A4-31 | KI-001 | A7-05 | KI-039 |
+| A1-05 | KI-078, KI-085 | A3-06 | KI-004, KI-047 | A4-32 | KI-036 | A7-06 | KI-053 |
+| A1-06 | KI-078 | A3-07 | KI-016 | A4-33 | KI-086 | A7-07 | KI-051 |
+| A1-07 | KI-005, KI-048 | A3-08 | KI-017 | A4-34 | KI-026 | A7-08 | KI-068 |
+| A1-08 | KI-089 | A3-09 | KI-021 | A4-35 | KI-084 | A7-09 | KI-068 |
+| A1-09 | KI-080 | A3-10 | KI-012 | A4-36 | KI-076 | A7-10 | KI-052 |
+| A1-10 | KI-078 | A3-11 | KI-012, KI-016 | A4-37 | KI-023 | A7-11 | KI-054 |
+| A1-11 | KI-078 | A3-12 | KI-011 | A4-38 | KI-019 | A7-12 | KI-055 |
+| A1-12 | KI-005 | A3-13 | KI-010 | A5-01 | KI-033 | A7-13 | KI-039 |
+| A1-13 | KI-004 | A3-14 | KI-009 | A5-02 | KI-017, KI-046 | A7-14 | KI-086 |
+| A1-14 | KI-078 | A3-15 | KI-009 | A5-03 | KI-002 | A7-15 | KI-072 |
+| A1-15 | KI-078, KI-079 | A3-16 | KI-008 | A5-04 | KI-001 | A7-16 | KI-085 |
+| A1-16 | KI-038, KI-075, KI-076 | A3-17 | KI-044 | A5-05 | KI-028 | A7-17 | KI-066 |
+| A1-17 | KI-074, KI-087 | A3-18 | KI-020 | A5-06 | KI-032, KI-050 | A7-18 | KI-067, KI-068 |
+| A1-18 | KI-079, KI-089 | A3-19 | KI-088 | A5-07 | KI-031 | A7-19 | KI-059, KI-068 |
+| A1-19 | KI-078 | A3-20 | KI-018 | A5-08 | KI-049, KI-060, KI-064 | A7-20 | KI-042 |
+| A1-20 | KI-014 | A3-21 | KI-088 | A5-09 | KI-064 | A7-21 | KI-042, KI-064 |
+| A1-21 | KI-089 | A3-22 | KI-018 | A5-10 | KI-068, KI-091 | A7-22 | KI-064, KI-084 |
+| A1-22 | KI-018 | A3-23 | KI-087 | A5-11 | KI-091 | A7-23 | KI-042 |
+| A1-23 | KI-089 | A3-24 | KI-088 | A5-12 | KI-034 | A7-24 | KI-085 |
+| A1-24 | KI-089 | A3-25 | KI-088 | A5-13 | KI-034 | A7-25 | KI-081 |
+| A1-25 | KI-089 | A3-26 | KI-088 | A5-14 | KI-077 | A7-26 | KI-067 |
+| A1-26 | KI-089 | A3-27 | KI-088 | A5-15 | KI-026 | A7-27 | KI-059 |
+| A1-27 | KI-038 | A3-28 | KI-088 | A5-16 | KI-035 | A7-28 | KI-091 |
+| A1-28 | KI-080, KI-087 | A3-29 | KI-088 | A5-17 | KI-076 | A7-29 | KI-074 |
+| A1-29 | KI-076 | A3-30 | KI-088 | A5-18 | KI-024 | A7-30 | KI-075 |
+| A1-30 | KI-089 | A3-31 | KI-015 | A5-19 | KI-070 | A7-31 | KI-067 |
+| A1-31 | KI-010 | A3-32 | KI-035, KI-077 | A5-20 | KI-058, KI-075 | A7-32 | KI-059 |
+| A1-32 | KI-019 | A3-33 | KI-073 | A5-21 | KI-074 | A7-33 | KI-091 |
+| A1-33 | KI-019 | A3-34 | KI-049 | A5-22 | KI-087 | A7-34 | KI-075, KI-091 |
+| A1-34 | KI-072 | A3-35 | KI-037 | A5-23 | KI-081 | A7-35 | KI-091 |
+| A1-35 | KI-008 | A3-36 | KI-060, KI-061, KI-062, KI-063, KI-064 | A5-24 | KI-016 | A7-36 | KI-085, KI-091 |
+| A2-01 | KI-013 | A3-37 | KI-081 | A5-25 | KI-068 | A7-37 | KI-068 |
+| A2-02 | KI-010 | A3-38 | KI-013 | A6-01 | KI-069 | A7-38 | KI-084 |
+| A2-03 | KI-009 | A3-39 | KI-014, KI-047 | A6-02 | KI-069 | A7-39 | KI-091 |
+| A2-04 | KI-035 | A3-40 | KI-009 | A6-03 | KI-067, KI-071 | A7-40 | KI-064 |
+| A2-05 | KI-015 | A4-01 | KI-022 | A6-04 | KI-038, KI-056 | A7-41 | KI-085 |
+| A2-06 | KI-009, KI-021 | A4-02 | KI-023 | A6-05 | KI-027 | A7-42 | KI-002, KI-043 |
+| A2-07 | KI-044 | A4-03 | KI-023 | A6-06 | KI-061 | WP-CORE-01 | KI-092 |
+| A2-08 | KI-012, KI-045 | A4-04 | KI-023 | A6-07 | KI-062 | WP-CORE-02 | KI-007 |
+| A2-09 | KI-008 | A4-05 | KI-023 | A6-08 | KI-001 | WP-CORE-03 | KI-007 |
+| A2-10 | KI-008 | A4-06 | KI-069 | A6-09 | KI-001 | WP-CORE-04 | KI-078 |
+| A2-11 | KI-087 | A4-07 | KI-073, KI-075 | A6-10 | KI-063 | WP-CORE-05 | KI-017 |
+| A2-12 | KI-088 | A4-08 | KI-076 | A6-11 | KI-037 | WP-CORE-06 | KI-093 |
+| A2-13 | KI-088 | A4-09 | KI-076 | A6-12 | KI-036 | WP-CORE-07 | KI-094 |
+| A2-14 | KI-088 | A4-10 | KI-025 | A6-13 | KI-062, KI-068 | WP-CORE-08 | KI-019 |
+| A2-15 | KI-088 | A4-11 | KI-024 | A6-14 | KI-062, KI-068 | WP-ANALYSIS-01 | KI-025 |
+| A2-16 | KI-088 | A4-12 | KI-024, KI-082 | A6-15 | KI-062 | WP-ANALYSIS-02 | KI-023 |
+| A2-17 | KI-088 | A4-13 | KI-082 | A6-16 | KI-068 | WP-ANALYSIS-03 | KI-095 |
+| A2-18 | KI-088 | A4-14 | KI-079 | A6-17 | KI-062, KI-067 | WP-ANALYSIS-04 | KI-027 |
+| A2-19 | KI-088 | A4-15 | KI-082 | A6-18 | KI-069 | WP-ANALYSIS-05 | KI-023 |
+| A2-20 | KI-071, KI-088 | A4-16 | KI-020 | A6-19 | KI-076 | WP-ANALYSIS-06 | KI-024 |
+| A2-21 | KI-088 | A4-17 | KI-090 | A6-20 | KI-023 | WP-WORKFLOWS-01 | KI-064 |
+| A2-22 | KI-088 | A4-18 | KI-090 | A6-21 | KI-024 | WP-WORKFLOWS-02 | KI-092 |
+| A2-23 | KI-088 | A4-19 | KI-076, KI-090 | A6-22 | KI-081 | WP-WORKFLOWS-03 | KI-052 |
+| A2-24 | KI-088 | A4-20 | KI-030 | A6-23 | KI-066, KI-081 | WP-WORKFLOWS-04 | KI-083 |
+| A2-25 | KI-088 | A4-21 | KI-090 | A6-24 | KI-060 | WP-WORKFLOWS-05 | KI-039 |
+| A2-26 | KI-088 | A4-22 | KI-090 | A6-25 | KI-075 | WP-VERIFY-01 | KI-096 |
+| A2-27 | KI-088 | A4-23 | KI-090 | A6-26 | KI-091 | WP-VERIFY-02 | KI-097 |
+| A2-28 | KI-088 | A4-24 | KI-085, KI-090 | A6-27 | KI-091 | WP-VERIFY-03 | KI-098 |
+| A2-29 | KI-014, KI-047 | A4-25 | KI-029, KI-083 | A6-28 | KI-020 |  |  |
+| A2-30 | KI-088 | A4-26 | KI-029 | A6-29 | KI-058 |  |  |
+| A3-01 | KI-001 | A4-27 | KI-083 | A7-01 | KI-039 |  |  |
 <!-- /APPENDIX -->

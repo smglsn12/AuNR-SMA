@@ -158,9 +158,10 @@ from the stored results in the dataset; Fig. 4j also needs the extracted edge-cu
 uv run --with jupyterlab jupyter lab notebooks/
 ```
 
-A few panels had no surviving code and are rebuilt (Fig. 1b and SI Fig. S7 approximately, SI Figs.
-S4 and S8; S8's two simulated spectra ship with the package); KI-071 in
-[KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists them with the reasons.
+A few panels had no surviving code and are rebuilt (Fig. 1b approximately; SI Fig. S7 as a
+three-case analysis whose panel is the TEM-informed fit; SI Figs. S4 and S8, whose two simulated
+spectra ship with the package); KI-071 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists them with the
+reasons.
 
 ## How the analysis works
 

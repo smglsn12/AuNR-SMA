@@ -1,18 +1,15 @@
-"""SI S7 rebuild (rods + spheres + growth solution) on synthetic profiles; no dataset."""
+"""SI S7 rebuild (sphere-cell validity, TEM spheres, multistart fitter) on synthetic data."""
 
 import numpy as np
 import pytest
 
-from aunr_sma.analysis.overlap import tem_population_matrix
-from aunr_sma.analysis.si_extra import fit_sphere_sizes, recreate_spheres_growth_solution
+from aunr_sma.analysis import si_extra
+from aunr_sma.analysis.si_extra import fit_from_starts, tem_spheres, valid_sphere_cells
 from aunr_sma.core.grids import SIMULATION_WAVELENGTHS, default_diameters, default_lengths
-from aunr_sma.core.population import bivariate_gaussian_len_dia
 from aunr_sma.io.profiles import SPHERE_ASPECT_RATIOS, SPHERE_DIAMETERS
-from aunr_sma.io.tem import TEMSizes
 
-N_POINTS = 200  # 401-600 nm: enough for the 501-575 nm sphere window
+N_POINTS = 200  # 401-600 nm: covers the synthetic sphere peaks (525-600 nm)
 WAVELENGTHS = SIMULATION_WAVELENGTHS[:N_POINTS]
-SPHERES = (25.0, 4.0, 1.2, 0.2, 0.5)
 
 
 def _lorentz(centre: np.ndarray, width: float) -> np.ndarray:
@@ -30,120 +27,120 @@ def rod_profiles() -> np.ndarray:
 
 @pytest.fixture(scope="module")
 def sphere_profiles() -> np.ndarray:
+    # Toy spheres, all valid: a plasmon peak at 525-595 nm on a decaying interband background
+    # (about 40 % of the peak at 401 nm), area ~ volume.
     ratio, dia = np.meshgrid(SPHERE_ASPECT_RATIOS, SPHERE_DIAMETERS, indexing="ij")
-    return (dia**3)[..., None] * _lorentz(480 + 40 * (ratio - 1) + 0.3 * dia, 25.0)
+    background = 0.4 * np.exp(-(WAVELENGTHS - 401) / 150)
+    plasmon = _lorentz(520 + 30 * (ratio - 1) + 0.5 * dia, 40.0)
+    return (dia**3)[..., None] * (plasmon + background)
 
 
-def _normalised(spectrum: np.ndarray) -> np.ndarray:
-    return spectrum / spectrum.max()
+def test_valid_sphere_cells_flag_empty_negative_and_misshapen_cells(sphere_profiles):
+    profiles = sphere_profiles.copy()
+    shape = profiles[3, 40] / profiles[3, 40].max()
+    broken = {
+        (0, 0): np.zeros(N_POINTS),  # empty
+        (1, 5): np.where(np.arange(N_POINTS) == 150, -0.01, shape),  # negative dip
+        (2, 10): _lorentz(np.array(450.0), 40.0) + 0.3,  # peak below 500 nm
+        (3, 20): shape + 2.0,  # 401 nm above 80 % of the peak
+        (4, 30): _lorentz(np.array(560.0), 15.0),  # 401 nm below 15 % of the peak
+    }
+    for cell, values in broken.items():
+        profiles[cell] = values
+    valid = valid_sphere_cells(profiles, N_POINTS)
+    expected = np.ones(profiles.shape[:2], dtype=bool)
+    for cell in broken:
+        expected[cell] = False
+    np.testing.assert_array_equal(valid, expected)
 
 
-def _sphere_curve(sphere_profiles: np.ndarray, sizes=SPHERES) -> np.ndarray:
-    mean_dia, std_dia, mean_ar, std_ar, corr = sizes
-    cov = corr * std_dia * std_ar
-    population = bivariate_gaussian_len_dia(
-        SPHERE_ASPECT_RATIOS,
-        SPHERE_DIAMETERS,
-        [mean_dia, mean_ar],
-        [[std_dia**2, cov], [cov, std_ar**2]],
-    )
-    return _normalised(np.einsum("ijk,ji->k", sphere_profiles, population))
+def _tem_table(swap_classes: bool = False) -> dict[str, np.ndarray]:
+    """A .mat 'lengths' table: (length, width, AR, class); class 2 = rods unless swapped."""
+    spheres = [
+        (30.0, 25.0),  # long axis 30 nm, AR 1.2: cell (2, 20); a short-axis D would be 25
+        (30.2, 25.1),  # the same cell
+        (20.4, 20.0),  # AR 1.02: cell (0, 10)
+        (8.0, 7.5),  # long axis below 9.5 nm
+        (40.0, 20.0),  # AR 2.0, beyond the simulated 1.6
+        (8.0, 4.0),  # both
+        (50.0, 50.0 / 1.1),  # AR 1.1: cell (1, 40), made invalid below
+    ]
+    rods = [(40.0, 10.0), (45.2, 11.4)]  # 1 nm bins (D 10, L 40) and (D 11, L 45)
+    sphere_class, rod_class = (2, 1) if swap_classes else (1, 2)
+    rows = [(length, width, length / width, sphere_class) for length, width in spheres]
+    rows += [(length, width, length / width, rod_class) for length, width in rods]
+    return {"lengths": np.array(rows)}
 
 
-def _tem(seed: int = 0) -> TEMSizes:
-    rng = np.random.default_rng(seed)
-    lengths = rng.normal(40, 4, 3000)
-    diameters = 10 + 0.5 * (lengths - 40) / 4 + rng.normal(0, 0.8, 3000)
-    return TEMSizes(lengths, diameters, lengths / diameters)
+@pytest.mark.parametrize("swap_classes", [False, True])
+def test_tem_spheres_bin_on_the_long_axis_and_weigh_against_the_rods(
+    rod_profiles, sphere_profiles, swap_classes
+):
+    profiles = sphere_profiles.copy()
+    profiles[1, 40] = 0.0  # an empty (invalid) simulated cell
+    tem = tem_spheres(_tem_table(swap_classes), rod_profiles, profiles, N_POINTS)
+    # The rods are the class particles_from_mat keeps; the spheres are the other class.
+    np.testing.assert_array_equal(tem.rods.lengths, [40.0, 45.2])
+    np.testing.assert_array_equal(tem.used, [True, True, True, False, False, False, False])
+    assert (tem.too_small, tem.too_elongated, tem.on_invalid_cells) == (2, 2, 1)
+    np.testing.assert_allclose(tem.aspect_ratios[:2], [1.2, 30.2 / 25.1])
+    spheres = 2 * profiles[2, 20] + profiles[0, 10]
+    rods = rod_profiles[5, 30] + rod_profiles[6, 35]
+    np.testing.assert_allclose(tem.spectrum, spheres / spheres.max())
+    assert tem.amount == pytest.approx(spheres.max() / rods.max())
 
 
-def _growth_solution() -> np.ndarray:
-    return np.linspace(1.0, 0.0, N_POINTS) ** 1.5
+def _toy_model(x: np.ndarray, *p: float) -> np.ndarray:
+    height, centre, width, offset, slope = p
+    return height * np.exp(-(((x - centre) / width) ** 2)) + offset + slope * x / 100
 
 
-def _mixture(rods, spheres, growth_solution, f_spheres, f_growth):
-    total = rods + f_spheres * spheres + f_growth * growth_solution
-    return total / total.max()
+TOY_X = np.arange(100.0)
+TOY_TRUTH = (1.0, 40.0, 10.0, 0.2, 0.1)
+TOY_NAMES = ("height", "centre", "width", "offset", "slope")
+TOY_LOWER = (0.0, 0.0, 1.0, 0.0, 0.0)
+TOY_UPPER = (5.0, 100.0, 50.0, 1.0, 1.0)
 
 
-def test_tem_rods_recover_known_fractions(rod_profiles, sphere_profiles):
-    tem = _tem()
-    population = tem_population_matrix(tem.lengths, tem.diameters).T
-    # Rods normalised over the whole simulated range, as v0 (here the toy range).
-    rods = _normalised(np.einsum("ijk,ij->k", rod_profiles, population))
-    spheres = _sphere_curve(sphere_profiles)
-    sample = _mixture(rods, spheres, _growth_solution(), 0.3, 0.2)
-    result = recreate_spheres_growth_solution(
-        "toy",
-        WAVELENGTHS,
-        sample,
-        _growth_solution(),
-        tem,
-        rod_profiles,
-        sphere_profiles,
-        sphere_sizes=SPHERES,
-        fit_rods=False,
-    )
-    assert result.sphere_fraction == pytest.approx(0.3, abs=1e-6)
-    assert result.growth_solution_fraction == pytest.approx(0.2, abs=1e-6)
-    np.testing.assert_allclose(result.prediction, sample, atol=1e-8)
-    np.testing.assert_allclose(result.rods, rods, rtol=1e-10)
-    np.testing.assert_allclose(result.spheres, 0.3 * spheres, atol=1e-8)
-    np.testing.assert_allclose(result.growth_solution, 0.2 * _growth_solution(), atol=1e-8)
-    assert result.rod_parameters == result.tem_parameters
-    assert not result.rods_fitted
-    assert result.tem_parameters[0] == pytest.approx(np.mean(tem.lengths))
+def _toy_fit(upper=TOY_UPPER, target=None):
+    target = _toy_model(TOY_X, *TOY_TRUTH) if target is None else target
+    start = ("start", (0.5, 50.0, 15.0, 0.1, 0.03))
+    return fit_from_starts(_toy_model, TOY_X, target, [start], (TOY_LOWER, upper), TOY_NAMES)
 
 
-def test_fitted_rods_reproduce_a_normal_population(rod_profiles, sphere_profiles):
-    # Close to the TEM statistics of _tem(), which seed the fit (as for the paper sample).
-    mean_len, std_len, mean_dia, std_dia, corr = 40.5, 4.2, 10.1, 1.0, 0.5
-    cov = corr * std_len * std_dia
-    population = bivariate_gaussian_len_dia(
-        default_lengths(),
-        default_diameters(),
-        [mean_dia, mean_len],
-        [[std_dia**2, cov], [cov, std_len**2]],
-    )
-    rods = _normalised(np.einsum("ijk,ij->k", rod_profiles, population))
-    sample = _mixture(rods, _sphere_curve(sphere_profiles), _growth_solution(), 0.4, 0.15)
-    result = recreate_spheres_growth_solution(
-        "toy",
-        WAVELENGTHS,
-        sample,
-        _growth_solution(),
-        _tem(),
-        rod_profiles,
-        sphere_profiles,
-        sphere_sizes=SPHERES,
-    )
-    assert result.rods_fitted
-    assert np.sqrt(np.mean((result.prediction - sample) ** 2)) < 1e-3
-    assert result.sphere_fraction == pytest.approx(0.4, abs=0.01)
-    assert result.growth_solution_fraction == pytest.approx(0.15, abs=0.01)
-    assert result.prediction.max() == pytest.approx(1.0)
-    assert result.rods.max() == pytest.approx(1.0)
+def test_fit_from_starts_recovers_a_toy_model():
+    table = _toy_fit()
+    row = table.loc["start"]
+    np.testing.assert_allclose(row[list(TOY_NAMES)].to_numpy(float), TOY_TRUTH, atol=1e-6)
+    assert row["reduced_chi2"] < 1e-6 and row["rms"] < 1e-6
+    assert not row["rejected"]
+    assert row["at_bounds"] == ""
+    assert list(table.columns) == [*TOY_NAMES, "reduced_chi2", "rms", "rejected", "at_bounds"]
 
 
-def test_sphere_window_fit_matches_a_pure_sphere_spectrum(sphere_profiles):
-    sample = _sphere_curve(sphere_profiles)
-    sizes = fit_sphere_sizes(sample, sphere_profiles)
-    window = slice(100, 175)
-    fitted = _sphere_curve(sphere_profiles, sizes)[window]
-    target = sample[window]
-    np.testing.assert_allclose(fitted / fitted.max(), target / target.max(), atol=2e-3)
-    assert len(sizes) == 5
+def test_bound_hit_rule_checks_only_the_first_four_parameters():
+    # The offset (4th parameter) wants 0.2 but is capped at 0.15: rejected, as in the paper.
+    capped = _toy_fit(upper=(5.0, 100.0, 50.0, 0.15, 1.0)).loc["start"]
+    assert capped["offset"] == pytest.approx(0.15)
+    assert capped["rejected"] and capped["reduced_chi2"] < 200
+    assert capped["at_bounds"] == "offset"
+    # The slope (5th, the correlation's place) at its bound is only listed, not rejected.
+    capped = _toy_fit(upper=(5.0, 100.0, 50.0, 1.0, 0.05)).loc["start"]
+    assert not capped["rejected"]
+    assert capped["at_bounds"] == "slope"
 
 
-def test_wavelengths_must_be_the_simulation_grid(rod_profiles, sphere_profiles):
-    with pytest.raises(ValueError, match="simulation grid"):
-        recreate_spheres_growth_solution(
-            "toy",
-            WAVELENGTHS + 1,
-            _growth_solution(),
-            _growth_solution(),
-            _tem(),
-            rod_profiles,
-            sphere_profiles,
-            sphere_sizes=SPHERES,
-        )
+def test_poor_fits_and_failed_fits_are_rejected(monkeypatch):
+    wavy = _toy_model(TOY_X, *TOY_TRUTH) + 0.5 * np.sin(TOY_X / 5)
+    poor = _toy_fit(target=wavy).loc["start"]
+    # Rejected for its chi-square: no checked parameter sits at a bound.
+    assert poor["rejected"] and poor["reduced_chi2"] > 200
+    assert set(poor["at_bounds"].split(", ")) <= {"", "slope"}
+
+    def give_up(*args, **kwargs):
+        raise RuntimeError("Optimal parameters not found: maxfev reached")
+
+    monkeypatch.setattr(si_extra, "curve_fit", give_up)
+    failed = _toy_fit().loc["start"]
+    assert failed["rejected"]
+    assert np.isnan(failed[list(TOY_NAMES)].to_numpy(float)).all()

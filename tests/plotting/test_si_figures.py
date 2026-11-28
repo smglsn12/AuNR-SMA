@@ -18,6 +18,7 @@ from aunr_sma.analysis.figure_data import (
 )
 from aunr_sma.analysis.overlap import overlap_with_projected_normal
 from aunr_sma.core.population import bivariate_gaussian_len_dia
+from aunr_sma.io.tem import TEMSizes
 from aunr_sma.plotting import fig2, si
 from aunr_sma.workflows.application2 import PARAM_GRID
 from aunr_sma.workflows.ht_validation import ReagentSlices
@@ -197,28 +198,40 @@ def test_si_s4():
     assert ax.get_title() == "Recration From Simualtions Using Measured Sizes"
 
 
-def test_si_s7_follows_v0_fit_jakob_styling():
+def _s7_case(with_components: bool = True) -> si_extra.CompositeFit:
+    """A toy SI S7 case: rods (+ spheres + growth solution) and their overlap with a truth."""
     wavelengths = np.arange(401, 1301)
     rods = np.exp(-(((wavelengths - 785) / 60) ** 2))
-    spheres = 0.5 * np.exp(-(((wavelengths - 525) / 40) ** 2))
-    growth = 0.18 * np.linspace(1, 0, len(wavelengths))
-    total = rods + spheres + growth
-    recreation = si_extra.SpheresGrowthRecreation(
-        "toy",
-        wavelengths,
-        total / total.max(),
-        total / total.max(),
-        rods,
-        spheres,
-        growth,
-        0.5,
-        0.18,
-        (25.0, 4.0, 1.2, 0.2, 0.5),
-        (70.0, 9.0, 20.0, 3.0, 0.5),
-        (33.0, 8.7, 9.6, 2.5, 0.7),
-        True,
+    spheres = 0.5 * np.exp(-(((wavelengths - 525) / 40) ** 2)) if with_components else None
+    growth = 0.18 * np.linspace(1, 0, len(wavelengths)) if with_components else None
+    total = rods + (spheres + growth if with_components else 0)
+    population = bivariate_gaussian_len_dia(
+        LENGTHS, DIAMETERS, [8.3, 31.5], [[0.64, 0.5], [0.5, 10.9]]
     )
-    ax = si.plot_si_s7(recreation)
+    truth = (33.0, 8.7, 9.6, 2.5, 3.5, 0.7)
+    return si_extra.CompositeFit(
+        label="3. TEM spheres (0.491)" if with_components else "1. Rods only",
+        wavelengths=wavelengths,
+        sample=total / total.max(),
+        prediction=total / total.max(),
+        rods=rods,
+        spheres=spheres,
+        growth_solution=growth,
+        sphere_fraction=0.5 if with_components else 0.0,
+        growth_solution_fraction=0.18 if with_components else 0.0,
+        parameters={"L": 31.5, "sL": 3.3, "D": 8.3, "sD": 0.8, "rho": 0.2},
+        best_start="x0 1",
+        starts=pd.DataFrame(),
+        population=population,
+        size_statistics=(31.54, 3.31, 8.3, 0.78, 3.83, 0.49),
+        truth=truth,
+        overlap=overlap_with_projected_normal(population, truth),
+    )
+
+
+def test_si_s7_follows_v0_fit_jakob_styling():
+    case = _s7_case()
+    ax = si.plot_si_s7(case)
     lines = ax.lines
     assert [line.get_label() for line in lines] == [
         "Prediction",
@@ -242,7 +255,56 @@ def test_si_s7_follows_v0_fit_jakob_styling():
     assert ax.get_ylabel() == "Absorbance"
     assert ax.get_legend().get_texts()[0].get_fontsize() == 16
     assert tuple(ax.figure.get_size_inches()) == (7.0, 6.0)
-    np.testing.assert_array_equal(lines[3].get_ydata(), rods)
+    np.testing.assert_array_equal(lines[3].get_ydata(), case.rods)
+
+
+def test_si_s7_draws_only_the_components_of_the_case():
+    ax = si.plot_si_s7(_s7_case(with_components=False))
+    assert [line.get_label() for line in ax.lines] == ["Prediction", "Sample", "Pure Rods"]
+    assert [text.get_text() for text in ax.get_legend().get_texts()][-1] == "Pure Rods"
+
+
+def test_si_s7_overlap_row_as_s3():
+    case = _s7_case()
+    fig = si.plot_si_s7_overlap(case)
+    texts = [
+        cell.get_text().get_text()
+        for ax in fig.axes
+        for table in ax.tables
+        for cell in table.get_celld().values()
+    ]
+    assert "Predictions 33.0(8.7) 9.6(2.5) 3.5(0.7)" in texts
+    assert "3. TEM spheres (0.491)" in texts
+    assert "31.5(3.3) 8.3(0.8) 3.8(0.5)" in texts
+    assert f"{case.overlap.overlap:g}" in texts
+    titles = [ax.get_title() for ax in fig.axes if ax.get_title()]
+    assert titles == ["Predicted Population", "Measured Population Projected", "Overlap Matrix"]
+    for ax in fig.axes:
+        if ax.get_title():
+            assert ax.get_xlim() == (10, 150) and ax.get_ylim() == (5, 50)
+    # The same row geometry as one row of S3.
+    assert np.allclose(fig.get_size_inches(), (3 * 5.8, 3.7 + 0.7))
+
+
+def test_si_s7_aspect_ratio_histogram():
+    rng = np.random.default_rng(0)
+    sphere_ratios = 1 + np.abs(rng.normal(0, 0.4, 300))
+    used = sphere_ratios < 1.65
+    rods = TEMSizes(np.full(200, 33.0), np.full(200, 9.6), rng.normal(3.5, 0.7, 200))
+    tem = si_extra.TEMSpheres(
+        rods, sphere_ratios * 15, sphere_ratios, used, 0, int((~used).sum()), 0, np.ones(5), 0.5
+    )
+    ax = si.plot_si_s7_aspect_ratios(tem)
+    labels = [text.get_text() for text in ax.get_legend().get_texts()]
+    assert sorted(labels) == sorted(
+        [
+            f"Spheres used ({used.sum()})",
+            f"Spheres discarded ({(~used).sum()})",
+            "Rods (200)",
+            "End of sphere simulations",
+        ]
+    )
+    assert ax.lines[0].get_xdata()[0] == 1.65
 
 
 def test_si_s8_published_styling():

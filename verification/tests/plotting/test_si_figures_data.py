@@ -124,44 +124,114 @@ def test_si_s7_sample_identification(published_s7):
     assert rms[ranked[1]] > 5 * rms[ranked[0]]
 
 
-def test_si_s7_rebuild(published_s7):
-    """S7 (rebuilt approximately): every curve near the digitised published one.
+@pytest.fixture(scope="module")
+def s7_cases() -> si_extra.S7Cases:
+    """The three S7 cases (each fitted on first access)."""
+    return si_extra.si_s7_cases()
 
-    Observed RMS: sample 0.006, prediction 0.010, rods 0.017, spheres 0.019, growth
-    solution 0.004; the tolerances leave about 50 % headroom. The digitisation itself is
-    good to about 0.005 (more on steep edges).
+
+def test_si_s7_inputs_match_published(s7_cases, published_s7):
+    """S7 sample and growth solution (Savitzky-Golay 251, 1) against the published panel.
+
+    Observed: sample RMS 0.0064; growth-solution shape RMS 0.0011 after the best scaling
+    (0.176). The digitisation itself is good to about 0.005 (more on steep edges).
     """
     grid, published = published_s7
-    s7 = si_extra.si_s7_recreation()
-    assert s7.name == "H2_nimbus_052621"
-    assert (s7.wavelengths[0], s7.wavelengths[-1], len(s7.wavelengths)) == (401, 1300, 900)
-    assert s7.rods_fitted
-    assert s7.sphere_fraction == pytest.approx(0.448, abs=0.005)
-    assert s7.growth_solution_fraction == pytest.approx(0.178, abs=0.005)
-    # The published "Growth Solution" starts at 0.177 (its normalised maximum is at 401 nm).
-    assert s7.growth_solution[0] == pytest.approx(s7.growth_solution_fraction)
-    assert s7.wavelengths[np.argmax(s7.prediction)] == s7.wavelengths[np.argmax(s7.rods)] == 785
-    tolerances = {
-        "sample": 0.01,
-        "prediction": 0.015,
-        "rods": 0.025,
-        "spheres": 0.03,
-        "growth_solution": 0.008,
-    }
-    for name, tolerance in tolerances.items():
-        rms, _ = _rms_to_published(s7.wavelengths, getattr(s7, name), grid, published[name])
-        assert rms < tolerance, name
-    si.plot_si_s7(s7)
+    wavelengths = s7_cases.wavelengths
+    assert (wavelengths[0], wavelengths[-1], len(wavelengths)) == (401, 1300, 900)
+    rms, _ = _rms_to_published(wavelengths, s7_cases.sample, grid, published["sample"])
+    assert rms < 0.008
+    shape = np.interp(grid, wavelengths, s7_cases.growth_solution, left=np.nan)
+    visible = ~np.isnan(shape) & ~np.isnan(published["growth_solution"])
+    shape, target = shape[visible], published["growth_solution"][visible]
+    scaled = shape * (shape @ target) / (shape @ shape)
+    assert np.sqrt(np.mean((scaled - target) ** 2)) < 0.0016
+    # The paper's start points: peak 784 nm -> aspect-ratio guess 3.83.
+    assert s7_cases.start_points[0][2] == pytest.approx(50 / ((784 - 420) / 95), abs=0.01)
 
 
-def test_si_s7_tem_histogram_rods_peak_too_blue(published_s7):
-    """The plain TEM histogram (the S4 method) peaks 20 nm blue of the published rods."""
-    grid, published = published_s7
-    s7 = si_extra.si_s7_recreation(fit_rods=False)
-    assert s7.rod_parameters == s7.tem_parameters
-    assert s7.wavelengths[np.argmax(s7.rods)] == 765
-    rms, _ = _rms_to_published(s7.wavelengths, s7.rods, grid, published["rods"])
-    assert rms > 0.09
+def test_si_s7_sphere_cells_and_tem_spheres(s7_cases):
+    """513 of 637 sphere cells valid (KI-098); 1319 TEM spheres used, implying 0.491."""
+    valid = si_extra.valid_sphere_cells(s7_cases.sphere_profiles, len(s7_cases.wavelengths))
+    assert valid.sum() == 513
+    tem = s7_cases.tem
+    assert len(tem.rods) == 2358 and len(tem.lengths) == 2848
+    assert (tem.used.sum(), tem.too_small, tem.too_elongated, tem.on_invalid_cells) == (
+        1319,
+        242,
+        75,
+        1218,
+    )
+    assert tem.amount == pytest.approx(0.491, abs=0.002)
+    assert tem.lengths[tem.used].mean() == pytest.approx(20.7, abs=0.05)
+    assert s7_cases.truth == (33.0, 8.7, 9.6, 2.5, 3.5, 0.7)
+    si.plot_si_s7_aspect_ratios(tem)
+
+
+def test_si_s7_rods_only(s7_cases):
+    """Case 1: rods alone; all 9 starts agree on rods far larger than TEM (overlap ~0.001)."""
+    case = s7_cases.rods_only
+    assert not case.starts["rejected"].any()
+    assert case.parameters["L"] == pytest.approx(115.1, abs=0.5)
+    assert case.parameters["D"] == pytest.approx(39.3, abs=0.5)
+    assert case.spheres is None and case.growth_solution is None
+    assert case.overlap.overlap < 0.01
+    si.plot_si_s7(case)
+    si.plot_si_s7_overlap(case)
+
+
+def test_si_s7_tem_informed_is_the_panel(s7_cases):
+    """Case 3 (the SI panel): TEM sphere amount fixed; rods close to TEM (overlap ~0.30)."""
+    case = s7_cases.tem_informed
+    assert not case.starts["rejected"].any()
+    assert case.sphere_fraction == s7_cases.tem.amount
+    assert case.parameters["L"] == pytest.approx(31.5, abs=0.5)
+    assert case.parameters["D"] == pytest.approx(8.3, abs=0.5)
+    assert case.growth_solution_fraction == pytest.approx(0.298, abs=0.005)
+    assert case.overlap.overlap == pytest.approx(0.301, abs=0.01)
+    assert case.wavelengths[np.argmax(case.prediction)] == 784
+    si.plot_si_s7(case)
+    si.plot_si_s7_overlap(case)
+
+
+#: Case 2 best fit (L, sL, D, sD, rho, sphere D, sD, AR, sAR, rho, f_s, f_gs) of the
+#: 54-start sweep (``si_s7_cases().a_priori``, 441 s; macOS arm64, 2026-11-28): 50 of 54
+#: starts accepted, 35 of them at this fit; near-equal alternatives with rods of 74.8 x 21.3,
+#: 89.5 x 27.1 and 70.6 x 19.9 nm (reduced chi-square 0.750-0.764); the 4 rejected starts
+#: are sphere-heavy fits (rods 22.4 x 6.0 nm, D on its bound; spheres 0.90; 17.3).
+S7_A_PRIORI_BEST = (
+    73.73127292905413,
+    7.182770370709631,
+    20.97098779129609,
+    2.2638585971446625,
+    0.2,
+    12.000001499662396,
+    18.498527689811798,
+    1.182373448658092,
+    0.12762637202945207,
+    0.8,
+    0.4274899070993273,
+    0.17810606513042448,
+)
+
+
+def test_si_s7_a_priori_best_fit(s7_cases):
+    """Case 2 at its recorded best fit: one model evaluation, no fitting.
+
+    The 54-start sweep takes about 8 minutes and runs only in the notebook. Its best fit is
+    the best spectral fit of the three cases, with rods twice the TEM length.
+    """
+    case = s7_cases.evaluate_a_priori(S7_A_PRIORI_BEST)
+    residual = case.prediction - case.sample
+    reduced_chi2 = np.sum(residual**2 / 0.01**2) / (len(residual) - len(S7_A_PRIORI_BEST))
+    assert reduced_chi2 == pytest.approx(0.744, abs=0.002)
+    assert np.sqrt(np.mean(residual**2)) == pytest.approx(0.0086, abs=0.0002)
+    assert case.overlap.overlap == pytest.approx(0.0008, abs=0.0002)
+    assert (case.sphere_fraction, case.growth_solution_fraction) == pytest.approx(
+        (0.427, 0.178), abs=0.001
+    )
+    si.plot_si_s7(case)
+    si.plot_si_s7_overlap(case)
 
 
 def test_si_s8_matches_published(fixtures_dir: Path):

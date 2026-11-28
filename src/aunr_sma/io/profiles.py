@@ -36,7 +36,9 @@ SPHERE_PROFILES_FILENAME: str = "sphere_profiles_091321.joblib"
 #: Expected sphere shape: (aspect ratios 1.0..1.6, diameters 10..100, wavelengths 401..1699 nm).
 SPHERE_PROFILES_SHAPE: tuple[int, int, int] = (7, 91, 1299)
 
-#: Diameter grid of the sphere profiles, 10..100 nm (v0 ``self.sphere_dias``).
+#: Diameter grid of the sphere profiles, 10..100 nm (v0 ``self.sphere_dias``). The
+#: "diameter" is the particle's **long** axis (the short axis is diameter / AR): at equal
+#: diameter the integrated absorption falls with aspect ratio (KI-098).
 SPHERE_DIAMETERS: np.ndarray = np.arange(10, 101, 1)
 
 #: Aspect-ratio grid of the sphere profiles, built as v0 built it (``self.sphere_matrix_ars``):
@@ -146,7 +148,7 @@ def load_sphere_profiles(path: str | os.PathLike[str] | None = None) -> np.ndarr
     """Load the sphere (AuNS) single-particle profiles (once per process).
 
     v0: ``Absorption_decon.__init__`` L130 (``self.sphere_profiles``). Only the SI
-    Figure S7 rebuild uses them (:func:`aunr_sma.analysis.si_extra.si_s7_recreation`).
+    Figure S7 rebuild uses them (:func:`aunr_sma.analysis.si_extra.si_s7_cases`).
 
     Parameters
     ----------
@@ -157,8 +159,11 @@ def load_sphere_profiles(path: str | os.PathLike[str] | None = None) -> np.ndarr
     -------
     numpy.ndarray
         Read-only float64 array of shape ``(7, 91, 1299)``: aspect ratios
-        :data:`SPHERE_ASPECT_RATIOS` x diameters :data:`SPHERE_DIAMETERS` x the
-        401-1699 nm grid. Some (aspect ratio, diameter) cells hold zeros.
+        :data:`SPHERE_ASPECT_RATIOS` x diameters (long axis) :data:`SPHERE_DIAMETERS` x
+        the 401-1699 nm grid. Over 401-1300 nm, 124 of the 637 cells are not usable
+        (KI-098): 82 hold zeros (68 of them at AR 1.5-1.6) and 42 negative absorption
+        (long axes of 10-21 nm); :func:`aunr_sma.analysis.si_extra.valid_sphere_cells`
+        marks the valid ones.
 
     Raises
     ------

@@ -27,9 +27,11 @@ except SI Fig. S5, which by the author's decision draws other samples (see Chang
 - `aunr_sma.workflows`: high-throughput plate processing, Application 1 (Fig. 3a–d), Application 2
   (Tables S1–S2 and Fig. 3e–h, with the row order and seeds as explicit arguments) and the data of
   SI Figs. S5, S6 and S9.
-- Rebuilds of SI Figs. S4, S7 (approximately) and S8, whose generating code was never recorded
-  (`aunr_sma.analysis.si_extra`, KI-071). S8's two simulated spectra ship with the package
-  (`aunr_sma/resources/si_s8_tip_geometry.csv`).
+- Rebuilds of SI Figs. S4, S7 and S8, whose generating code was never recorded
+  (`aunr_sma.analysis.si_extra`, KI-071). S7 is a three-case analysis of a sample with spheres and
+  unreacted growth solution (rods only; rods, spheres and growth solution all fitted; sphere amount
+  fixed from TEM), and its panel is the TEM-informed case. S8's two simulated spectra ship with
+  the package (`aunr_sma/resources/si_s8_tip_geometry.csv`).
 - `aunr_sma.plotting` and two notebooks, `notebooks/paper_figures.ipynb` and
   `notebooks/supplementary_figures.ipynb`, that regenerate the paper and SI figures.
 - Unit tests in `tests/`, run by CI on every push, and a reproduction suite in `verification/`
@@ -43,7 +45,7 @@ except SI Fig. S5, which by the author's decision draws other samples (see Chang
   [migration from v0](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/migration_from_v0.md),
   [releasing](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/releasing.md) and
   [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md), which documents
-  95 issues of v0 (bugs, quirks, paper/code differences and provenance gaps).
+  98 issues of v0 (bugs, quirks, paper/code differences and provenance gaps).
 - Locked environment managed with uv (`uv.lock`); CI (lint, unit tests on Python 3.12–3.14, build)
   and a release workflow; MIT licence and citation metadata.
 
