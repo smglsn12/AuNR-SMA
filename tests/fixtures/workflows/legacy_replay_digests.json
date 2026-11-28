@@ -1,0 +1,1681 @@
+{
+ "provenance": {
+  "source": "v0 notebook cells (tag v0.0.0) replayed unmodified by verification/legacy_extraction/replay_v0_workflows.py in the paper-era environment",
+  "environment": {
+   "python": "3.7.9",
+   "numpy": "1.21.5",
+   "pandas": "1.3.5",
+   "matplotlib": "3.5.1",
+   "joblib": "1.1.0"
+  },
+  "cells": {
+   "raw_ht_*": "raw_data_analysis_unlabeled_HT_run cells 0,2,15,19,21,23 (1300 nm); cell 21 with 951->800 for the 1149 nm variant",
+   "nabh4_*, si_s6_*": "NaBH4_in_diglyme_experiments cells 0,2,5,6,7,8,[raw HT cell 19 in place of the undefined diff],10,11,12,14",
+   "si_s5": "NaBH4_in_diglyme_experiments_2 cells 0,8,9,10,11,12",
+   "si_s9": "high_throughput_validation_data_processing cells 0,2-8 (band<j>/y1 = mean - std, y2 = mean + std; HQ 90 uL has one spectrum, so no band)",
+   "fig3_*": "AuNR_SMA_Use_and_analysis cells 79,81,83,84 (recomputed) and 90,102,104,106 (tricontourf inputs; 'used' = points kept by qhull)"
+  },
+  "parsers": "'_high' = pandas 1.3 default float parser (same values as pandas 3); '_legacy' = float_precision='legacy' (pandas < 1.3 default)",
+  "format": "sha256 of float64 little-endian bytes + shape; string arrays as lists; boolean arrays as lists of True positions"
+ },
+ "digests": {
+  "fig3_file_order": [
+   "len_dia_rel_stdE6650_nm_on.joblib",
+   "len_dia_correlationD1790_nm_on.joblib",
+   "len_dia_correlationH4790_nm_on.joblib",
+   "len_dia_correlationF5790_nm_on.joblib",
+   "len_dia_rel_stdF11650_nm_on.joblib",
+   "len_dia_rel_stdF4650_nm_on.joblib",
+   "len_dia_rel_stdH5650_nm_on.joblib",
+   "len_dia_rel_stdH2650_nm_on.joblib",
+   "len_dia_rel_stdB4650_nm_on.joblib",
+   "len_dia_correlationC3790_nm_on.joblib",
+   "len_dia_rel_stdA10650_nm_on.joblib",
+   "len_dia_correlationF2790_nm_on.joblib",
+   "len_dia_rel_stdC2650_nm_on.joblib",
+   "len_dia_correlationH3790_nm_on.joblib",
+   "len_dia_rel_stdB5650_nm_on.joblib",
+   "len_dia_correlationA6790_nm_on.joblib",
+   "len_dia_rel_stdD6650_nm_on.joblib",
+   "len_dia_correlationA9790_nm_on.joblib",
+   "len_dia_rel_stdG4650_nm_on.joblib",
+   "len_dia_correlationF3790_nm_on.joblib",
+   "len_dia_rel_stdA7650_nm_on.joblib",
+   "len_dia_rel_stdB2650_nm_on.joblib",
+   "len_dia_correlationA4790_nm_on.joblib",
+   "len_dia_rel_stdG12650_nm_on.joblib",
+   "len_dia_correlationF6790_nm_on.joblib",
+   "len_dia_rel_stdG1650_nm_on.joblib",
+   "len_dia_correlationB1790_nm_on.joblib",
+   "len_dia_rel_stdC12650_nm_on.joblib",
+   "len_dia_correlationC7790_nm_on.joblib",
+   "len_dia_rel_stdD3650_nm_on.joblib",
+   "len_dia_correlationA3790_nm_on.joblib",
+   "len_dia_correlationH6790_nm_on.joblib",
+   "len_dia_rel_stdH8650_nm_on.joblib",
+   "len_dia_correlationC6790_nm_on.joblib",
+   "len_dia_correlationA2790_nm_on.joblib",
+   "len_dia_rel_stdD2650_nm_on.joblib",
+   "len_dia_correlationA1650_nm_on.joblib",
+   "len_dia_rel_stdD5650_nm_on.joblib",
+   "len_dia_rel_stdF1650_nm_on.joblib",
+   "len_dia_correlationG6790_nm_on.joblib",
+   "len_dia_correlationD4790_nm_on.joblib",
+   "len_dia_rel_stdE3650_nm_on.joblib",
+   "len_dia_rel_stdD12650_nm_on.joblib",
+   "len_dia_correlationH1790_nm_on.joblib"
+  ],
+  "fig3_recomputed/index": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17",
+   "18",
+   "19",
+   "20",
+   "21",
+   "22",
+   "23",
+   "24",
+   "25",
+   "26",
+   "27",
+   "28",
+   "29",
+   "30",
+   "31",
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43",
+   "44",
+   "45",
+   "46",
+   "47",
+   "48",
+   "49",
+   "50",
+   "51",
+   "52",
+   "53",
+   "54",
+   "55",
+   "56",
+   "57",
+   "58",
+   "59",
+   "60",
+   "61",
+   "62",
+   "63",
+   "64",
+   "65",
+   "66",
+   "67",
+   "68",
+   "69",
+   "70",
+   "71",
+   "72",
+   "73",
+   "74",
+   "75",
+   "76",
+   "77",
+   "78",
+   "79",
+   "80",
+   "81",
+   "82",
+   "83",
+   "84",
+   "85",
+   "86",
+   "87",
+   "88",
+   "89",
+   "90",
+   "91",
+   "92",
+   "93",
+   "94"
+  ],
+  "fig3_recomputed/values": {
+   "sha256": "1c5e08705608dc315301caa0f05cc70f4bd5cb2368a1438c2876dc0b8d27434e",
+   "shape": [
+    95,
+    860
+   ]
+  },
+  "fig3_stored_table/index": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17",
+   "18",
+   "19",
+   "20",
+   "21",
+   "22",
+   "23",
+   "24",
+   "25",
+   "26",
+   "27",
+   "28",
+   "29",
+   "30",
+   "31",
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43",
+   "44",
+   "45",
+   "46",
+   "47",
+   "48",
+   "49",
+   "50",
+   "51",
+   "52",
+   "53",
+   "54",
+   "55",
+   "56",
+   "57",
+   "58",
+   "59",
+   "60",
+   "61",
+   "62",
+   "63",
+   "64",
+   "65",
+   "66",
+   "67",
+   "68",
+   "69",
+   "70",
+   "71",
+   "72",
+   "73",
+   "74",
+   "75",
+   "76",
+   "77",
+   "78",
+   "79",
+   "80",
+   "81",
+   "82",
+   "83",
+   "84",
+   "85",
+   "86",
+   "87",
+   "88",
+   "89",
+   "90",
+   "91",
+   "92",
+   "93",
+   "94"
+  ],
+  "fig3_stored_table/values": {
+   "sha256": "1c5e08705608dc315301caa0f05cc70f4bd5cb2368a1438c2876dc0b8d27434e",
+   "shape": [
+    95,
+    860
+   ]
+  },
+  "fig3_tricontourf/0/levels": {
+   "sha256": "ba113b1efe34f1217b8f0c613f897d85d2518f7472037fc6263775f0527267bf",
+   "shape": [
+    20
+   ]
+  },
+  "fig3_tricontourf/0/used": [
+   1,
+   2,
+   3,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   21,
+   22,
+   23,
+   25,
+   29,
+   30,
+   31,
+   32,
+   35,
+   37,
+   38,
+   40
+  ],
+  "fig3_tricontourf/0/x": {
+   "sha256": "633a2fac542c4b57e8b778933c3bea8399f2e4b59283dda8ba9426df39b2a1e8",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/0/y": {
+   "sha256": "5d7b5637d0e0104602569748f5289066cace1f0c7f55b31955953ad9436d1a40",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/0/z": {
+   "sha256": "82a5af9f1f9f7cce58af896374a62c240b939c5a578f907f69dfff2cde282315",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/1/levels": {
+   "sha256": "79aa01316ffe1a1c98aeeeaa03aa049b07931fb6f0179a9f6136735afe8d04a2",
+   "shape": [
+    20
+   ]
+  },
+  "fig3_tricontourf/1/used": [
+   1,
+   2,
+   3,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   21,
+   22,
+   23,
+   25,
+   29,
+   30,
+   31,
+   32,
+   35,
+   37,
+   38,
+   40
+  ],
+  "fig3_tricontourf/1/x": {
+   "sha256": "633a2fac542c4b57e8b778933c3bea8399f2e4b59283dda8ba9426df39b2a1e8",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/1/y": {
+   "sha256": "5d7b5637d0e0104602569748f5289066cace1f0c7f55b31955953ad9436d1a40",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/1/z": {
+   "sha256": "1383107ee338e3b72c80961e01a31b272ce1e13cdc11de3be6b40452f32db739",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/2/levels": {
+   "sha256": "b0c71cdbc2819ab6f2a9ec0390eb6e6d007c85c312e53f7c7474f78003b75b52",
+   "shape": [
+    12
+   ]
+  },
+  "fig3_tricontourf/2/used": [
+   1,
+   2,
+   3,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   21,
+   22,
+   23,
+   25,
+   29,
+   30,
+   31,
+   32,
+   35,
+   37,
+   38,
+   40
+  ],
+  "fig3_tricontourf/2/x": {
+   "sha256": "633a2fac542c4b57e8b778933c3bea8399f2e4b59283dda8ba9426df39b2a1e8",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/2/y": {
+   "sha256": "5d7b5637d0e0104602569748f5289066cace1f0c7f55b31955953ad9436d1a40",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/2/z": {
+   "sha256": "a7d89dd78ee47bbc78120e73f5ceb28636fcfd18d675893f858873a4f9a638ec",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/3/levels": {
+   "sha256": "6cad1f1dd50b1b22c7ae808cf9e1118052090c47f017a5c34788963c04f23305",
+   "shape": [
+    12
+   ]
+  },
+  "fig3_tricontourf/3/used": [
+   1,
+   2,
+   3,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   21,
+   22,
+   23,
+   25,
+   29,
+   30,
+   31,
+   32,
+   35,
+   37,
+   38,
+   40
+  ],
+  "fig3_tricontourf/3/x": {
+   "sha256": "633a2fac542c4b57e8b778933c3bea8399f2e4b59283dda8ba9426df39b2a1e8",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/3/y": {
+   "sha256": "5d7b5637d0e0104602569748f5289066cace1f0c7f55b31955953ad9436d1a40",
+   "shape": [
+    42
+   ]
+  },
+  "fig3_tricontourf/3/z": {
+   "sha256": "6c053b1e11a132b970b0bfbecdf6a0b394ee0f25e9d9141b357ebcb314c9166b",
+   "shape": [
+    42
+   ]
+  },
+  "nabh4_diff_high": {
+   "sha256": "7241aafdd5b71b233d5480d64b9b62ff5a881a408e31121eb248807b538d4484",
+   "shape": [
+    95
+   ]
+  },
+  "nabh4_diff_legacy": {
+   "sha256": "5caf0286899dad09ba0efa974df9789491d57c4f05b974b09152c0585e40ed6f",
+   "shape": [
+    95
+   ]
+  },
+  "nabh4_table_high/index": [
+   "A1",
+   "C1",
+   "E1",
+   "G1",
+   "B1",
+   "D1",
+   "F1",
+   "H1",
+   "A2",
+   "C2",
+   "E2",
+   "G2",
+   "B2",
+   "D2",
+   "F2",
+   "H2",
+   "A3",
+   "C3",
+   "E3",
+   "G3",
+   "B3",
+   "D3",
+   "F3",
+   "H3",
+   "A4",
+   "C4",
+   "E4",
+   "G4",
+   "B4",
+   "D4",
+   "F4",
+   "H4",
+   "A5",
+   "C5",
+   "E5",
+   "G5",
+   "B5",
+   "D5",
+   "F5",
+   "H5",
+   "A6",
+   "C6",
+   "E6",
+   "G6",
+   "B6",
+   "D6",
+   "F6",
+   "H6",
+   "A7",
+   "C7",
+   "E7",
+   "G7",
+   "B7",
+   "D7",
+   "F7",
+   "H7",
+   "A8",
+   "C8",
+   "E8",
+   "G8",
+   "B8",
+   "D8",
+   "F8",
+   "H8",
+   "A9",
+   "C9",
+   "E9",
+   "G9",
+   "B9",
+   "D9",
+   "F9",
+   "H9",
+   "A10",
+   "C10",
+   "E10",
+   "G10",
+   "B10",
+   "D10",
+   "F10",
+   "H10",
+   "A11",
+   "C11",
+   "E11",
+   "G11",
+   "B11",
+   "D11",
+   "F11",
+   "H11",
+   "A12",
+   "C12",
+   "E12",
+   "G12",
+   "B12",
+   "D12",
+   "F12"
+  ],
+  "nabh4_table_high/values": {
+   "sha256": "8c48e91fb71bf97a6c77c0de12aa256bab527a56262ad82e74d7c81aae6deb5b",
+   "shape": [
+    95,
+    709
+   ]
+  },
+  "nabh4_table_legacy/index": [
+   "A1",
+   "C1",
+   "E1",
+   "G1",
+   "B1",
+   "D1",
+   "F1",
+   "H1",
+   "A2",
+   "C2",
+   "E2",
+   "G2",
+   "B2",
+   "D2",
+   "F2",
+   "H2",
+   "A3",
+   "C3",
+   "E3",
+   "G3",
+   "B3",
+   "D3",
+   "F3",
+   "H3",
+   "A4",
+   "C4",
+   "E4",
+   "G4",
+   "B4",
+   "D4",
+   "F4",
+   "H4",
+   "A5",
+   "C5",
+   "E5",
+   "G5",
+   "B5",
+   "D5",
+   "F5",
+   "H5",
+   "A6",
+   "C6",
+   "E6",
+   "G6",
+   "B6",
+   "D6",
+   "F6",
+   "H6",
+   "A7",
+   "C7",
+   "E7",
+   "G7",
+   "B7",
+   "D7",
+   "F7",
+   "H7",
+   "A8",
+   "C8",
+   "E8",
+   "G8",
+   "B8",
+   "D8",
+   "F8",
+   "H8",
+   "A9",
+   "C9",
+   "E9",
+   "G9",
+   "B9",
+   "D9",
+   "F9",
+   "H9",
+   "A10",
+   "C10",
+   "E10",
+   "G10",
+   "B10",
+   "D10",
+   "F10",
+   "H10",
+   "A11",
+   "C11",
+   "E11",
+   "G11",
+   "B11",
+   "D11",
+   "F11",
+   "H11",
+   "A12",
+   "C12",
+   "E12",
+   "G12",
+   "B12",
+   "D12",
+   "F12"
+  ],
+  "nabh4_table_legacy/values": {
+   "sha256": "c5e9734360acb4021968c9bb970e2ad8c807ae0fc7fa4c3fd50926d3c2852c1d",
+   "shape": [
+    95,
+    709
+   ]
+  },
+  "raw_ht_1149_high/index": [
+   "A1",
+   "A10",
+   "A11",
+   "A12",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "B1",
+   "B10",
+   "B11",
+   "B12",
+   "B2",
+   "B3",
+   "B4",
+   "B5",
+   "B6",
+   "B7",
+   "B8",
+   "B9",
+   "C1",
+   "C10",
+   "C11",
+   "C12",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "D1",
+   "D10",
+   "D11",
+   "D12",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "E1",
+   "E10",
+   "E11",
+   "E12",
+   "E2",
+   "E3",
+   "E4",
+   "E5",
+   "E6",
+   "E7",
+   "E8",
+   "E9",
+   "F1",
+   "F10",
+   "F11",
+   "F12",
+   "F2",
+   "F3",
+   "F4",
+   "F5",
+   "F6",
+   "F7",
+   "F8",
+   "F9",
+   "G1",
+   "G10",
+   "G11",
+   "G12",
+   "G2",
+   "G3",
+   "G4",
+   "G5",
+   "G6",
+   "G7",
+   "G8",
+   "G9",
+   "H1",
+   "H10",
+   "H11",
+   "H2",
+   "H3",
+   "H4",
+   "H5",
+   "H6",
+   "H7",
+   "H8",
+   "H9"
+  ],
+  "raw_ht_1149_high/values": {
+   "sha256": "aa66454ca4003c922486cecd226333e8d746d57b5c5bbec01d103a1256cfde09",
+   "shape": [
+    95,
+    709
+   ]
+  },
+  "raw_ht_1149_legacy/index": [
+   "A1",
+   "A10",
+   "A11",
+   "A12",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "B1",
+   "B10",
+   "B11",
+   "B12",
+   "B2",
+   "B3",
+   "B4",
+   "B5",
+   "B6",
+   "B7",
+   "B8",
+   "B9",
+   "C1",
+   "C10",
+   "C11",
+   "C12",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "D1",
+   "D10",
+   "D11",
+   "D12",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "E1",
+   "E10",
+   "E11",
+   "E12",
+   "E2",
+   "E3",
+   "E4",
+   "E5",
+   "E6",
+   "E7",
+   "E8",
+   "E9",
+   "F1",
+   "F10",
+   "F11",
+   "F12",
+   "F2",
+   "F3",
+   "F4",
+   "F5",
+   "F6",
+   "F7",
+   "F8",
+   "F9",
+   "G1",
+   "G10",
+   "G11",
+   "G12",
+   "G2",
+   "G3",
+   "G4",
+   "G5",
+   "G6",
+   "G7",
+   "G8",
+   "G9",
+   "H1",
+   "H10",
+   "H11",
+   "H2",
+   "H3",
+   "H4",
+   "H5",
+   "H6",
+   "H7",
+   "H8",
+   "H9"
+  ],
+  "raw_ht_1149_legacy/values": {
+   "sha256": "4ed5da3d8612f9121793016865923df1cd1e5ea3c65e6ba8f292d7c676fa321b",
+   "shape": [
+    95,
+    709
+   ]
+  },
+  "raw_ht_1300_high/index": [
+   "A1",
+   "A10",
+   "A11",
+   "A12",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "B1",
+   "B10",
+   "B11",
+   "B12",
+   "B2",
+   "B3",
+   "B4",
+   "B5",
+   "B6",
+   "B7",
+   "B8",
+   "B9",
+   "C1",
+   "C10",
+   "C11",
+   "C12",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "D1",
+   "D10",
+   "D11",
+   "D12",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "E1",
+   "E10",
+   "E11",
+   "E12",
+   "E2",
+   "E3",
+   "E4",
+   "E5",
+   "E6",
+   "E7",
+   "E8",
+   "E9",
+   "F1",
+   "F10",
+   "F11",
+   "F12",
+   "F2",
+   "F3",
+   "F4",
+   "F5",
+   "F6",
+   "F7",
+   "F8",
+   "F9",
+   "G1",
+   "G10",
+   "G11",
+   "G12",
+   "G2",
+   "G3",
+   "G4",
+   "G5",
+   "G6",
+   "G7",
+   "G8",
+   "G9",
+   "H1",
+   "H10",
+   "H11",
+   "H2",
+   "H3",
+   "H4",
+   "H5",
+   "H6",
+   "H7",
+   "H8",
+   "H9"
+  ],
+  "raw_ht_1300_high/values": {
+   "sha256": "d2f183f927989a7e1f435f830c5f2c7480ddc39f14f097446ea9bb87b1bcbc7f",
+   "shape": [
+    95,
+    860
+   ]
+  },
+  "raw_ht_1300_legacy/index": [
+   "A1",
+   "A10",
+   "A11",
+   "A12",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "B1",
+   "B10",
+   "B11",
+   "B12",
+   "B2",
+   "B3",
+   "B4",
+   "B5",
+   "B6",
+   "B7",
+   "B8",
+   "B9",
+   "C1",
+   "C10",
+   "C11",
+   "C12",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "D1",
+   "D10",
+   "D11",
+   "D12",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "E1",
+   "E10",
+   "E11",
+   "E12",
+   "E2",
+   "E3",
+   "E4",
+   "E5",
+   "E6",
+   "E7",
+   "E8",
+   "E9",
+   "F1",
+   "F10",
+   "F11",
+   "F12",
+   "F2",
+   "F3",
+   "F4",
+   "F5",
+   "F6",
+   "F7",
+   "F8",
+   "F9",
+   "G1",
+   "G10",
+   "G11",
+   "G12",
+   "G2",
+   "G3",
+   "G4",
+   "G5",
+   "G6",
+   "G7",
+   "G8",
+   "G9",
+   "H1",
+   "H10",
+   "H11",
+   "H2",
+   "H3",
+   "H4",
+   "H5",
+   "H6",
+   "H7",
+   "H8",
+   "H9"
+  ],
+  "raw_ht_1300_legacy/values": {
+   "sha256": "7a0bdd9f23a0d5897bf5d0a92d4cc3161c34c9e5eec8b049ce9e1c00d40270f6",
+   "shape": [
+    95,
+    860
+   ]
+  },
+  "raw_ht_diff_high": {
+   "sha256": "3b5c97d4425d2ced28bdf069411ed7d8f6581ef750ba620f9e8d5c214f469fcd",
+   "shape": [
+    95
+   ]
+  },
+  "raw_ht_diff_legacy": {
+   "sha256": "2e391465199bb16b08be3c77e270a6e1d5e7b0fbbee16620e3edcd65768e2dc9",
+   "shape": [
+    95
+   ]
+  },
+  "si_s5/ax0/line0/label": "Fresh NaBH4 In Diglyme",
+  "si_s5/ax0/line0/x": {
+   "sha256": "e8c97dd2fb3a901d8faf679eb8a0cc8689dd732cef884a3848b4fd281e2f9406",
+   "shape": [
+    700
+   ]
+  },
+  "si_s5/ax0/line0/y": {
+   "sha256": "6d9d51d36e542e71843ab2ac6ee8370af9ddc10c6f8ce5edcdfdaa448b018702",
+   "shape": [
+    700
+   ]
+  },
+  "si_s5/ax0/line1/label": "1 Day Old NaBH4 In Diglyme",
+  "si_s5/ax0/line1/x": {
+   "sha256": "e8c97dd2fb3a901d8faf679eb8a0cc8689dd732cef884a3848b4fd281e2f9406",
+   "shape": [
+    700
+   ]
+  },
+  "si_s5/ax0/line1/y": {
+   "sha256": "5dcb0a472506171d32df65c354670769f65b2d658eb9bb357206faaa1405a3d8",
+   "shape": [
+    700
+   ]
+  },
+  "si_s5/ax0/title": "Aged NaBH4 in Diglyme Comparison",
+  "si_s6_high/ax0/line0/label": "A1",
+  "si_s6_high/ax0/line0/x": {
+   "sha256": "e8c97dd2fb3a901d8faf679eb8a0cc8689dd732cef884a3848b4fd281e2f9406",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_high/ax0/line0/y": {
+   "sha256": "589ed458633c416ce068c647e8feaddb9b6d614be12f0f5fe954f11b28d1b5e8",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_high/ax0/line1/label": "C1",
+  "si_s6_high/ax0/line1/x": {
+   "sha256": "e8c97dd2fb3a901d8faf679eb8a0cc8689dd732cef884a3848b4fd281e2f9406",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_high/ax0/line1/y": {
+   "sha256": "ef7aff2b028a1c2213868406048439103cdc24add8da5d8f8b26687e29a86080",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_high/ax0/line2/label": "E1",
+  "si_s6_high/ax0/line2/x": {
+   "sha256": "e8c97dd2fb3a901d8faf679eb8a0cc8689dd732cef884a3848b4fd281e2f9406",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_high/ax0/line2/y": {
+   "sha256": "98642a58dbab1025cc73b4ebcc58db213c6b75cf2f5dfba4a13f822f9595bb02",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_high/ax0/line3/label": "G1",
+  "si_s6_high/ax0/line3/x": {
+   "sha256": "e8c97dd2fb3a901d8faf679eb8a0cc8689dd732cef884a3848b4fd281e2f9406",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_high/ax0/line3/y": {
+   "sha256": "430b3effe93f27334834582bf13a1526856c1f64119c2917698220b8e49fefb7",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_high/ax0/title": "Impact of NaBH4 Stock Solution",
+  "si_s6_legacy/ax0/line0/label": "A1",
+  "si_s6_legacy/ax0/line0/x": {
+   "sha256": "e8c97dd2fb3a901d8faf679eb8a0cc8689dd732cef884a3848b4fd281e2f9406",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_legacy/ax0/line0/y": {
+   "sha256": "cab20ecda70f658038e0bf9128de79472c063d7434f68993efd02d5120d8fd6d",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_legacy/ax0/line1/label": "C1",
+  "si_s6_legacy/ax0/line1/x": {
+   "sha256": "e8c97dd2fb3a901d8faf679eb8a0cc8689dd732cef884a3848b4fd281e2f9406",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_legacy/ax0/line1/y": {
+   "sha256": "c3e3fed6f91befd869649251f5d8fd695479a9b8b3e84119cc25fba92e50af8f",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_legacy/ax0/line2/label": "E1",
+  "si_s6_legacy/ax0/line2/x": {
+   "sha256": "e8c97dd2fb3a901d8faf679eb8a0cc8689dd732cef884a3848b4fd281e2f9406",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_legacy/ax0/line2/y": {
+   "sha256": "79bf5cf00511f4224eacd1a359149a39657e297ac661a72190b9275169ff9090",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_legacy/ax0/line3/label": "G1",
+  "si_s6_legacy/ax0/line3/x": {
+   "sha256": "e8c97dd2fb3a901d8faf679eb8a0cc8689dd732cef884a3848b4fd281e2f9406",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_legacy/ax0/line3/y": {
+   "sha256": "d0eec1c6ee3e9499b7cdd0dba06f8fb12d64327f871ae1cb3364e25e097384e1",
+   "shape": [
+    700
+   ]
+  },
+  "si_s6_legacy/ax0/title": "Impact of NaBH4 Stock Solution",
+  "si_s9/ax0/band0/y1": {
+   "sha256": "2ee55d77525809798e8e870fcd61af1428bd534bd07134a38b628442bf57bd69",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band0/y2": {
+   "sha256": "f8802a35a8c6e04953afd2c31232d4170c3b2037f2b82f73a542f08541ec1cde",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band1/y1": {
+   "sha256": "021326621f432ea40996523d966cc8b302337e8307d179697f50c0393a78bc3a",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band1/y2": {
+   "sha256": "ae1bdc248f64ad4f0f26da656b4d06b9b34b1d6a813e81728eac0a0004092703",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band2/y1": {
+   "sha256": "d6c1de0f120743c4ffa47d901f6297c5b3b61536f708e4738dcc0522a2190b54",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band2/y2": {
+   "sha256": "a050c1fc4205dc659dcdbc733edfaab4d5c6e561a3d893f9b2cf77b2d2f03048",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band3/y1": {
+   "sha256": "123d1fcfbe6619fdd8e38082a3b80e3c3c03834b3b14d4d8ad5f1cb60471978c",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band3/y2": {
+   "sha256": "b1fc36328a9da9eb81cefbe107b9b69bf11ff9a07cf0abb0d87f1c2258a9e579",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band4/y1": {
+   "sha256": "3f8a94cbd3cfa5d1e0e62ac7d354823519cca55bddee699521a7cb847f217494",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band4/y2": {
+   "sha256": "914a8e2539b30b24fd9ab1a293a93ff77def9657979762f6a073dd860192c3fa",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band5/y1": {
+   "sha256": "353299526255f46c8e2b3c455776b6220761d58ce492d1c7f649aefd9a9320d2",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band5/y2": {
+   "sha256": "c5f1e4a21613cdbc4e143b7ce74e835163259b90e827b178a351755cc63796d8",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band6/y1": {
+   "sha256": "defc0e511e7b8fcfaf10e65581aaff81b5f239cde71e396aa6f704ce0913287b",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band6/y2": {
+   "sha256": "2011fb4b19e5b40775a2abf043e995b62bbed86629e1dee9ec29541301b3488e",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band7/y1": {
+   "sha256": "c8b8a586d61df30205114bff0704a6d53ef9c5ca5dcfdc41b472f9d2c6aeff9a",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/band7/y2": {
+   "sha256": "39ddd37d884fa045813d137081d2d389995a8ec01901aa14591b760dad67c852",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line0/label": "CTAB : 10.0",
+  "si_s9/ax0/line0/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line0/y": {
+   "sha256": "0e62bdaa5e0c48fd36bb9736bae52c1fba6c3d4f902a992dd469ace3ba73bf0a",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line1/label": "CTAB : 14.0",
+  "si_s9/ax0/line1/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line1/y": {
+   "sha256": "f55ca27c5361e81bee4838bda5de5d4b91be762b4617219e9888c6715bafd668",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line2/label": "CTAB : 20.0",
+  "si_s9/ax0/line2/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line2/y": {
+   "sha256": "aa661e4d29a14af181eb000a49f6ee2640349ceee6491bc33934eb3317f1ab62",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line3/label": "CTAB : 26.0",
+  "si_s9/ax0/line3/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line3/y": {
+   "sha256": "98bc1b4795cac1a40e292c11a9893b719c26c05ccf60978d677b066ff10c3b60",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line4/label": "CTAB : 32.0",
+  "si_s9/ax0/line4/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line4/y": {
+   "sha256": "531bb57a964cc5decbea3c393a393edcf78c3554a580bfe3137803d9e032e34c",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line5/label": "CTAB : 38.0",
+  "si_s9/ax0/line5/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line5/y": {
+   "sha256": "b9a2c98e25f8f5d9c878d1affeea463520a09abdd0549e321653baa92bd03207",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line6/label": "CTAB : 44.0",
+  "si_s9/ax0/line6/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line6/y": {
+   "sha256": "c2c2bd46914fcffc1997bce9f1f853db0dec98e138bf7016f38aaaaba7a2113c",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line7/label": "CTAB : 58.0",
+  "si_s9/ax0/line7/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/line7/y": {
+   "sha256": "138cb1dec33d9918723792d10febb25c7aa8b003a241c88bdca7eda196b2d394",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax0/title": "Vary CTAB Concentration",
+  "si_s9/ax1/band0/y1": {
+   "sha256": "416deef29c21530bea0f07b67aa7e9d65406d372a3e4efeb82da559c4516f1a9",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band0/y2": {
+   "sha256": "3ffe0f68283655563c552adc4e7dd85fe94f0b034a5a9ff98a710cd91a5e2b41",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band1/y1": {
+   "sha256": "f9d74f443a2798591d2f7641b8fda2257c0a07a6973e9e5253d0320f87177ce4",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band1/y2": {
+   "sha256": "a4c117aa833354161a8d59139e131664d8649e5a74a6240a85ca86076a5b1909",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band2/y1": {
+   "sha256": "2c3034a08dd92ef614367a1f695f6700b407c0fae0a9b8c50716c94a8f323c6b",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band2/y2": {
+   "sha256": "125eeee6b3ff49579c4c3243f88b9d609aa5155558a91ae805d3395c677675a2",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band3/y1": {
+   "sha256": "d529d8939f2ffa6fecfc293dd0ce1bef4bb66402c3280248f434299d972cf140",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band3/y2": {
+   "sha256": "ae391dc417e5b042f5877babb8f755cbdfb6fbb5e65fabf658d480a90a17af3f",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band4/y1": {
+   "sha256": "f068c0502b08dc22adbc4f2477b7e335d8456c12842e6acc0a510291fd16be0d",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band4/y2": {
+   "sha256": "70fd28af1838f9318b5e9a0aeb328882b96e6c562d856dd3606a82891a73b41e",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band5/y1": {
+   "sha256": "5a5141c88745b15b812a508dbdc8f99f602baf56d55e8c9b2ac224eb4e281e6e",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band5/y2": {
+   "sha256": "20f4e8f78dd12af7a471681e45be2b3557346d3ba8c8e896285f854d6c2f9ace",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band6/y1": {
+   "sha256": "db94bdab4a0092305c4dbb18f7598f5b2c2a85d09d642fcb1f45c7c07c09a355",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band6/y2": {
+   "sha256": "0e48cdc61718b774cbebfcf057845d0602e6a3719a9bde5bb25de3f32402465f",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band7/y1": {
+   "sha256": "2f4495a1bf69e6b7f71ad2636ea4574979ef9ee7dcb8bb4086df9e12231a1966",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/band7/y2": {
+   "sha256": "2e3591e3748a81e89d28643cc152c1bbcab36afaba844a19002f77e787ce40e0",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line0/label": "HQ : 1.2",
+  "si_s9/ax1/line0/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line0/y": {
+   "sha256": "a9b09c9ed651d898ba9d93efc40f03f921369e12a3319152ce94cac7cd3277fc",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line1/label": "HQ : 1.8",
+  "si_s9/ax1/line1/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line1/y": {
+   "sha256": "f54353f907d5ff01ab1730ae8dbeb6241df85af7dd68e52248c8ac09af903d31",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line2/label": "HQ : 2.4",
+  "si_s9/ax1/line2/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line2/y": {
+   "sha256": "cfd84cfea85a559ee34225ff413a4c4008d677c62be6dca58934f366ebdab378",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line3/label": "HQ : 3.6",
+  "si_s9/ax1/line3/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line3/y": {
+   "sha256": "fae997a9987ee299e7c9ff4a191c0615a272ced31d7abab4c93189cc59415d2f",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line4/label": "HQ : 4.8",
+  "si_s9/ax1/line4/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line4/y": {
+   "sha256": "370cb07c6ef4be9fb2711a6fa0c720005b3a8e975fac32647fd389fe16215d06",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line5/label": "HQ : 7.2",
+  "si_s9/ax1/line5/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line5/y": {
+   "sha256": "a6176d96ee45ddffa84a3a270107d59bdf36564344381e318ec9fe9b250be19c",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line6/label": "HQ : 9.6",
+  "si_s9/ax1/line6/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line6/y": {
+   "sha256": "d0f5a8548aff1a26336a61cf91405c87bd9ccdb53cdffc5dabc169e2b6ee5a94",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line7/label": "HQ : 10.8",
+  "si_s9/ax1/line7/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line7/y": {
+   "sha256": "4df017992a5de772152b322b0d5f568303c8fb40ac875bb843288f1d3051a838",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line8/label": "HQ : 12.0",
+  "si_s9/ax1/line8/x": {
+   "sha256": "5c61efe0fa506051894601672b9baac05506fcd293b5c849e5433efa7e45cebd",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/line8/y": {
+   "sha256": "cfbd2aee9ae734ab6d7554f3105bd30133abc9f40c2f136d36a2e37a6d85bbf9",
+   "shape": [
+    851
+   ]
+  },
+  "si_s9/ax1/title": "Vary HQ Concentration"
+ }
+}

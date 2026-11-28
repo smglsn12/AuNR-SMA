@@ -1,0 +1,124 @@
+{
+ "provenance": {
+  "notebook": "Application_2_code.ipynb cell 18 (execution_count 30): -best_score_ (5-fold CV MAPE, fraction) printed to 8 decimals, rows = outputs, columns = models",
+  "published": "Table S2 of the SI (percent, 0.1 rounding; GPR not published)"
+ },
+ "notebook_cell18": {
+  "Predicted Length Mean": {
+   "ENET": 0.21112944,
+   "BR": 0.22203319,
+   "KRR": 0.20574559,
+   "GPR": 0.96451719,
+   "KNR": 0.22014012,
+   "SVR": 0.1846037,
+   "RFR": 0.20961668,
+   "GBR": 0.21244472
+  },
+  "Predicted Length Std": {
+   "ENET": 0.39457618,
+   "BR": 0.40985644,
+   "KRR": 0.37907783,
+   "GPR": 0.94844051,
+   "KNR": 0.33247764,
+   "SVR": 0.35542004,
+   "RFR": 0.31890756,
+   "GBR": 0.32247579
+  },
+  "Predicted Diameter Mean": {
+   "ENET": 0.26109719,
+   "BR": 0.26388304,
+   "KRR": 0.25372494,
+   "GPR": 0.95753707,
+   "KNR": 0.21568754,
+   "SVR": 0.19319285,
+   "RFR": 0.22359506,
+   "GBR": 0.24005082
+  },
+  "Predicted Diameter Std": {
+   "ENET": 0.56483371,
+   "BR": 0.58801772,
+   "KRR": 0.51284956,
+   "GPR": 0.93948406,
+   "KNR": 0.39460481,
+   "SVR": 0.42952691,
+   "RFR": 0.38625984,
+   "GBR": 0.36175062
+  },
+  "Predicted AR Mean": {
+   "ENET": 0.17190468,
+   "BR": 0.17559332,
+   "KRR": 0.16547493,
+   "GPR": 0.94170955,
+   "KNR": 0.12356253,
+   "SVR": 0.14167181,
+   "RFR": 0.11132246,
+   "GBR": 0.10177519
+  },
+  "Predicted AR Std": {
+   "ENET": 0.16320007,
+   "BR": 0.16631434,
+   "KRR": 0.16318036,
+   "GPR": 0.94379347,
+   "KNR": 0.13579124,
+   "SVR": 0.14997096,
+   "RFR": 0.14048219,
+   "GBR": 0.14146452
+  }
+ },
+ "published_percent": {
+  "Predicted Length Mean": {
+   "ENET": 21.1,
+   "BR": 22.2,
+   "KRR": 20.6,
+   "KNR": 22.0,
+   "SVR": 18.5,
+   "RFR": 21.0,
+   "GBR": 21.2
+  },
+  "Predicted Length Std": {
+   "ENET": 39.5,
+   "BR": 41.0,
+   "KRR": 37.9,
+   "KNR": 33.2,
+   "SVR": 35.5,
+   "RFR": 31.9,
+   "GBR": 32.2
+  },
+  "Predicted Diameter Mean": {
+   "ENET": 26.1,
+   "BR": 26.4,
+   "KRR": 25.4,
+   "KNR": 21.6,
+   "SVR": 19.3,
+   "RFR": 22.4,
+   "GBR": 24.0
+  },
+  "Predicted Diameter Std": {
+   "ENET": 56.5,
+   "BR": 58.8,
+   "KRR": 51.3,
+   "KNR": 39.5,
+   "SVR": 43.0,
+   "RFR": 38.6,
+   "GBR": 36.2
+  },
+  "Predicted AR Mean": {
+   "ENET": 17.2,
+   "BR": 17.6,
+   "KRR": 16.5,
+   "KNR": 12.4,
+   "SVR": 14.2,
+   "RFR": 11.1,
+   "GBR": 10.2
+  },
+  "Predicted AR Std": {
+   "ENET": 16.3,
+   "BR": 16.6,
+   "KRR": 16.3,
+   "KNR": 13.6,
+   "SVR": 15.0,
+   "RFR": 14.0,
+   "GBR": 14.1
+  }
+ }
+}

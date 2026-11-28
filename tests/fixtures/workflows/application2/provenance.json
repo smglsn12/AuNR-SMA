@@ -1,0 +1,180 @@
+{
+ "source": "data/Application_2_data/ML_models.joblib (Application_2_code.ipynb cells 12-15) and the dataset of cells 1-4",
+ "script": "verification/legacy_extraction/extract_application2.py",
+ "date": "2026-11-28",
+ "environment": {
+  "python": "3.7.9",
+  "scikit-learn": "1.0.2",
+  "pandas": "1.3.5",
+  "numpy": "1.21.5",
+  "joblib": "1.1.0"
+ },
+ "sha256": {
+  "ML_models.joblib": "de921f7e469bc547d12bfa8a820c6929e158712ef5a10679d7966ada7e3d9b1e",
+  "Nimbus_070721_labeled_HT_Run.csv": "3ae1b03a3fdc265f385c444e5b0dc4e789ec09b38c4c9c3e6e0c09fcc98d5173",
+  "Spectra_amts_predicted_sizes.joblib": "f0a2f402481ddab75f76f4af73263d0cd024beb9bacecb08973c7f30112ff5fd"
+ },
+ "files": {
+  "row_order.csv": "the 73 rows in the order the models were fitted on (position = row of X/y; unshuffled_position = row of the concatenated cells-1-4 frame)",
+  "fitted_data.json": "X (7 inputs) and Y (6 outputs) exactly as stored in the refitted estimators",
+  "cv_results.json": "grid points per model ('params', cv_results_ order) and per output and model: best_params, best_score, best_index and the per-split test scores (deterministic models) or mean test scores (RFR, GBR)"
+ },
+ "checks": {
+  "n_rows": 73,
+  "cell5_head_matches": true,
+  "cell5_tail_matches": true,
+  "names_unique": true,
+  "deterministic_replay_sklearn_1_0_2": {
+   "Predicted Length Mean/ENET": {
+    "max_abs_split_score_difference": 4.773959005888173e-15,
+    "same_best_params": true,
+    "best_score": -0.21112943849795546
+   },
+   "Predicted Length Mean/BR": {
+    "max_abs_split_score_difference": 4.7390484553266887e-07,
+    "same_best_params": true,
+    "best_score": -0.2220331854645091
+   },
+   "Predicted Length Mean/KRR": {
+    "max_abs_split_score_difference": 2.5497604361213178e-08,
+    "same_best_params": true,
+    "best_score": -0.20574558967747697
+   },
+   "Predicted Length Mean/GPR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.9645171871530301
+   },
+   "Predicted Length Mean/KNR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.22014011623054985
+   },
+   "Predicted Length Std/ENET": {
+    "max_abs_split_score_difference": 1.5543122344752192e-15,
+    "same_best_params": true,
+    "best_score": -0.39457617739998146
+   },
+   "Predicted Length Std/BR": {
+    "max_abs_split_score_difference": 1.7273571621234662e-05,
+    "same_best_params": true,
+    "best_score": -0.40985643679942463
+   },
+   "Predicted Length Std/KRR": {
+    "max_abs_split_score_difference": 1.41677624077019e-08,
+    "same_best_params": true,
+    "best_score": -0.3790778253304768
+   },
+   "Predicted Length Std/GPR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.9484405138181318
+   },
+   "Predicted Length Std/KNR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.3324776409146518
+   },
+   "Predicted Diameter Mean/ENET": {
+    "max_abs_split_score_difference": 2.55351295663786e-15,
+    "same_best_params": true,
+    "best_score": -0.2610971910110987
+   },
+   "Predicted Diameter Mean/BR": {
+    "max_abs_split_score_difference": 2.3637310367363717e-07,
+    "same_best_params": true,
+    "best_score": -0.26388303973462607
+   },
+   "Predicted Diameter Mean/KRR": {
+    "max_abs_split_score_difference": 1.1663042809306745e-08,
+    "same_best_params": true,
+    "best_score": -0.2537249361648203
+   },
+   "Predicted Diameter Mean/GPR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.957537074068114
+   },
+   "Predicted Diameter Mean/KNR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.2156875361509548
+   },
+   "Predicted Diameter Std/ENET": {
+    "max_abs_split_score_difference": 5.88418203051333e-15,
+    "same_best_params": true,
+    "best_score": -0.56483370699378
+   },
+   "Predicted Diameter Std/BR": {
+    "max_abs_split_score_difference": 0.00046883121981078357,
+    "same_best_params": true,
+    "best_score": -0.5880177366611687
+   },
+   "Predicted Diameter Std/KRR": {
+    "max_abs_split_score_difference": 2.7351659492858005e-08,
+    "same_best_params": true,
+    "best_score": -0.5128495602938029
+   },
+   "Predicted Diameter Std/GPR": {
+    "max_abs_split_score_difference": 1.1102230246251565e-16,
+    "same_best_params": true,
+    "best_score": -0.9394840551811596
+   },
+   "Predicted Diameter Std/KNR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.39460481344789805
+   },
+   "Predicted AR Mean/ENET": {
+    "max_abs_split_score_difference": 1.3600232051658168e-15,
+    "same_best_params": true,
+    "best_score": -0.17190468194660555
+   },
+   "Predicted AR Mean/BR": {
+    "max_abs_split_score_difference": 1.2184691191019503e-06,
+    "same_best_params": true,
+    "best_score": -0.17559331909977355
+   },
+   "Predicted AR Mean/KRR": {
+    "max_abs_split_score_difference": 7.86688866827312e-09,
+    "same_best_params": true,
+    "best_score": -0.16547493128778692
+   },
+   "Predicted AR Mean/GPR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.9417095460434787
+   },
+   "Predicted AR Mean/KNR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.12356252540004835
+   },
+   "Predicted AR Std/ENET": {
+    "max_abs_split_score_difference": 5.551115123125783e-16,
+    "same_best_params": true,
+    "best_score": -0.16320006799664805
+   },
+   "Predicted AR Std/BR": {
+    "max_abs_split_score_difference": 0.00014781341968878037,
+    "same_best_params": true,
+    "best_score": -0.16631434235631132
+   },
+   "Predicted AR Std/KRR": {
+    "max_abs_split_score_difference": 1.4260721659109521e-08,
+    "same_best_params": true,
+    "best_score": -0.16318035738989176
+   },
+   "Predicted AR Std/GPR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.9437934743673058
+   },
+   "Predicted AR Std/KNR": {
+    "max_abs_split_score_difference": 0.0,
+    "same_best_params": true,
+    "best_score": -0.13579124323705552
+   }
+  }
+ }
+}
