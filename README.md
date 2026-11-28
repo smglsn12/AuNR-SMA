@@ -194,7 +194,8 @@ paper results on the current software stack reproduces every routing and stabili
 the fitted moments within 1e-3 relative for 237 of them; the four exceptions are ill-conditioned
 fits that move the same way with v0 on this stack (v0 itself reproduces its stored results only to
 about 1e-3 across platforms). Application 2 (Table S2) is reproduced exactly for the deterministic
-models and statistically for the unseeded random forests and gradient boosting.
+models and statistically for the unseeded random forests and gradient boosting; the Fig 3e–h forests use
+the settings and seeds that best reproduce the published panels (`FIG3EH_PUBLISHED_SETTINGS`).
 
 ## Tests
 

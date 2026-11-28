@@ -17,7 +17,7 @@ re-running a fit does not give bit-identical numbers even with v0 itself (see
 | T1 | Do the numbers that v1 computes from the stored results (figures, overlaps, tables) match the outputs recorded in v0's notebooks? | equal to ≤ 1e-12 relative; same counts and sample sets | every value equal (difference 0) |
 | T2 | Does v1 compute exactly what v0 computes when both run in the same environment? | bit-identical arrays, scalars, decisions and saved files | 40 of 40 cases identical; 1,834 of 1,834 preprocessing inputs identical |
 | T3 | Do v1 re-fits reproduce the stored paper results, which were made on a 2021 stack? | same routing and stability verdicts; fitted moments within 1e-3 relative | verdicts 241 of 241; moments 237 of 241 (4 misses, explained below) |
-| T4 | Does v1 reproduce Application 2 (Table S2, Fig 3e–h), which v0 never seeded? | deterministic models exact with the recovered row order; random forests and gradient boosting statistically | deterministic models reproduced; RF/GB and Fig 3e–h statistically |
+| T4 | Does v1 reproduce Application 2 (Table S2, Fig 3e–h), which v0 never seeded? | deterministic models exact with the recovered row order; random forests and gradient boosting statistically | deterministic models reproduced; RF/GB statistically; Fig 3e–h matched to the published markers (3.0–3.3 px RMS) |
 
 T2 shows that the refactor changed nothing. T1 shows that the figure numbers come out as the
 authors' notebooks printed them. T3 shows that a fresh fit on the current stack lands where the
@@ -219,11 +219,14 @@ v0 seeded neither the row shuffle nor the random forests and gradient boosting
   0.83 SD of the seed mean for all 6 outputs. The published gradient-boosting values lie at or below
   the seed mean (z from −0.6 to −2.4, consistent with picking the best of noisy grid points); the
   largest gap is the AR SD, 14.15 published versus 14.35 ± 0.08.
-- **Fig 3e–h.** The published 19-sample test split was recovered from the published panels (all 81
-  test markers within 0.87 px and 89 training markers within 0.78 px) and is v1's default. With
-  seed 17, v1's test R² is 0.07, 0.37, 0.69 and 0.35 (length mean, length SD, AR mean, AR SD); the
-  published panels, digitised, give −0.22, 0.35, 0.60 and 0.29. The predicted points differ from
-  the published ones by 10–25 px RMS, because the training order and the forest seeds are lost.
+- **Fig 3e–h.** The 19-sample test split was recovered from the published panels and agrees with the
+  ten shuffled rows v0 printed. Every marker was digitised (x residual ≤ 0.5 px; 68–71 of 73 markers
+  per panel determined; `verification/legacy_extraction/digitize_fig3eh.py`). Scoring the 20 grid
+  settings over 200 seeds identifies min_samples_leaf 1 in every panel and max_features 0.1 (f, h)
+  and 1.0 (g) at 8–14 standard errors; 0.1 and 0.3 tie for e. With the seeds in
+  `FIG3EH_PUBLISHED_SETTINGS`, v1's markers lie 3.3, 3.0, 3.0 and 3.1 px RMS from the published ones
+  (a typical seed gives 4.4–5.0 px); the verification test requires < 3.5 px. Test R² is 0.04, 0.41,
+  0.64 and 0.26 for v1 and 0.02, 0.37, 0.65 and 0.30 for the published panels (digitised).
 
 ## What is not verified
 
@@ -246,8 +249,9 @@ v0 seeded neither the row shuffle nor the random forests and gradient boosting
   SI S7 is not reproduced because it was made with a pre-release version of the fitting procedure
   that was overwritten and never version-controlled; SI S8 has no code or data
   ([KI-071](../KNOWN_ISSUES.md#ki-071--figures-that-cannot-be-regenerated-from-the-repository)).
-- **Random models.** Table S2's random-forest and gradient-boosting entries and Fig 3e–h are
-  reproduced statistically only (T4).
+- **Random models.** Table S2's random-forest and gradient-boosting entries are reproduced
+  statistically only, and Fig 3e–h is matched to the digitised published markers (3.0–3.3 px RMS)
+  rather than reproduced bit for bit (T4).
 - **SI S2 rows 1–2** were identified from their colour-bar scales and blob extents as
   `B3_Post_Clean` and `A12_Post_Clean`; the author considers this right ("I think so"), but no code
   records them.

@@ -808,8 +808,15 @@ Terms:
 - **What happens:** `random.seed(17)` seeds Python's `random` module, which pandas does not use, so the shuffle is
   unseeded. `train_test_split(…, random_state=34)` is then deterministic on a random order, and the Random Forest has no
   `random_state`. The permutation is not stored anywhere (the notebook shows only the first and last five rows).
-- **Effect on published results:** Fig 3e–h cannot be regenerated exactly, only statistically equivalent panels.
-- **v1 status:** `not-reproducible` (v1 uses a fixed, documented seed).
+- **Effect on published results:** Fig 3e–h cannot be regenerated bit for bit. Each panel's forest was also chosen
+  by an unseeded grid search (`min_samples_leaf` × `max_features`), so its settings were not recorded either.
+- **v1 status:** `not-reproducible` bit for bit; matched instead. v1 restores the published 19-sample test split
+  (`FIG3EH_TEST_SAMPLES`, recovered from the figure and consistent with the ten shuffled rows cell 7 printed) and fits
+  each panel's forest with `FIG3EH_PUBLISHED_SETTINGS` (min_samples_leaf 1 in all four panels; max_features 0.3, 0.1,
+  1.0 and 0.1; seeds 736, 869, 679 and 927). The settings and seeds were chosen by matching every digitised marker of
+  the published panels (`verification/legacy_extraction/digitize_fig3eh.py`); v1's markers lie 3.3, 3.0, 3.0 and
+  3.1 px RMS from the published ones (a typical seed gives 4.4–5.0 px). min_samples_leaf 1 is clear in every panel;
+  for panel e, max_features 0.1 and 0.3 score equally. `fig3eh_data(settings=None)` reruns v0's grid search.
 - **Audit refs:** A7-02
 
 ### KI-041 — Gradient Boosting's alpha grid is a no-op; best-of-grid scores are noisy
@@ -945,9 +952,10 @@ the paper where the code differs from the description.
 
 - **Code:** App2-fig imports `r2_score` but never calls it; the cells between the visible ones (execution counts 28–40)
   are not saved. The claim cannot be checked from the code.
-- **Published panels:** digitised, they give test R² of −0.22, 0.35, 0.60 and 0.29 (length mean, length SD, AR mean,
-  AR SD), so the claim is not supported: only panel g comes close to 0.7, and panel e is below 0. v1 with the published
-  test split and seed 17 gives 0.07, 0.37, 0.69 and 0.35 (T4).
+- **Published panels:** digitised from all 19 test markers, they give test R² of 0.02, 0.37, 0.65 and 0.30 (length
+  mean, length SD, AR mean, AR SD), so the claim is not supported: only panel g comes close to 0.7. v1 with the
+  published settings (KI-040) gives 0.04, 0.41, 0.64 and 0.26. (An earlier, partial digitisation gave −0.22, 0.35,
+  0.60 and 0.29.)
 - **v0 ref:** App2-fig cells 9–12.
 - **v1 status:** `documented-only`.
 - **Audit refs:** A7-10, WP-WORKFLOWS-03
@@ -1162,11 +1170,13 @@ reference wherever the generating run is missing.
 - **What happens:** Fig1 cell 13 calls `calc_overlap_from_lit(…, show_overlap_plots=True)`, but the committed method
   takes `show_plot`, so the cell raises `TypeError` with the committed code; its recorded warnings carry today's line
   numbers, so the file was edited in place after the cell ran. The committed axis limits (10–80 × 5–20 nm) reproduce
-  SI S3 but not S1e–g and S2, which use about 10–200 × 5–40 nm. Edge cell 8's plots come from a version without the
+  SI S3's diameter range only (the published S3 spans 10–75 nm in length, hence no 80 nm tick), and not S1e–g and S2,
+  which use about 10–200 × 5–40 nm. Edge cell 8's plots come from a version without the
   `if show_plot:` guard. The computed values are unchanged (Long Rod overlap 0.60099 in both).
 - **v0 ref:** `AAA.py:6500`, `6619–6682`; Fig1 cell 13; Edge cell 8.
-- **v1 status:** `documented-only`. v1 keeps both axis ranges, `S1_S2_LIMITS` (10–200 × 5–40 nm) and `S3_LIMITS`
-  (10–80 × 5–20 nm) in `aunr_sma.analysis.figure_data`; the overlap values are the same in both versions.
+- **v1 status:** `documented-only`. v1 keeps both of v0's axis ranges, `S1_S2_LIMITS` (10–200 × 5–40 nm) and
+  `S3_LIMITS` (10–80 × 5–20 nm), in `aunr_sma.analysis.figure_data`, and draws S3 over the published 10–75 × 5–20 nm
+  (`plot_si_s3`); the overlap values are the same in all versions.
 - **Audit refs:** A4-06, A6-01, A6-02, A6-18
 
 ### KI-070 — Panels edited after export
@@ -1175,7 +1185,18 @@ reference wherever the generating run is missing.
 - Fig 4f: no generating code; it is Main cell 75's panel with a hand-drawn baseline.
 - Fig 1b: assembled by hand from the single-particle panels of Fig1 cells 14–16.
 - Titles were edited in Fig 1c, 1d, 2a and SI S1b–d; the labels and legend of Fig 3e–h were restyled.
-- **v1 status:** `documented-only`.
+- Fig 2a–d: titles, y labels and y ticks removed; "Aspect Ratio" without "(nm)"; AR ticks 2.5/7.5/12.5; larger text.
+- Fig 3e–h: titles and per-panel legends removed (one shared legend); axis labels "AuNP-SMA Predicted μL (nm)" /
+  "ML Predicted μL (nm)" and similar (panel g "ML Predicted AR"); panel h ticks 0.6/1.0/1.4; larger text.
+- SI S1 was assembled and edited after the code ran: b–d titled Lengths/Diameters/Aspect Ratios and f "True
+  Population"; y ticks removed in a–d and y labels in c–d; S1a redrawn over 350–1350 nm with ticks 400/800/1200; the
+  12.5 tick removed in d; colour bars labelled at every other level; panels rescaled; text retyped (Myriad Pro);
+  colours converted to CMYK.
+- SI S3: length axis 10–75 nm (no 80 tick).
+- **v1 status:** `documented-only`. At the author's request v1 draws Fig 2a–d, Fig 3e–h, SI S1 and SI S3 with the
+  published labels, ticks, titles and layout (`fig2.style_*_as_published`, `fig3.style_ml_parity_as_published`,
+  `si.plot_si_s1`, `si.plot_si_s3`); the data are unchanged. Drawings added at assembly (Fig 1b brackets, Fig 1c braces,
+  the Fig 4e–f baselines, S1's arrows, Σ images and equations, panel letters) and the typeface are not reproduced.
 - **Audit refs:** A5-19
 
 ### KI-071 — Figures that cannot be regenerated from the repository
