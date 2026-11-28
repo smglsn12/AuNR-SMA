@@ -49,8 +49,7 @@ uv run scripts/download_data.py                      # into ./data, then checks 
 uv run scripts/download_data.py --output /path/to/aunr-sma-data
 ```
 
-<!-- TODO(integration): confirm the total against data_manifest.csv once the download completes. -->
-The download is about 4.4 GB, including `Edge_cutoff_data/edge_cutoff_data.zip` (0.8 GB, which
+The download is 1,730 files and 4.3 GB (checksums in `data_manifest.csv`), including `Edge_cutoff_data/edge_cutoff_data.zip` (0.8 GB, which
 extracts to a further 6.2 GB and is only needed for Fig. 4j). Re-running the command resumes an interrupted
 download. The package looks for the dataset in the `AUNR_SMA_DATA` environment variable, then in
 `./data`:
