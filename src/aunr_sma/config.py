@@ -24,14 +24,27 @@ CONSTRAINED_BLUE_EDGE_NM: float = 650.0
 DATA_ENV_VAR: str = "AUNR_SMA_DATA"
 
 
+def _checkout_root() -> Path | None:
+    """Return the repository checkout this package runs from, if any.
+
+    Only one fixed location is considered: the directory two levels above the
+    package (``<checkout>/src/aunr_sma``), and only if it holds the committed
+    ``data_manifest.csv``. The working directory's parents are deliberately not
+    searched, so a dataset planted higher up cannot be picked up (results are
+    unpickled from the dataset). An installed wheel has no such checkout.
+    """
+    root = Path(__file__).resolve().parents[2]
+    return root if (root / "data_manifest.csv").is_file() else None
+
+
 def data_dir(path: str | os.PathLike[str] | None = None) -> Path:
     """Return the root directory of the AuNR-SMA dataset.
 
     The directory is resolved in this order: the ``path`` argument, the
     ``AUNR_SMA_DATA`` environment variable, ``./data`` relative to the current
-    working directory, then the ``data`` folder of the enclosing repository
-    checkout (the nearest parent directory holding ``data_manifest.csv``), so
-    that notebooks run from ``notebooks/`` find it without any set-up.
+    working directory, then the ``data`` folder of the repository checkout the
+    package itself runs from (as set up by ``uv sync``), so that notebooks run
+    from ``notebooks/`` find it without any set-up.
 
     Parameters
     ----------
@@ -61,13 +74,10 @@ def data_dir(path: str | os.PathLike[str] | None = None) -> Path:
         candidate = Path(explicit)
     else:
         candidate = Path.cwd() / "data"
-        if not candidate.is_dir():
-            # Jupyter starts kernels in the notebook's folder; fall back to the checkout root.
-            checkout = next(
-                (d for d in Path.cwd().parents if (d / "data_manifest.csv").is_file()), None
-            )
-            if checkout is not None:
-                candidate = checkout / "data"
+        checkout = _checkout_root()
+        if not candidate.is_dir() and checkout is not None:
+            # Jupyter starts kernels in the notebook's folder; use the checkout's data/.
+            candidate = checkout / "data"
     candidate = candidate.expanduser().resolve()
     if not candidate.is_dir():
         raise FileNotFoundError(

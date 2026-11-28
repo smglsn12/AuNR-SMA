@@ -23,24 +23,33 @@ def test_data_dir_missing_raises(tmp_path: Path) -> None:
         config.data_dir(tmp_path / "absent")
 
 
-def test_data_dir_finds_checkout_data_from_a_subfolder(
+def test_data_dir_falls_back_to_the_package_checkout(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Jupyter runs notebooks/ as the working directory; the dataset sits at the checkout root.
+    checkout = tmp_path / "checkout"
+    (checkout / "data").mkdir(parents=True)
+    (tmp_path / "elsewhere").mkdir()
+    monkeypatch.setattr(config, "_checkout_root", lambda: checkout)
+    monkeypatch.delenv(config.DATA_ENV_VAR, raising=False)
+    monkeypatch.chdir(tmp_path / "elsewhere")
+    assert config.data_dir() == (checkout / "data").resolve()
+
+
+def test_data_dir_ignores_datasets_in_parent_directories(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A manifest and data/ planted above the working directory must not be picked up.
     (tmp_path / "data_manifest.csv").write_text("path,size_bytes,sha256\n")
     (tmp_path / "data").mkdir()
     (tmp_path / "notebooks").mkdir()
-    monkeypatch.delenv(config.DATA_ENV_VAR, raising=False)
-    monkeypatch.chdir(tmp_path / "notebooks")
-    assert config.data_dir() == (tmp_path / "data").resolve()
-
-
-def test_data_dir_without_checkout_marker_raises(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    (tmp_path / "data").mkdir()  # a parent's data/ is not used without the manifest
-    (tmp_path / "notebooks").mkdir()
+    monkeypatch.setattr(config, "_checkout_root", lambda: None)  # e.g. an installed wheel
     monkeypatch.delenv(config.DATA_ENV_VAR, raising=False)
     monkeypatch.chdir(tmp_path / "notebooks")
     with pytest.raises(FileNotFoundError):
         config.data_dir()
+
+
+def test_checkout_root_is_this_repository() -> None:
+    root = config._checkout_root()
+    assert root is not None and (root / "pyproject.toml").is_file()
