@@ -975,9 +975,11 @@ the paper where the code differs from the description.
 
 - **Code:** Fig 3e–h uses only a Random Forest with its own grid (`n_estimators` 100, `min_samples_leaf` {1, 2, 3, 5,
   8}, `max_features` {0.1, 0.3, 0.6, 1.0}), negative-MSE scoring and a 75/25 train/test split (seed 34) with 5-fold CV
-  on the training part. The paper does not describe this setup.
+  on the training part. The paper does not describe this setup. The settings that reproduce the published panels
+  (KI-040: min_samples_leaf 1; max_features 0.3, 0.1, 1.0, 0.1) include max_features 0.1, which is outside Table S1's
+  Random Forest grid (0.3, 0.6, 1.0), so the published Fig 3e–h model cannot come from the Table S1 search.
 - **v0 ref:** App2-fig cells 10–11.
-- **v1 status:** `documented-only` (v1 uses these settings for Fig 3e–h).
+- **v1 status:** `documented-only` (v1 uses this grid and the recovered settings of KI-040 for Fig 3e–h).
 - **Audit refs:** A7-11
 
 ### KI-055 — Table S2 scores are best-of-grid cross-validation scores without nested CV

@@ -48,8 +48,5 @@ paper_pdfs/
 .claude/worktrees/
 .claude/settings.local.json
 
-# Side-by-side v0/paper vs v1 figure sheets for the author's visual check (not part of the release)
-figure_comparison/
-
 # Verification harness output (attach to releases; never committed)
 reports/
