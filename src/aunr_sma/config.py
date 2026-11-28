@@ -28,8 +28,10 @@ def data_dir(path: str | os.PathLike[str] | None = None) -> Path:
     """Return the root directory of the AuNR-SMA dataset.
 
     The directory is resolved in this order: the ``path`` argument, the
-    ``AUNR_SMA_DATA`` environment variable, then ``./data`` relative to the
-    current working directory.
+    ``AUNR_SMA_DATA`` environment variable, ``./data`` relative to the current
+    working directory, then the ``data`` folder of the enclosing repository
+    checkout (the nearest parent directory holding ``data_manifest.csv``), so
+    that notebooks run from ``notebooks/`` find it without any set-up.
 
     Parameters
     ----------
@@ -54,7 +56,18 @@ def data_dir(path: str | os.PathLike[str] | None = None) -> Path:
 
         profiles = data_dir() / "Au NR Profiles (for size prediction model)"
     """
-    candidate = Path(path or os.environ.get(DATA_ENV_VAR) or Path.cwd() / "data")
+    explicit = path or os.environ.get(DATA_ENV_VAR)
+    if explicit:
+        candidate = Path(explicit)
+    else:
+        candidate = Path.cwd() / "data"
+        if not candidate.is_dir():
+            # Jupyter starts kernels in the notebook's folder; fall back to the checkout root.
+            checkout = next(
+                (d for d in Path.cwd().parents if (d / "data_manifest.csv").is_file()), None
+            )
+            if checkout is not None:
+                candidate = checkout / "data"
     candidate = candidate.expanduser().resolve()
     if not candidate.is_dir():
         raise FileNotFoundError(

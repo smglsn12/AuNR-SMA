@@ -47,7 +47,7 @@ from compare import DiffReport, best_fit_identity, fit_summary, strict_diff  # n
 from v0_runtime import load_v0, prepare_v0  # noqa: E402
 
 from aunr_sma import legacy  # noqa: E402
-from aunr_sma.config import data_dir  # noqa: E402
+from aunr_sma.config import DATA_ENV_VAR, data_dir  # noqa: E402
 from aunr_sma.core import AbsorptionDeconvolution  # noqa: E402
 from aunr_sma.core.preprocessing import prepare_spectrum  # noqa: E402
 from aunr_sma.pipeline import analyze_spectrum  # noqa: E402
@@ -513,6 +513,8 @@ def main() -> int:
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     data_root = data_dir()
+    # Workers run each case in a temporary working directory, so hand them the absolute path.
+    os.environ[DATA_ENV_VAR] = str(data_root)
     v0_dir = Path(tempfile.mkdtemp(prefix="aunr_v0_"))
     prepare_v0(v0_dir)
     _init(str(v0_dir), str(data_root))

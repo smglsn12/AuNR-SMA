@@ -25,6 +25,7 @@ Usage::
 
 import argparse
 import json
+import os
 import statistics
 import sys
 import time
@@ -42,7 +43,7 @@ from cases import CASES, PAPER, RED  # noqa: E402
 from compare import fit_summary, rel_diff  # noqa: E402
 
 from aunr_sma import legacy, pipeline  # noqa: E402
-from aunr_sma.config import data_dir  # noqa: E402
+from aunr_sma.config import DATA_ENV_VAR, data_dir  # noqa: E402
 from aunr_sma.core import AbsorptionDeconvolution  # noqa: E402
 from aunr_sma.pipeline import analyze_spectrum  # noqa: E402
 
@@ -245,6 +246,8 @@ def main() -> int:
     parser.add_argument("--only-failed", type=Path, help="t3_report.json: re-run its failures")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    # Resolve the dataset once so that worker processes find it whatever their working directory.
+    os.environ[DATA_ENV_VAR] = str(data_dir())
     selected = collect(args.sets.split(","))
     if args.only_failed:
         failed = {r["stored"] for r in json.loads(args.only_failed.read_text()) if not r["pass"]}

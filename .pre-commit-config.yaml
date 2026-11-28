@@ -3,12 +3,16 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      # Patch files need their trailing whitespace (blank context lines are a single space).
       - id: trailing-whitespace
+        exclude: \.patch$
       - id: end-of-file-fixer
+        exclude: \.patch$
       - id: check-yaml
       - id: check-toml
+      # The executed figure notebooks are ~1.1 MB each (embedded figures); data never belongs here.
       - id: check-added-large-files
-        args: ["--maxkb=1024"]
+        args: ["--maxkb=2048"]
 
   # Keep rev in step with the ruff version locked in uv.lock.
   - repo: https://github.com/astral-sh/ruff-pre-commit
