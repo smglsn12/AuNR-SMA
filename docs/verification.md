@@ -144,6 +144,13 @@ with the smoothing parameters stored in it, and compares.
 - **241 stored results.** Routing and stability verdicts match for 241 of 241 (64 stable with the
   relative-SD model, 8 stable after the fallback, 27 uncertain at both stages, 32 "Failed Fit"
   statuses).
+- **Smoothed fit targets.** Each fresh fit is also checked on its input: the smoothed spectrum it
+  fitted is on the same wavelength grid as the stored one and within 2.1e-14 of it (median 2.1e-15,
+  for all 268 fits in the 241 results; criterion 5e-14). None is bit-identical, and neither is the
+  paper-era environment's (up to 3.6e-14 from the stored targets): the last digits of the
+  Savitzky–Golay output depend on the machine (CPU, compiler, BLAS), not only on the library
+  versions, so no software change can reproduce the stored targets exactly.
+  `verification/tests/core/test_smoothed_targets.py` checks all 268 targets in about a second.
 - **Moments within 1e-3 relative for 237 of 241** (maximum among the passes 9.6e-4, median 4.2e-6);
   χ² within 4e-7. By set: PAPER FILES 121 of 121, red cut-off 72 of 75, Application 1 43 of 44,
   unlabelled literature 1 of 1.
@@ -157,8 +164,8 @@ with the smoothing parameters stored in it, and compares.
 
 **The four misses.** Three red-cut-off fits, `Gallagher_2020_Figure_S11a_Green` (6.2 %),
 `Zhang_2021_Figure_S2_Red` (3.6 %) and `Chang_2018_Figure_3_Green` (1.1e-3), and Application 1 well
-F5 (15 %). The 1-ulp differences of the Savitzky–Golay output on the modern stack are enough to move
-these fits:
+F5 (15 %). Their inputs match the stored ones to within 2.1e-14 (see above), but for these fits even
+such last-digit differences in the Savitzky–Golay output are enough to change the result:
 
 - `Chang_2018_Figure_3_Green` is a near-tie: a different start point wins, and the two winners' χ²
   agree within 3.4e-6.
@@ -176,7 +183,8 @@ Evidence that the cause is the platform, not the port:
 
 - The optimiser is not the cause: a vendored copy of scipy 1.7.3's `least_squares` gives the same
   answer as scipy 1.18.
-- v0 in the paper-era environment reproduces F5 (to 4e-6) and `Zhang_2021_Figure_S2_Red` (2e-8).
+- v0 in the paper-era environment lands F5 (to 4e-6) and `Zhang_2021_Figure_S2_Red` (2e-8) in the
+  published minima, although its smoothed targets are not bit-identical to the stored ones either.
 - Fitting the stored smoothed window instead of re-smoothing (`run_t3.py --stored-target`), three of
   the four pass, at 2e-8 to 4e-5.
 - T2 covers F5 and `Zhang_2021_Figure_S2_Red`: v0 and v1 agree bit for bit on the modern stack.

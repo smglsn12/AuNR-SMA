@@ -7,6 +7,8 @@ expected; the acceptance criteria (BUILD_BRIEF, T3) are:
   ``['Better Spectrum Please', ...]`` list or nothing), same fit type(s), same
   window (blue edge) and same status (fit found / v0's 'Failed Fit' layout);
 * best-fit size moments within 1e-3 relative;
+* the smoothed spectrum each re-fit used within ``TARGET_TOLERANCE`` of the stored one
+  (bit-identity is impossible: its last digits depend on the machine);
 * when a different start point wins, the flip is recorded; it counts as a tie
   when the two runs' winning chi-square values agree within ``--tie`` (a flip
   between start points of equal quality), otherwise the re-fit found a
@@ -49,6 +51,10 @@ from aunr_sma.core import AbsorptionDeconvolution  # noqa: E402
 from aunr_sma.pipeline import analyze_spectrum  # noqa: E402
 
 TOLERANCE = 1e-3
+#: Largest accepted |re-fit target - stored target|: the smoothed spectrum each fit used
+#: (normalised to 1). The paper-era environment itself differs from the stored targets by up to
+#: 3.6e-14 (machine-dependent last digits), so bit-identity is not expected.
+TARGET_TOLERANCE = 5e-14
 
 
 def _objects(result: Any) -> list[Any]:
@@ -100,6 +106,14 @@ def compare_pair(stored_obj: Any, new_obj: Any, tie: float) -> dict[str, Any]:
             out["seed_flip_is_tie"] = out["chi_rel"] <= tie
         out["stored_moments"] = s["true_distributions"]
         out["new_moments"] = n["true_distributions"]
+    # The smoothed spectrum each fit actually used (after any in-place rebaselining).
+    stored_target = np.asarray(stored_obj.smoothed_spectrum, dtype=float)
+    new_target = np.asarray(new_obj.smoothed_spectrum, dtype=float)
+    out["target_max_abs"] = (
+        float(np.max(np.abs(new_target - stored_target)))
+        if new_target.shape == stored_target.shape
+        else float("inf")
+    )
     out["counts"] = [(s.get("n_fits"), s.get("n_bad")), (n.get("n_fits"), n.get("n_bad"))]
     return out
 
@@ -152,10 +166,13 @@ def run_one(job: tuple[str, str, float, bool]) -> dict[str, Any]:
             p["same_fit_type"] and p["same_blue_edge"] and p["same_status"] for p in pairs
         )
         within = all(p.get("moments_max_rel", 0.0) <= TOLERANCE for p in pairs)
+        record["targets_match"] = all(
+            p.get("target_max_abs", 0.0) <= TARGET_TOLERANCE for p in pairs
+        )
         ties = all(p.get("seed_flip_is_tie", True) for p in pairs)
         record["same_verdicts"], record["within_tolerance"] = same_verdicts, within
         record["flips_are_ties"] = ties
-        record["pass"] = same_verdicts and within
+        record["pass"] = same_verdicts and within and record["targets_match"]
     except Exception:
         record["error"] = traceback.format_exc()
         record["pass"] = False
@@ -191,17 +208,25 @@ def write_report(out: Path, records: list[dict[str, Any]], tie: float) -> bool: 
         p["moments_max_rel"] for r in records for p in r.get("pairs", []) if "moments_max_rel" in p
     ]
     flips = [p for r in records for p in r.get("pairs", []) if "seed_flip_chi_gap" in p]
+    targets = [
+        p["target_max_abs"] for r in records for p in r.get("pairs", []) if "target_max_abs" in p
+    ]
     lines = [
         "# T3 report: aunr_sma v1 re-fits vs stored paper results",
         "",
         f"**{sum(r['pass'] for r in records)}/{len(records)} stored results pass** "
-        f"(same kind/fit type/window/status; best-fit moments within {TOLERANCE:g} relative).",
+        f"(same kind/fit type/window/status; smoothed fit target within {TARGET_TOLERANCE:g}; "
+        f"best-fit moments within {TOLERANCE:g} relative).",
         "",
         "- Same routing and stability verdicts: "
         f"{sum(r.get('same_verdicts', False) for r in records)}/{len(records)}",
         f"- Fitted pairs compared: {len(rels)}; moments max rel: median "
         f"{statistics.median(rels) if rels else float('nan'):.2g}, max "
         f"{max(rels) if rels else float('nan'):.2g}",
+        f"- Smoothed fit targets vs stored: max |diff| "
+        f"{max(targets) if targets else float('nan'):.2g} (median "
+        f"{statistics.median(targets) if targets else float('nan'):.2g}); within "
+        f"{TARGET_TOLERANCE:g}: {sum(t <= TARGET_TOLERANCE for t in targets)}/{len(targets)}",
         f"- Seed flips (different winning start point): {len(flips)} of {len(rels)}; "
         f"ties (the two winners' chi-square within {tie:g}): "
         f"{sum(p['seed_flip_is_tie'] for p in flips)}; largest winner chi-square difference "

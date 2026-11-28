@@ -1558,7 +1558,10 @@ section is ordered by ID, not by theme.
     0.43; σD ≈ 0.53, just above its 0.5 bound; ρ at its 0.8 upper bound, which the bound test does not check, KI-012).
     The stored 28.4 nm fit is the usual outcome (29 of 31 re-fits) although 29.4 nm is lower. Both are far from the
     TEM sizes (36.6 × 7.5 nm).
-  The bound-hit test rejects none of these solutions.
+  The bound-hit test rejects none of these solutions. The smoothed spectrum cannot be reproduced bit for bit on any
+  machine: the paper-era environment differs from the stored fit targets by up to 3.6e-14 and v1 by up to 2.1e-14
+  (checked for all 268 stored fits), so a fresh fit of such a spectrum can land in either minimum; the stored result
+  is the reference.
 - **Effect on published results:** Fig 3a–b at well F5 only (the stored, deeper minimum is the published value). A
   re-fit can move its length mean 33.9 → 39.1 nm and length SD 5.5 → 6.4 nm: one contour band in a narrow wedge at
   the top-left corner of panels a and b (about 3 % of the contoured area); panels c and d are unchanged. Zhang_2021 is
