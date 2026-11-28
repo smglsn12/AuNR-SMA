@@ -1,45 +1,79 @@
 [build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
 
 [project]
 name = "aunr-sma"
-version = "0.1.0"
-description = "Automated Gold Nanorod Spectral Morphology Analysis Pipeline"
+version = "1.0.0.dev0"
+description = "AuNR-SMA: automated gold nanorod spectral morphology analysis from UV-vis-NIR absorption spectra"
 readme = "README.md"
-requires-python = ">=3.8,<3.11"
-authors = [
-    {name = "Samuel P. Gleason"}
-]
-keywords = ["nanorods", "spectroscopy", "deconvolution", "gold nanoparticles"]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Samuel P. Gleason" }]
+keywords = ["gold nanorods", "absorption spectroscopy", "spectral deconvolution", "nanoparticle size distribution"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
 ]
 dependencies = [
-    "numpy==1.21.5",
-    "matplotlib==3.5.1",
-    "pandas==1.5.2",
-    "numba==0.55.2",
-    "joblib==1.1.0",
-    "scipy>=1.7",
-    "scikit-learn>=0.24",
-    "tabulate>=0.8",
-    "plotly>=5.0",
+    "joblib>=1.4",
+    "matplotlib>=3.9",
+    "numba>=0.60",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "scipy>=1.13",
 ]
 
-[project.optional-dependencies]
+[project.urls]
+Homepage = "https://github.com/smglsn12/AuNR-SMA"
+Paper = "https://doi.org/10.1021/acsnano.4c09753"
+"Original code (v0.0.0)" = "https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0"
+
+[dependency-groups]
 dev = [
-    "pytest>=7.0",
-    "black>=23.0",
+    "ipykernel>=6.29",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "pytest>=8.3",
+    "ruff>=0.8",
 ]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/aunr_sma"]
 
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["notebooks/*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "NPY", "D", "SIM", "RUF"]
+ignore = [
+    "D105", # magic methods need no docstring
+    "D107", # __init__ is documented on the class
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"scripts/**" = ["D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+markers = [
+    "data: needs the project dataset (set AUNR_SMA_DATA or place it in ./data); skipped when absent",
+    "slow: runs spectral fits or other long computations",
+]

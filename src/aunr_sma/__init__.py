@@ -1,23 +1,10 @@
+"""AuNR-SMA: automated gold nanorod spectral morphology analysis.
+
+Fits the length x diameter population distribution of a gold nanorod sample
+to its UV-vis-NIR absorption spectrum, as described in Gleason et al.,
+ACS Nano 2024, 18, 34646 (https://doi.org/10.1021/acsnano.4c09753).
 """
-AuNR-SMA: Automated Gold Nanorod Spectral Morphology Analysis Pipeline.
 
-Core classes and utilities for spectral deconvolution and size distribution analysis.
-"""
+from importlib.metadata import version
 
-from aunr_sma.core.deconvolution import Absorption_decon, Deconvolution_Output, TEM_sizes
-from aunr_sma.models.distributions import multivariate_skewnorm, gaussian
-from aunr_sma.io.input_objects import Input_Object, test_spectra_fit
-from aunr_sma.utils.spectrum import compute_ar_dist, ar_matrix_correction, calculate_spectrum
-
-__all__ = [
-    "Absorption_decon",
-    "Deconvolution_Output",
-    "TEM_sizes",
-    "multivariate_skewnorm",
-    "gaussian",
-    "Input_Object",
-    "test_spectra_fit",
-    "compute_ar_dist",
-    "ar_matrix_correction",
-    "calculate_spectrum",
-]
+__version__ = version("aunr-sma")
