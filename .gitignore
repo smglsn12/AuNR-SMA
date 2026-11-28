@@ -47,3 +47,6 @@ paper_pdfs/
 # Claude Code agent worktrees and local settings
 .claude/worktrees/
 .claude/settings.local.json
+
+# Side-by-side v0/paper vs v1 figure sheets for the author's visual check (not part of the release)
+figure_comparison/
