@@ -1179,22 +1179,26 @@ reference wherever the generating run is missing.
 
 ### KI-071 — Figures that cannot be regenerated from the repository
 
-- **SI S7** (rods + spheres + growth solution): its styling matches `fit_jakob_sphere_method`, whose growth-solution
-  path cannot run (`self.h12` is never set, and list arithmetic then fails); the growth-solution spectrum has no
-  source in the repository. Not reproducible.
+- **SI S7** (rods + spheres + growth solution): made with a pre-release version of the fitting procedure that was
+  later overwritten and never version-controlled (the author, 2026-11-28). The closest surviving code,
+  `fit_jakob_sphere_method`, matches its styling, but its growth-solution path cannot run (`self.h12` is never set,
+  and list arithmetic then fails) and the growth-solution spectrum has no source in the repository. Not reproducible.
 - **SI S8** (hemispherical vs flat tips): no code and no data in the repository (searched). Not reproducible.
-- **SI S4** (experimental vs simulated-from-TEM spectrum): no generating code found (no notebook simulates a spectrum
-  from TEM sizes; `TEM_sizes.fit` is a string literal, not code). Not reproducible from v0.
+- **SI S4** (experimental vs simulated-from-TEM spectrum): no generating code in v0 (no notebook simulates a spectrum
+  from TEM sizes; `TEM_sizes.fit` is a string literal, not code). v1 rebuilds it from Long Rod's TEM size histogram
+  and the simulated single-particle spectra, min-max normalised over 401–1699 nm; the digitised published curves sit
+  on v1's within about 0.003, and the author confirmed the rebuild.
 - **SI S2, rows 1–2**: no generating code (row 3 is Fig1 cell 13). While building v1 they were identified as
-  B3_Post_Clean and A12_Post_Clean, the only TEM data that match both published colour-bar scales and the blob extents
-  (the author thinks so too); `aunr_sma.analysis.figure_data.si_s2_projection_examples` rebuilds S2 from these TEM results and
-  the stored populations.
-- **Fig 1b and the dotted curves of Fig 1d**: `DF_Full_1_20_2021.joblib` is missing (KI-067). v1 redraws them
-  approximately from the profiles file.
-- **Fig 4i**: the source is not recorded (possibly the `Fig_3_predicted_population.pdf` written by
-  `calculate_overlap`; **unverified**).
+  B3_Post_Clean and A12_Post_Clean, the only TEM data that match both published colour-bar scales and the blob extents;
+  the author confirmed. `aunr_sma.analysis.figure_data.si_s2_projection_examples` rebuilds S2 from these TEM results
+  and the stored populations.
+- **Fig 1b and the dotted curves of Fig 1d**: `DF_Full_1_20_2021.joblib` is missing (KI-067). v1 redraws them from
+  the profiles file at the sizes whose peak positions match v0's panels (the author accepted this).
+- **Fig 4i**: no recorded code made it. The best match by far is Long Rod's predicted population as drawn by v0's
+  `calculate_overlap` (`Fig_3_predicted_population.pdf`); the author confirmed, and v1 draws it that way.
 - **Fig 1a** is a drawing.
-- **v1 status:** `not-reproducible` (S4, S7, S8, and the exact Fig 1b/1d curves; S2 rows 1–2 are rebuilt).
+- **v1 status:** `not-reproducible` (S7, S8, and the exact Fig 1b/1d curves; S2 rows 1–2, S4 and Fig 4i are rebuilt
+  and confirmed by the author).
 - **Audit refs:** A2-20, A6-03
 
 ### KI-072 — Software environment of the published runs

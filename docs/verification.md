@@ -242,8 +242,9 @@ v0 seeded neither the row shuffle nor the random forests and gradient boosting
   (T1), not the fits behind them ([KI-060](../KNOWN_ISSUES.md#ki-060--fig-2-validation-results-paper-files-unrecorded-run-hand-curated)–[KI-063](../KNOWN_ISSUES.md#ki-063--fig-4k-red-cutoff-inputs-generator-never-called-folder-edited)).
 - **Figures without code or data.** Fig 1b and the dotted curves of Fig 1d are redrawn
   approximately from the profiles file (the original `DF_Full_1_20_2021.joblib` is missing); SI S4
-  is rebuilt from the TEM sizes of Long Rod with no v0 code behind it; SI S7 and S8 are not
-  reproduced
+  is rebuilt from the TEM sizes of Long Rod with no v0 code behind it (confirmed by the author);
+  SI S7 is not reproduced because it was made with a pre-release version of the fitting procedure
+  that was overwritten and never version-controlled; SI S8 has no code or data
   ([KI-071](../KNOWN_ISSUES.md#ki-071--figures-that-cannot-be-regenerated-from-the-repository)).
 - **Random models.** Table S2's random-forest and gradient-boosting entries and Fig 3e–h are
   reproduced statistically only (T4).
