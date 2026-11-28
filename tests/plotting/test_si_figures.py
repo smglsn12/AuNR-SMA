@@ -1,0 +1,187 @@
+"""Smoke tests of the SI plotting functions and SI tables on tiny synthetic data (no dataset)."""
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pytest
+
+from aunr_sma.analysis import si_extra
+from aunr_sma.analysis.figure_data import (
+    S1_S2_LIMITS,
+    S3_LIMITS,
+    HistogramData,
+    OverlapIllustration,
+)
+from aunr_sma.analysis.overlap import overlap_with_projected_normal
+from aunr_sma.core.population import bivariate_gaussian_len_dia
+from aunr_sma.plotting import fig2, si
+from aunr_sma.workflows.application2 import PARAM_GRID
+from aunr_sma.workflows.ht_validation import ReagentSlices
+from aunr_sma.workflows.nabh4 import Trace
+
+LENGTHS = np.arange(10, 501)
+DIAMETERS = np.arange(5, 51)
+
+
+@pytest.fixture(autouse=True)
+def _close_figures():
+    yield
+    plt.close("all")
+
+
+@pytest.fixture(scope="module")
+def illustration() -> OverlapIllustration:
+    population = bivariate_gaussian_len_dia(
+        LENGTHS, DIAMETERS, [12.0, 40.0], [[4.0, 3.0], [3.0, 64.0]]
+    )
+    overlap = overlap_with_projected_normal(population, [42.0, 9.0, 11.0, 2.5])
+    measured = overlap.truth * 1.5
+    return OverlapIllustration(
+        "toy", overlap, measured, (42.0, 9.0, 11.0, 2.5), LENGTHS, DIAMETERS, S1_S2_LIMITS
+    )
+
+
+def test_s1a_sample_spectrum_uses_v0_cell_11_settings():
+    # S1a is the Fig 2a panel (same data, same v0 code).
+    wavelengths = np.arange(401.0, 1300.0)
+    absorbance = np.exp(-(((wavelengths - 1060) / 80) ** 2))
+    ax = fig2.plot_sample_spectrum(wavelengths, absorbance)
+    assert tuple(ax.figure.get_size_inches()) == (7.0, 6.0)
+    assert ax.get_title() == "Sample Spectrum"
+    assert list(ax.get_xticks()) == [600, 900, 1200]
+    assert ax.get_xlim() == (390, 1310)
+    assert ax.get_xticklabels()[0].get_fontsize() == 22
+
+
+def test_s1b_size_distribution_panel():
+    # S1b-d are the Fig 2b-d panels (same data, same v0 code).
+    values = np.random.default_rng(0).normal(100, 15, 500)
+    counts, edges = np.histogram(values, bins=20, density=True)
+    x = np.linspace(25, 175, 50)
+    ax = fig2.plot_size_distribution(
+        HistogramData(values, counts, edges),
+        x,
+        np.exp(-(((x - 100) / 15) ** 2)),
+        "Length",
+        "red",
+        [0.0, 0.01, 0.02, 0.03],
+    )
+    assert tuple(ax.figure.get_size_inches()) == (3.0, 3.0)
+    assert ax.get_title() == "Length Distribution"
+    assert ax.get_xlabel() == "Length (nm)"
+    assert ax.lines[0].get_color() == "red"
+    assert list(ax.get_yticks()) == [0.0, 0.01, 0.02, 0.03]
+
+
+@pytest.mark.parametrize(
+    ("limits", "expected_ticks"),
+    [(S1_S2_LIMITS, [50, 100, 150, 200]), (S3_LIMITS, [20, 40, 60, 80])],
+)
+def test_population_panel_keeps_v0_tick_density(illustration, limits, expected_ticks):
+    ax, colorbar = si.plot_population(
+        LENGTHS, DIAMETERS, illustration.overlap.predicted, "Predicted Population", limits=limits
+    )
+    assert tuple(ax.figure.get_size_inches()) == (4.0, 3.0)
+    assert ax.get_xlim() == limits["xlim"] and ax.get_ylim() == limits["ylim"]
+    # plt.xticks(fontsize=18) in v0 left the locator sized for 10 pt labels
+    ticks = ax.get_xticks()
+    lo, hi = limits["xlim"]
+    assert list(ticks[(ticks >= lo) & (ticks <= hi)]) == expected_ticks
+    assert colorbar.formatter(0.002, 0) == r"$2.00 \times 10^{-3}$"
+
+
+def test_si_s2_grid(illustration):
+    fig = si.plot_si_s2([illustration, illustration])
+    titles = [ax.get_title() for ax in fig.axes if ax.get_title()]
+    assert titles == ["Measured Population", "Measured Population Projected"] * 2
+    assert len(fig.axes) == 8  # 4 panels + 4 colour bars
+
+
+def test_si_s3_table_and_panels(illustration):
+    row = {
+        "illustration": illustration,
+        "fit_type": "len_dia_correlation",
+        "truth_summary": "42.0(9.0) 11.0(2.5) 3.8(0.9)",
+        "prediction_summary": "40.0(8.0) 12.0(2.0) 3.3(0.7)",
+    }
+    fig = si.plot_si_s3({"a": row, "b": row})
+    texts = [
+        cell.get_text().get_text()
+        for ax in fig.axes
+        for table in ax.tables
+        for cell in table.get_celld().values()
+    ]
+    assert f"{illustration.overlap.overlap:g}" in texts
+    assert "Predictions 42.0(9.0) 11.0(2.5) 3.8(0.9)" in texts
+    titles = [ax.get_title() for ax in fig.axes if ax.get_title()]
+    assert titles == ["Predicted Population", "Measured Population Projected", "Overlap Matrix"] * 2
+    panel = next(ax for ax in fig.axes if ax.get_title() == "Overlap Matrix")
+    assert panel.get_xlim() == S3_LIMITS["xlim"]
+
+
+def test_si_s4():
+    wavelengths = np.arange(401.0, 1300.0)
+    curve = np.exp(-(((wavelengths - 1060) / 80) ** 2))
+    comparison = si_extra.SpectrumComparison("toy", wavelengths, curve, curve, np.zeros((46, 491)))
+    ax = si.plot_si_s4(comparison)
+    assert [line.get_label() for line in ax.lines] == [
+        "Recreation From Simulations",
+        "Sample Spectrum",
+    ]
+    assert ax.get_title() == "Recration From Simualtions Using Measured Sizes"
+
+
+def test_si_s5_and_s6():
+    wavelengths = np.arange(450.0, 1150.0)
+    traces = [Trace(label, wavelengths, np.linspace(0, 1, 700)) for label in ("a", "b")]
+    ax = si.plot_si_s5(traces)
+    assert ax.get_xlabel() == "Energy (nm)"
+    assert [line.get_linewidth() for line in ax.lines] == [3, 3]
+    ax = si.plot_si_s6(traces)
+    assert ax.get_ylabel() == ""  # v0's wrong "Wavelength" y label (A7-19) is not drawn
+    assert ax.get_title() == "Impact of NaBH4 Stock Solution"
+
+
+def test_si_s9_colours_and_labels():
+    wavelengths = np.arange(450, 1301)
+    panels = [
+        ReagentSlices(
+            reagent,
+            np.arange(n),
+            [f"{reagent} : {i}" for i in range(n)],
+            wavelengths,
+            np.ones((n, wavelengths.size)),
+            np.full((n, wavelengths.size), 0.1),
+        )
+        for reagent, n in (("CTAB", 8), ("HQ", 9))
+    ]
+    fig = si.plot_si_s9(panels)
+    left, right = fig.axes
+    assert left.get_ylabel() == "Absorption (O.D.)" and right.get_ylabel() == ""
+    assert np.allclose(right.lines[0].get_color(), si.S9_COLORS[0])
+    # seaborn color_palette("Spectral", 9) reversed: first colour = Spectral(0.9)
+    assert np.allclose(si.S9_COLORS[0], plt.colormaps["Spectral"](0.9)[:3])
+    assert si.S9_COLORS.shape == (9, 3)
+
+
+def test_table_s1_layout():
+    table = si_extra.table_s1()
+    assert list(table.index[:3]) == ["Elastic Net", "Bayesian Ridge", "Kernel Ridge"]
+    assert table.loc["Gaussian Process (not in SI)", "Parameter 1"] == "alpha"
+    assert table.loc["Bayesian Ridge", "Values 1"] == str(PARAM_GRID["BR"]["alpha_init"])
+    assert table.loc["Elastic Net", "Parameter 3"] == ""
+
+
+def test_table_s2_layout_and_published_values():
+    scores = pd.DataFrame({"ENET": np.full(6, 0.21112944)}, index=list(si_extra.OUTPUT_LABELS))
+    table = si_extra.table_s2_si_layout(scores)
+    assert list(table.columns) == list(si_extra.OUTPUT_LABELS.values())
+    assert table.loc["Elastic Net"].tolist() == [21.1] * 6
+    published = si_extra.published_table_s2()
+    assert published.shape == (7, 6)
+    ar_mean = si_extra.OUTPUT_LABELS["Predicted AR Mean"]
+    assert published.loc["Gradient Boosting", ar_mean] == 10.2
