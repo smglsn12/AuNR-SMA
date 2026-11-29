@@ -33,9 +33,8 @@ uv run pytest verification        # paper-reproduction suite (verification/tests
   v0 manuscript code and the published results: golden values recorded from v0's notebooks, re-fits
   of stored spectra, Table S2, and the v0-vs-v1 equivalence harness. It reads the dataset (get it
   with `uv run scripts/download_data.py`, or point `AUNR_SMA_DATA` at a copy) and stops with an
-  error if the dataset is missing. On GitHub, the **Verify v1 reproduction** workflow runs it once
-  for every `feat` or `fix` pull request, when the pull request is marked ready for review (see
-  [below](#pull-request-titles)), and it can also be started by hand. See
+  error if the dataset is missing. On GitHub, the **Verify v1 reproduction** workflow runs it when
+  a release lands in `main`, and it can also be started by hand. See
   [docs/verification.md](docs/verification.md).
 
 A change that deliberately alters results, such as fixing a behavior listed in
@@ -115,12 +114,12 @@ breaking change. The type is one of:
 | `revert` | the reversal of an earlier change |
 
 The "PR title" workflow checks every pull request title and fails if it does not follow this form.
-A `feat` or `fix` pull request also runs the **Verify v1 reproduction** workflow, which downloads
-the 3.2 GB of the dataset the checks read and takes about an hour. It therefore runs once, not on
-every commit: open the pull request as a draft and mark it ready for review when it is ready to
-merge, which starts the run (a pull request opened as a non-draft starts it right away). To run it
-again after further commits, convert the pull request back to a draft and mark it ready again; the
-new run cancels any run in progress. Merge only once the workflow has passed.
+The **Verify v1 reproduction** workflow downloads the 3.2 GB of the dataset the checks read and
+takes about an hour, so it does not run on pull requests: it runs when a release lands in `main`
+([docs/releasing.md](docs/releasing.md)). If it fails there, the commits of the release are checked
+one by one to find the change responsible and to decide whether the new result is intended
+(recorded as described below) or a bug. To check a change earlier, run `uv run pytest verification`
+locally or start the workflow by hand on your branch.
 
 ## The no-behavior-change policy
 

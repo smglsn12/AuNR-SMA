@@ -1,22 +1,19 @@
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["gdown>=6"]
-# ///
 """Download the AuNR-SMA dataset from Google Drive and verify it against the manifest.
 
-The dataset lives in our public Google Drive folder. This script mirrors
-the whole folder into ``--output`` (default: ``data/`` at the repository root),
-then checks every file listed in ``data_manifest.csv`` for presence, size and
-SHA-256. Re-running the same command resumes an interrupted download (files that
-already exist are skipped); if every listed file is already present with the right
-size, Google Drive is not contacted at all. Finally it unpacks the Fig 4j
-edge-cutoff aggregates, ``Edge_cutoff_data/edge_cutoff_data.zip`` (6.2 GB
-extracted), into ``Edge_cutoff_data/edge_cutoff_data/``, where ``aunr_sma`` looks
-for them. The script never prompts, so it can run unattended (e.g. in CI).
+The dataset lives in our public Google Drive folder. This script mirrors the whole
+folder into ``--output`` (default: ``data/`` at the repository root), then checks every
+file listed in ``data_manifest.csv`` for presence, size and SHA-256. Re-running the same
+command resumes an interrupted download (files that already exist are skipped); if
+every listed file is already present with the right size, Google Drive is not contacted
+at all. Finally it unpacks the Fig 4j edge-cutoff aggregates,
+``Edge_cutoff_data/edge_cutoff_data.zip`` (6.2 GB extracted), into
+``Edge_cutoff_data/edge_cutoff_data/``, where ``aunr_sma`` looks for them. The script
+never prompts, so it can run unattended (e.g. in CI). The downloading itself is done by
+:mod:`aunr_sma.download`, which notebooks can also call directly.
 
-``--files LIST`` downloads and verifies only the files named in ``LIST`` (one path
-per line, relative to the dataset root). The "Verify v1 reproduction" workflow uses
-it with ``verification/required_data.txt``, the files the reproduction checks read.
+``--files LIST`` downloads and verifies only the files named in ``LIST`` (one path per
+line, relative to the dataset root). The "Verify v1 reproduction" workflow uses it with
+``verification/required_data.txt``, the files the reproduction checks read.
 
 Usage::
 
@@ -28,126 +25,23 @@ If you download somewhere other than ``data/``, point the package at it with the
 """
 
 import argparse
-import csv
-import hashlib
 import shutil
 import subprocess
-import time
 import zipfile
 from pathlib import Path
 
-import gdown
-from gdown.exceptions import DownloadError
+from aunr_sma.download import (
+    download_files,
+    download_folder,
+    manifest_path,
+    missing_files,
+    verify,
+)
 
-DRIVE_FOLDER_ID = "10ib3a317GnvsV7skDOs4LRmjGoQxSwdk"
-#: Pauses (s) before the second and third download attempt when Google Drive refuses files.
-RETRY_PAUSES_S = (60, 120)
 REPO_ROOT = Path(__file__).resolve().parent.parent
-MANIFEST = REPO_ROOT / "data_manifest.csv"
 EDGE_CUTOFF_ZIP = Path("Edge_cutoff_data") / "edge_cutoff_data.zip"
 #: Where ``aunr_sma.analysis.figure_data.fig4j_edge_cutoff`` reads the aggregates by default.
 EDGE_CUTOFF_DIR = Path("Edge_cutoff_data") / "edge_cutoff_data"
-
-
-def download(output: Path) -> None:
-    """Mirror the Google Drive dataset folder into ``output``.
-
-    Google Drive sometimes refuses single files of a large folder. gdown then
-    downloads the rest and raises ``DownloadError`` listing the refused files; the
-    folder is fetched again after a pause (:data:`RETRY_PAUSES_S`), skipping the
-    finished files, up to three attempts in all.
-
-    Parameters
-    ----------
-    output : pathlib.Path
-        Destination directory; the Drive folder's contents land directly in it.
-
-    Raises
-    ------
-    gdown.exceptions.DownloadError
-        If files are still missing after the last attempt.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        download(Path("data"))
-    """
-    output.mkdir(parents=True, exist_ok=True)
-    attempts = len(RETRY_PAUSES_S) + 1
-    for attempt in range(1, attempts + 1):
-        try:
-            # gdown >= 6 lists folders of any size (gdown 5 stopped at 50 files per folder);
-            # resume=True skips finished files and continues partial ones on a re-run. The
-            # output path must not end with a separator, or gdown nests a "<folder name>/" level.
-            gdown.download_folder(id=DRIVE_FOLDER_ID, output=str(output), resume=True)
-            return
-        except DownloadError as error:
-            print(f"Download attempt {attempt} of {attempts} failed: {error}")
-            if attempt == attempts:
-                raise
-            pause = RETRY_PAUSES_S[attempt - 1]
-            print(f"Retrying in {pause} s; files already downloaded are skipped.")
-            time.sleep(pause)
-
-
-def download_files(output: Path, paths: list[str]) -> None:
-    """Download only the listed files of the Google Drive folder into ``output``.
-
-    The folder is listed first (file IDs only, no download), then each file is fetched
-    on its own. Files that Google Drive refuses are fetched again after a pause
-    (:data:`RETRY_PAUSES_S`), up to three attempts in all.
-
-    Parameters
-    ----------
-    output : pathlib.Path
-        Dataset root; each file lands at ``output / path``.
-    paths : list of str
-        Paths relative to the dataset root, as in ``data_manifest.csv``.
-
-    Raises
-    ------
-    gdown.exceptions.DownloadError
-        If a path is not in the Drive folder, or files are still missing after the
-        last attempt.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        download_files(Path("data"), ["Long Rod.csv"])
-    """
-    output.mkdir(parents=True, exist_ok=True)
-    listing = gdown.download_folder(
-        id=DRIVE_FOLDER_ID, output=str(output), skip_download=True, quiet=True
-    )
-    ids = {item.path: item.id for item in listing}
-    unknown = [path for path in paths if path not in ids]
-    if unknown:
-        raise DownloadError("Not in the Google Drive folder: " + ", ".join(unknown))
-    print(f"Downloading {len(paths)} file(s) from the Google Drive folder ...")
-    todo = list(paths)
-    attempts = len(RETRY_PAUSES_S) + 1
-    for attempt in range(1, attempts + 1):
-        failed = []
-        for path in todo:
-            target = output / path
-            target.parent.mkdir(parents=True, exist_ok=True)
-            try:
-                # retries= covers dropped connections; a refused file raises at once.
-                gdown.download(id=ids[path], output=str(target), quiet=True, resume=True, retries=2)
-            except DownloadError as error:
-                print(f"  failed: {path} ({error})")
-                failed.append(path)
-        if not failed:
-            return
-        print(f"Download attempt {attempt} of {attempts}: {len(failed)} file(s) failed.")
-        if attempt == attempts:
-            raise DownloadError("Failed to download: " + ", ".join(failed))
-        pause = RETRY_PAUSES_S[attempt - 1]
-        print(f"Retrying them in {pause} s.")
-        time.sleep(pause)
-        todo = failed
 
 
 def read_file_list(path: Path) -> list[str]:
@@ -171,164 +65,6 @@ def read_file_list(path: Path) -> list[str]:
     """
     lines = path.read_text(encoding="utf-8").splitlines()
     return [line for line in lines if line.strip() and not line.startswith("#")]
-
-
-def read_manifest(manifest: Path) -> list[dict[str, str]]:
-    """Read the manifest rows (``path``, ``size_bytes``, ``sha256``).
-
-    Parameters
-    ----------
-    manifest : pathlib.Path
-        CSV written by ``scripts/make_data_manifest.py``.
-
-    Returns
-    -------
-    list of dict
-        One row per dataset file.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        entries = read_manifest(Path("data_manifest.csv"))
-    """
-    with manifest.open(newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle))
-
-
-def select_entries(manifest: Path, paths: list[str] | None = None) -> list[dict[str, str]]:
-    """Return the manifest rows, or only those of ``paths``.
-
-    Parameters
-    ----------
-    manifest : pathlib.Path
-        CSV with columns ``path``, ``size_bytes`` and ``sha256``.
-    paths : list of str, optional
-        Paths to keep (see :func:`read_file_list`); every row when omitted.
-
-    Returns
-    -------
-    list of dict
-        The selected rows.
-
-    Raises
-    ------
-    ValueError
-        If a path is not in the manifest.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        entries = select_entries(Path("data_manifest.csv"), ["Long Rod.csv"])
-    """
-    entries = read_manifest(manifest)
-    if paths is None:
-        return entries
-    by_path = {entry["path"]: entry for entry in entries}
-    unknown = [path for path in paths if path not in by_path]
-    if unknown:
-        raise ValueError(f"not in {manifest.name}: " + ", ".join(unknown))
-    return [by_path[path] for path in paths]
-
-
-def missing_files(data_dir: Path, manifest: Path, paths: list[str] | None = None) -> list[str]:
-    """List the manifest files that are absent or have the wrong size (no hashing).
-
-    Parameters
-    ----------
-    data_dir : pathlib.Path
-        Dataset root the manifest paths are relative to.
-    manifest : pathlib.Path
-        CSV with columns ``path``, ``size_bytes`` and ``sha256``.
-    paths : list of str, optional
-        Check only these manifest paths.
-
-    Returns
-    -------
-    list of str
-        Paths that still need to be downloaded; empty if nothing does.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        if missing_files(Path("data"), Path("data_manifest.csv")):
-            download(Path("data"))
-    """
-    missing = []
-    for entry in select_entries(manifest, paths):
-        path = data_dir / entry["path"]
-        if not path.is_file() or path.stat().st_size != int(entry["size_bytes"]):
-            missing.append(entry["path"])
-    return missing
-
-
-def sha256_file(path: Path) -> str:
-    """Return the hex SHA-256 digest of a file, read in chunks.
-
-    Parameters
-    ----------
-    path : pathlib.Path
-        File to hash.
-
-    Returns
-    -------
-    str
-        Lower-case hexadecimal digest.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        digest = sha256_file(Path("data/Long Rod.csv"))
-    """
-    with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
-
-
-def verify(data_dir: Path, manifest: Path, paths: list[str] | None = None) -> list[str]:
-    """Check every manifest entry for presence, size and SHA-256.
-
-    Parameters
-    ----------
-    data_dir : pathlib.Path
-        Dataset root the manifest paths are relative to.
-    manifest : pathlib.Path
-        CSV with columns ``path``, ``size_bytes`` and ``sha256``.
-    paths : list of str, optional
-        Check only these manifest paths.
-
-    Returns
-    -------
-    list of str
-        One message per problem; empty when everything matches.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        problems = verify(Path("data"), Path("data_manifest.csv"))
-    """
-    entries = select_entries(manifest, paths)
-    problems = []
-    for entry in entries:
-        path = data_dir / entry["path"]
-        expected_size = int(entry["size_bytes"])
-        if not path.is_file():
-            problems.append(f"missing: {entry['path']}")
-            continue
-        # Compare sizes first: it is free and catches truncated downloads before hashing.
-        size = path.stat().st_size
-        if size != expected_size:
-            problems.append(
-                f"size mismatch: {entry['path']} (expected {expected_size} bytes, found {size})"
-            )
-        elif sha256_file(path) != entry["sha256"]:
-            problems.append(f"checksum mismatch: {entry['path']}")
-
-    print(f"Checked {len(entries)} files listed in {manifest.name}: {len(problems)} problem(s).")
-    return problems
 
 
 def extract_edge_cutoff(data_dir: Path) -> bool:
@@ -459,23 +195,23 @@ def main(argv: list[str] | None = None) -> int:
     paths = read_file_list(args.files) if args.files else None
     if paths is not None:
         # Only the listed files: skip those already in place unless a fresh copy is wanted.
-        todo = paths if args.force_download else missing_files(output, MANIFEST, paths)
+        todo = paths if args.force_download else missing_files(output, paths)
         if todo:
+            print(f"Downloading {len(todo)} file(s) from the Google Drive folder ...")
             download_files(output, todo)
         else:
             print("listed files already present; skipping download")
-    elif not args.force_download and MANIFEST.is_file() and not missing_files(output, MANIFEST):
+    elif not args.force_download and not missing_files(output):
         print("dataset already complete; skipping download")
     else:
-        download(output)
+        download_folder(output)
 
     if args.skip_verify:
         print(f"Dataset in {output} (verification skipped).")
     else:
-        if not MANIFEST.is_file():
-            print(f"Cannot verify: manifest not found at {MANIFEST}. Use --skip-verify.")
-            return 1
-        problems = verify(output, MANIFEST, paths)
+        problems = verify(output, paths)
+        checked = len(paths) if paths is not None else "every"
+        print(f"Checked {checked} file(s) of {manifest_path().name}: {len(problems)} problem(s).")
         for problem in problems:
             print(f"  {problem}")
         if problems:

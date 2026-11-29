@@ -227,10 +227,10 @@ checks read, runs `uv run pytest verification` and the T2 harness on all 40 case
 preprocessing sweep), and uploads the T2 report. The files are listed in
 `verification/required_data.txt` (785 of 1,745 files, 3.2 GB of 4.3 GB) and fetched with
 `uv run scripts/download_data.py --files verification/required_data.txt`; a check that reads a
-file not on the list fails there with a missing-file error, and the file must then be added. It runs once for every `feat` or `fix` pull request, when the pull request
-is marked ready for review ([CONTRIBUTING.md](../CONTRIBUTING.md)), and can also be started by
-hand (Actions → Verify v1 reproduction → Run workflow); the release pull request, titled
-`chore: release vX.Y.Z`, does not run it. T3 is run by hand before each release
+file not on the list fails there with a missing-file error, and the file must then be added. It
+runs when a release lands in `main` and can also be started by hand (Actions → Verify v1
+reproduction → Run workflow); a release is tagged once it passes ([releasing.md](releasing.md)).
+T3 is run by hand before each release
 ([releasing.md](releasing.md)) and whenever the fitting code changes.
 
 **T2** needs the `v0.0.0` tag in the local clone (`git fetch --tags`); the full run takes tens of

@@ -1,7 +1,6 @@
 <!-- Title: `type(optional-scope)!: description`, with type feat, fix, docs, chore, refactor, test,
-ci, build, perf, style or revert (CONTRIBUTING.md, "Pull request titles"). Open a feat or fix
-pull request as a draft: marking it ready for review runs the reproduction workflow (about an
-hour). The release PR is `chore: release vX.Y.Z`. -->
+ci, build, perf, style or revert (CONTRIBUTING.md, "Pull request titles"). The release PR is
+`chore: release vX.Y.Z`. -->
 
 ## Summary
 

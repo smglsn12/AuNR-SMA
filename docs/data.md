@@ -21,7 +21,9 @@ already exist are skipped, so delete a file that fails verification before re-ru
 listed file is already present with the right size, the script only verifies and does not contact
 Google Drive (`--force-download` contacts it anyway); `--skip-verify` skips the check. Google Drive
 sometimes refuses large downloads for a while ("too many users have viewed or downloaded this
-file"); in that case, wait and re-run.
+file"); in that case, wait and re-run. The script does the downloading with `aunr_sma.download`,
+whose `ensure(patterns)` fetches only the files that match some patterns; the getting-started
+notebook uses it to download what each of its sections reads.
 
 Finally, the script extracts the Fig 4j aggregates from `Edge_cutoff_data/edge_cutoff_data.zip`
 into `Edge_cutoff_data/edge_cutoff_data/` (6.2 GB more; `--no-extract` skips this). The archive

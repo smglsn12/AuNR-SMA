@@ -1,39 +1,29 @@
 # Verification that v1 reproduces the v0 manuscript code and the published results.
-# It downloads the 3.2 GB of the dataset the checks read and takes about an hour, so it runs once
-# per pull request rather than on every commit: when a feat or fix pull request (Conventional Commits title, see CONTRIBUTING.md) is
-# marked ready for review, or is opened as a non-draft. It can also be started by hand (Actions tab
-# -> "Verify v1 reproduction" -> Run workflow). A change that alters results on purpose (e.g. by
-# fixing a logged bug) is expected to make it fail. See docs/verification.md.
+# It downloads the 3.2 GB of the dataset the checks read and takes about an hour, so it runs only
+# when a change lands in main (a release, merged by squash) and when started by hand (Actions tab ->
+# "Verify v1 reproduction" -> Run workflow); a release is tagged once it passes. If it fails, the
+# commits that landed are checked one by one to find the change responsible and whether the new
+# result is intended. A change that alters results on purpose (e.g. by fixing a logged bug) is
+# expected to make it fail. See docs/verification.md and docs/releasing.md.
 name: Verify v1 reproduction
 
 on:
   workflow_dispatch:
-  pull_request:
-    types: [opened, ready_for_review]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
-# A new run for the same pull request (or branch, when started by hand) cancels the one in
-# progress.
+# Every change that lands in main is verified: runs on the same branch queue instead of
+# cancelling each other.
 concurrency:
-  group: verify-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: verify-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   verify:
     name: Reproduction suite and v0 equivalence (Python 3.13, ubuntu-latest)
-    # Expressions have no regex: match "feat:", "feat(scope):", "feat!:" and the same for fix.
-    # Draft pull requests are skipped until they are marked ready for review.
-    if: >-
-      github.event_name == 'workflow_dispatch' || (
-      !github.event.pull_request.draft && (
-      startsWith(github.event.pull_request.title, 'feat:') ||
-      startsWith(github.event.pull_request.title, 'feat(') ||
-      startsWith(github.event.pull_request.title, 'feat!') ||
-      startsWith(github.event.pull_request.title, 'fix:') ||
-      startsWith(github.event.pull_request.title, 'fix(') ||
-      startsWith(github.event.pull_request.title, 'fix!')))
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:

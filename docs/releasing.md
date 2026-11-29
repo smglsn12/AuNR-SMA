@@ -19,11 +19,9 @@ creates the GitHub Release. Nothing is published to PyPI.
      ```
 
      The `## [X.Y.Z]` section becomes the release notes, so links in it must be absolute.
-   - Make sure the reproduction suite passes on `dev`. The "Verify v1 reproduction" workflow runs
-     it on every `feat` or `fix` pull request when it is marked ready for review; start it by hand
-     on `dev` (or run `AUNR_SMA_DATA=... uv run pytest verification`) if a later change has not been
-     checked. If the release deliberately changes results, the suite is expected to fail: record the
-     change in `CHANGELOG.md` and `known_issues.md` and update the affected golden values
+   - Make sure the reproduction suite passes on `dev`: run `AUNR_SMA_DATA=... uv run pytest
+     verification` locally, or start the "Verify v1 reproduction" workflow by hand on `dev`. If the
+     release deliberately changes results, the suite is expected to fail: record the change in `CHANGELOG.md` and `known_issues.md` and update the affected golden values
      ([verification.md](verification.md)).
    - Re-fit every stored fit behind a published number with the current code (T3, about
      50 minutes with 8 processes and 1.6 GB of memory each):
@@ -43,7 +41,12 @@ creates the GitHub Release. Nothing is published to PyPI.
 3. **Squash and merge it**, so each release is one commit on `main`. The commit title is the pull
    request title, `chore: release vX.Y.Z (#N)`.
 
-4. **Tag the release commit** with an annotated, signed tag and push it:
+4. **Wait for the reproduction run on `main`.** Landing in `main` starts the "Verify v1
+   reproduction" workflow (about an hour). Tag the release only once it passes. If it fails, check
+   the commits of the release one by one to find the change responsible; record an intended change
+   (`CHANGELOG.md`, `known_issues.md`, golden values) or fix the bug, and release again.
+
+5. **Tag the release commit** with an annotated, signed tag and push it:
 
    ```bash
    git switch main
@@ -53,7 +56,7 @@ creates the GitHub Release. Nothing is published to PyPI.
    git push origin vX.Y.Z
    ```
 
-5. **The release workflow** then
+6. **The release workflow** then
    - fails unless the tag equals `v` + the version in `pyproject.toml`;
    - builds the sdist and wheel with `uv build`;
    - extracts the `## [X.Y.Z]` section of `CHANGELOG.md` (and fails if it is missing or empty);
@@ -61,7 +64,7 @@ creates the GitHub Release. Nothing is published to PyPI.
 
    Check the release page once the workflow finishes.
 
-6. **Reset `dev` to `main`** so the next release starts clean. After a squash merge the two
+7. **Reset `dev` to `main`** so the next release starts clean. After a squash merge the two
    branches no longer share the release commits, so `dev` is reset rather than merged:
 
    ```bash

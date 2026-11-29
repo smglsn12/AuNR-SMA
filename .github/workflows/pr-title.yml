@@ -1,6 +1,5 @@
 # Pull request titles follow Conventional Commits: "type(optional-scope)!: description"
-# (see CONTRIBUTING.md). The type decides whether the reproduction workflow (verify-v1.yml)
-# runs when the pull request is marked ready for review: it runs for feat and fix.
+# (see CONTRIBUTING.md).
 name: PR title
 
 on:

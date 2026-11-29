@@ -31,8 +31,13 @@ them are absolute.
   records why the TEM labels of Application 2 use only the rods inside the simulated size range
   (length above 10 nm, diameter between 5 and 50 nm): they are combined with AuNR-SMA predictions,
   which cannot describe rods outside it. The rule reproduces all 30 labels from the TEM files.
-- `notebooks/getting_started.ipynb`: a short tour for new users, saved with its outputs (it runs
-  in about a minute). It fits one spectrum with `analyze_spectrum` and a batch with `run_batch`;
+- `aunr_sma.download`: `ensure(patterns)` downloads the dataset files that match some patterns
+  and are missing, into their folders, and checks them against the manifest (size and SHA-256);
+  `scripts/download_data.py` now uses it. `gdown` is a dependency, and the manifest ships with the
+  package.
+- `notebooks/getting_started.ipynb`: a short tour for new users, saved with its outputs. Each
+  section downloads the data it reads the first time it runs (about 640 MB in all); with the data
+  in place it runs in about a minute. It fits one spectrum with `analyze_spectrum` and a batch with `run_batch`;
   plots the simulated rod and sphere spectra, the validation set with its synthesis routes,
   spectra and TEM-measured rods, and the HT run with its predicted sizes (Fig. 3a–d); retrains the
   Application 2 random forests (Fig. 3e–h) and uses them to predict the sizes of new reagent
@@ -61,10 +66,9 @@ them are absolute.
   `run_fit_on_all` and `run_fit_on_all_red_cutoff` keep the filters off. The published figures
   and tables do not change (KI-001 and KI-003 in
   [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md)).
-- The "Verify v1 reproduction" workflow runs once for every pull request whose title has the type
-  `feat` or `fix`, when it is marked ready for review (or opened as a non-draft), and can still be
-  started by hand
-  ([CONTRIBUTING.md](https://github.com/smglsn12/AuNR-SMA/blob/main/CONTRIBUTING.md#pull-request-titles)).
+- The "Verify v1 reproduction" workflow runs when a release lands in `main`, and can still be
+  started by hand; a release is tagged once it passes
+  ([docs/releasing.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/releasing.md)).
   It downloads only the dataset files its checks read, listed in `verification/required_data.txt`
   (785 of 1,745 files, 3.2 GB of 4.3 GB), with the new `--files` option of
   `scripts/download_data.py`.

@@ -123,13 +123,26 @@ export AUNR_SMA_DATA=/path/to/aunr-sma-data          # needed if the data are no
 The script also extracts the Fig. 4j aggregates (6.2 GB, Deflate64, which requires `unzip` or
 7-Zip; `--no-extract` skips this). [docs/data.md](docs/data.md) describes every folder.
 
+To fetch only the files a task reads, `aunr_sma.download.ensure` takes file patterns relative to
+the dataset folder and downloads the matching files that are missing:
+
+```python
+from aunr_sma import download
+
+download.ensure(["Au NR Profiles (for size prediction model)/AuNR_Profiles_1_23_21.joblib"])
+```
+
+Fitting your own spectra needs only this file, the simulated rod spectra (235 MB).
+
 ## Getting started
 
-`notebooks/getting_started.ipynb` is a short tour of the package and the datasets that runs in
-about a minute. It fits one spectrum and a batch, plots the simulated spectra, the validation set
-with its TEM measurements and the HT run with its predicted sizes, trains the Application 2 models
-to predict sizes from new reagent volumes, and shows the literature spectra without size labels
-with their predicted sizes.
+`notebooks/getting_started.ipynb` is a short tour of the package and the datasets. It fits one
+spectrum and a batch, plots the simulated spectra, the validation set with its TEM measurements and
+the HT run with its predicted sizes, trains the Application 2 models to predict sizes from new
+reagent volumes, and shows the literature spectra without size labels with their predicted sizes.
+It needs no separate set-up of the data: each section downloads the files it reads the first time
+it runs (about 640 MB in all, about 10 minutes), and with the data in place the notebook runs in
+about a minute.
 
 ## Reproducing the paper figures
 
@@ -292,9 +305,9 @@ uv run pytest                 # unit tests; no dataset needed; CI runs them on e
 uv run pytest verification    # reproduction suite; needs the dataset
 ```
 
-On GitHub, the "Verify v1 reproduction" workflow runs the reproduction suite once for every `feat`
-or `fix` pull request, when it is marked ready for review ([CONTRIBUTING.md](CONTRIBUTING.md)), and
-it can also be started by hand.
+On GitHub, the "Verify v1 reproduction" workflow runs the reproduction suite when a release lands
+in `main`, and it can also be started by hand; a release is tagged once it passes
+([docs/releasing.md](docs/releasing.md)).
 
 
 ## Citing
