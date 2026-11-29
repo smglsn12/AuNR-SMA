@@ -165,13 +165,15 @@ def test_end_to_end_against_v1_golden(data_root: Path, fixtures_dir: Path) -> No
     full = output.fit_results["len_dia_correlation"][0]
     assert len(full[1]) == len(golden["fits"]) and len(full[2]) == len(golden["bad_fits"])
     best = golden["fits"][golden["best_index"]]
-    # Bit-identical on the reference platform; other BLAS/CPU builds may differ slightly.
-    assert _rel(best["true_distributions"], full[0][4]) < 1e-6
-    assert _rel(best["kopt"], full[0][1]) < 1e-6
+    # Bit-identical on the reference platform; other BLAS/CPU builds differ slightly (1.3e-6 on
+    # GitHub's Linux runners), so the best fit gets the same tolerance as every start point.
+    assert _rel(best["true_distributions"], full[0][4]) < 1e-4
+    assert _rel(best["kopt"], full[0][1]) < 1e-4
     for fit, expected in zip(full[1], golden["fits"], strict=True):
         assert [float(v) for v in fit[5]] == expected["x0"]
         assert _rel(expected["true_distributions"], fit[4]) < 1e-4
-    assert abs(float(np.sum(output.smoothed_spectrum)) - golden["smoothed_spectrum_sum"]) < 1e-10
+    # Up to ~1e-12 per point across machines (see test_smoothed_targets).
+    assert abs(float(np.sum(output.smoothed_spectrum)) - golden["smoothed_spectrum_sum"]) < 1e-9
 
 
 @pytest.mark.slow
