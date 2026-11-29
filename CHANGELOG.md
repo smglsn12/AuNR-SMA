@@ -18,9 +18,17 @@ them are absolute.
   (the test, the measured value and the threshold), and `summary()` describes any result in one
   line, so the output of `run_batch` splits directly into accepted and rejected spectra
   ([Using AuNR-SMA on new spectra](https://github.com/smglsn12/AuNR-SMA/blob/main/README.md#using-aunr-sma-on-new-spectra)).
-- A [Datasets](https://github.com/smglsn12/AuNR-SMA/blob/main/README.md#datasets) section in the
-  README on the simulated single-particle spectra, the labeled validation set and the unlabeled
-  high-throughput run, with the loader for each.
+- `aunr_sma.datasets`: the paper's three datasets as tables for reuse. `simulated_rods()` and
+  `simulated_spheres()` give the simulated single-particle spectra; `validation_set()` and
+  `validation_particles()` give the synthesis conditions, spectra and TEM sizes (every measured
+  rod) of the 30 validation samples; `ht_run()` gives the synthesis conditions, spectra and
+  AuNR-SMA sizes of the 95 wells of the unlabeled HT run. The README has a
+  [Datasets](https://github.com/smglsn12/AuNR-SMA/blob/main/README.md#datasets) section on them.
+- KI-099 in
+  [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md)
+  records why the TEM labels of Application 2 use only the rods inside the simulated size range
+  (length above 10 nm, diameter between 5 and 50 nm): they are combined with AuNR-SMA predictions,
+  which cannot describe rods outside it. The rule reproduces all 30 labels from the TEM files.
 - A pull request title check: titles follow Conventional Commits
   ([CONTRIBUTING.md](https://github.com/smglsn12/AuNR-SMA/blob/main/CONTRIBUTING.md#pull-request-titles)).
 

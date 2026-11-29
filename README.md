@@ -14,6 +14,10 @@ and aspect ratio (AR) distributions. This repository is the code for Gleason *et
 Gold Nanorod Spectral Morphology Analysis Pipeline", *ACS Nano* **2024**, 18, 34646
 ([doi:10.1021/acsnano.4c09753](https://doi.org/10.1021/acsnano.4c09753)).
 
+The repository also shares the [datasets](#datasets) behind the paper: simulated absorption spectra
+of single gold nanorods and near-spherical particles, a validation set of syntheses with their
+reagent volumes and TEM-measured sizes, and an unlabeled HT run with the sizes AuNR-SMA predicts.
+
 ## Versions
 
 - **v1.0.1 (this release)** is an installable Python package with a locked environment, tests and
@@ -23,6 +27,67 @@ Gold Nanorod Spectral Morphology Analysis Pipeline", *ACS Nano* **2024**, 18, 34
   with the manuscript, kept unchanged. It reads its data from hard-coded Windows paths and was run
   on a 2021 software stack, so it does not run as is.
   [docs/migration_from_v0.md](docs/migration_from_v0.md) maps each part of v0 to v1.
+
+## Datasets
+
+This repository shares three datasets that can be reused independently of AuNR-SMA. Once the data
+are downloaded ([Data](#data)), `aunr_sma.datasets` loads each as a table. Sizes are in nm,
+reagent volumes in µL, and size statistics are the mean and standard deviation (SD) of the
+particles.
+
+**1. Simulated single-particle spectra.** Absorption spectra of single gold particles simulated
+with SCUFF-EM from 401 to 1699 nm in 1 nm steps:
+
+- Nanorods with hemispherical ends, a diameter of 5–50 nm, a length of 10–500 nm in 1 nm steps
+  and an AR above 1.5 and up to 10 (10,754 spectra). Each spectrum is the orientation-averaged
+  absorption cross section (m²) of the rod in water (permittivity 1.8), computed with the optical
+  constants of gold of Johnson and Christy. Every AuNR-SMA fit uses them as its basis set; 48 of
+  the smallest rods (5–12 nm wide, 10–21 nm long) contain negative absorption (KI-098).
+- Near-spherical particles, simulated in the same way, with an AR of 1.0–1.6 in steps of 0.1 and a
+  long axis of 10–100 nm in 1 nm steps (637 spectra). 124 of these simulations failed and hold zeros or negative absorption,
+  mostly for long axes below about 18 nm, so `simulated_spheres()` leaves them out by default
+  (KI-098 in [docs/known_issues.md](docs/known_issues.md)).
+
+```python
+from aunr_sma import datasets
+
+rods = datasets.simulated_rods()  # 10,754 rows (diameter_nm, length_nm), one column per nm
+spectrum = rods.loc[(20, 80)]  # 20 nm x 80 nm rod; its absorption peaks at 836 nm
+spheres = datasets.simulated_spheres()  # 513 spectra, rows (aspect_ratio, long_axis_nm)
+```
+
+**2. Validation set: synthesis conditions and TEM sizes.** 30 samples from our high-throughput
+(HT) validation syntheses, each with its seven reagent volumes (water, CTAB, HAuCl4, AgNO3,
+hydroquinone and two NaBH4 additions), its absorption spectrum (400–1300 nm) and the length,
+diameter and AR of every rod measured by TEM (39,193 rods in total). The sample sizes use every
+measured rod, as the Fig. 2 validation does, so they describe the whole sample. The paper's
+Application 2 models were trained on these samples with sizes from the rods inside the simulated
+size range only, to match the AuNR-SMA predictions they were combined with (KI-099 in
+[docs/known_issues.md](docs/known_issues.md)).
+
+```python
+validation = datasets.validation_set()  # 30 rows: well, reagents, TEM sizes
+validation = datasets.validation_set(spectra=True)  # and the spectrum, one column per nm
+particles = datasets.validation_particles()  # one row per measured rod
+```
+
+The Fig. 2 validation also uses 253 spectra digitized from published articles, with the sizes the
+articles report (`All Spectra Corrected 11_23/` and `Size DF Corrections 11_23.csv`);
+`aunr_sma.analysis.figure_data.fig2_validation_table()` gives the 41 Fig. 2 samples with their
+measured and predicted sizes.
+
+**3. Unlabeled HT run with AuNR-SMA sizes.** The 95 wells of our 03/31/2021 HT plate vary the same
+seven reagent volumes and have no TEM measurement. AuNR-SMA predicted the size distribution of 43
+of them (Fig. 3a–d); the other wells have no prediction (NaN). With the validation set, these
+wells train the Application 2 models from reagent volumes to sizes (Fig. 3e–h, Tables S1–S2).
+
+```python
+wells = datasets.ht_run()  # 95 rows: reagents and AuNR-SMA sizes
+wells = datasets.ht_run(spectra=True)  # and the processed spectrum (450–1300 nm)
+```
+
+The raw spectra and synthesis input sheets of the HT run are in `Unlabeled_HT_Run_Raw_data/`, and
+[docs/data.md](docs/data.md) describes every file of the dataset.
 
 ## Installation
 
@@ -56,60 +121,6 @@ export AUNR_SMA_DATA=/path/to/aunr-sma-data          # needed if the data are no
 
 The script also extracts the Fig. 4j aggregates (6.2 GB, Deflate64, which requires `unzip` or
 7-Zip; `--no-extract` skips this). [docs/data.md](docs/data.md) describes every folder.
-
-## Datasets
-
-Three parts of the dataset are useful beyond reproducing the paper. Paths are relative to the
-dataset folder, `aunr_sma.config.data_dir()`.
-
-**Simulated single-particle spectra.**
-`Au NR Profiles (for size prediction model)/AuNR_Profiles_1_23_21.joblib` (235 MB) holds the
-orientation-averaged absorption spectrum of every gold nanorod with a diameter of 5–50 nm and a
-length of 10–500 nm in 1 nm steps, from 401 to 1699 nm: an array of 46 diameters × 491 lengths ×
-1299 wavelengths. The spectra were simulated with SCUFF-EM, a boundary element method solver, and
-every fit uses them as its basis set.
-
-```python
-from aunr_sma.io.profiles import load_profiles
-
-profiles = load_profiles()  # float64, shape (46, 491, 1299)
-rod = profiles[20 - 5, 80 - 10]  # 20 nm x 80 nm rod; its absorption peaks at 836 nm
-```
-
-**Labeled validation set.** These samples have independently measured sizes.
-
-- `All Spectra Corrected 11_23/` holds 255 spectra as two-column CSVs: 253 digitized from published
-  articles, whose reported means and SDs of length, diameter and AR are in
-  `Size DF Corrections 11_23.csv`, and our `Long Rod` and `Short_Rod_Wang` samples.
-- `Nimbus_070721_post_clean_use.csv` holds the 52 spectra of our 07/07/2021 high-throughput (HT)
-  validation plate, one per row. `TEM_Results/` holds the TEM size measurements: 64 `.mat` files
-  for our samples and 42 CSV and XLSX files for literature samples.
-- `PAPER FILES 790 nm on processed/790 nm on with true vals/` holds 67 stored validation fits with
-  the measured sizes attached. The 41 that pass the paper's filters form the Fig. 2 validation set.
-
-```python
-from aunr_sma.analysis.figure_data import fig2_validation_table
-from aunr_sma.config import data_dir
-from aunr_sma.io.tem import read_size_table, read_tem_file
-
-reported = read_size_table(data_dir() / "Size DF Corrections 11_23.csv")  # literature sizes
-tem = read_tem_file(data_dir() / "TEM_Results" / "A11_Post_Clean.mat")  # 409 particles
-table = fig2_validation_table()  # the 41 Fig. 2 samples: measured and predicted sizes, overlap
-```
-
-**Unlabeled HT run.** The 95 wells of our 03/31/2021 plate vary the reagent volumes and have no
-size measurement, so the AuNR-SMA predictions are their only size information.
-`Nirvana_data_processed_033021_amts.csv` holds each well's seven reagent volumes and its processed
-spectrum (450–1300 nm), `Nimbus_033021_fits/` the 44 stored fits (43 with a prediction) and
-`Unlabeled_HT_Run_Raw_data/` the raw spectra and synthesis input sheets. Application 1 (Fig. 3a–d)
-maps the predictions over the reagent volumes, and Application 2 (Fig. 3e–h, Tables S1–S2) trains
-models from reagent volumes to sizes on these 43 wells and 30 labeled samples.
-
-```python
-from aunr_sma.workflows.application1 import predicted_sizes_table
-
-wells = predicted_sizes_table()  # 95 rows: reagent volumes, spectrum, six predicted sizes
-```
 
 ## Reproducing the paper figures
 
