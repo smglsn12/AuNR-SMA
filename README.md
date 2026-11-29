@@ -16,7 +16,7 @@ Gold Nanorod Spectral Morphology Analysis Pipeline", *ACS Nano* **2024**, 18, 34
 
 ## Versions
 
-- **v1.0.0 (this release)** is an installable Python package with a locked environment, tests and
+- **v1.0.1 (this release)** is an installable Python package with a locked environment, tests and
   two notebooks that regenerate the figures and tables of the paper. It reproduces the results of
   v0.0.0 (see [Verification](#verification)). Use v1 for new work.
 - **[v0.0.0](https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0)** is the code submitted
@@ -38,7 +38,7 @@ uv sync
 To install the package into another environment with pip:
 
 ```bash
-pip install "git+https://github.com/smglsn12/AuNR-SMA@v1.0.0"
+pip install "git+https://github.com/smglsn12/AuNR-SMA@v1.0.1"
 ```
 
 ## Data
@@ -56,6 +56,60 @@ export AUNR_SMA_DATA=/path/to/aunr-sma-data          # needed if the data are no
 
 The script also extracts the Fig. 4j aggregates (6.2 GB, Deflate64, which requires `unzip` or
 7-Zip; `--no-extract` skips this). [docs/data.md](docs/data.md) describes every folder.
+
+## Datasets
+
+Three parts of the dataset are useful beyond reproducing the paper. Paths are relative to the
+dataset folder, `aunr_sma.config.data_dir()`.
+
+**Simulated single-particle spectra.**
+`Au NR Profiles (for size prediction model)/AuNR_Profiles_1_23_21.joblib` (235 MB) holds the
+orientation-averaged absorption spectrum of every gold nanorod with a diameter of 5–50 nm and a
+length of 10–500 nm in 1 nm steps, from 401 to 1699 nm: an array of 46 diameters × 491 lengths ×
+1299 wavelengths. The spectra were simulated with SCUFF-EM, a boundary element method solver, and
+every fit uses them as its basis set.
+
+```python
+from aunr_sma.io.profiles import load_profiles
+
+profiles = load_profiles()  # float64, shape (46, 491, 1299)
+rod = profiles[20 - 5, 80 - 10]  # 20 nm x 80 nm rod; its absorption peaks at 836 nm
+```
+
+**Labeled validation set.** These samples have independently measured sizes.
+
+- `All Spectra Corrected 11_23/` holds 255 spectra as two-column CSVs: 253 digitized from published
+  articles, whose reported means and SDs of length, diameter and AR are in
+  `Size DF Corrections 11_23.csv`, and our `Long Rod` and `Short_Rod_Wang` samples.
+- `Nimbus_070721_post_clean_use.csv` holds the 52 spectra of our 07/07/2021 high-throughput (HT)
+  validation plate, one per row. `TEM_Results/` holds the TEM size measurements: 64 `.mat` files
+  for our samples and 42 CSV and XLSX files for literature samples.
+- `PAPER FILES 790 nm on processed/790 nm on with true vals/` holds 67 stored validation fits with
+  the measured sizes attached. The 41 that pass the paper's filters form the Fig. 2 validation set.
+
+```python
+from aunr_sma.analysis.figure_data import fig2_validation_table
+from aunr_sma.config import data_dir
+from aunr_sma.io.tem import read_size_table, read_tem_file
+
+reported = read_size_table(data_dir() / "Size DF Corrections 11_23.csv")  # literature sizes
+tem = read_tem_file(data_dir() / "TEM_Results" / "A11_Post_Clean.mat")  # 409 particles
+table = fig2_validation_table()  # the 41 Fig. 2 samples: measured and predicted sizes, overlap
+```
+
+**Unlabeled HT run.** The 95 wells of our 03/31/2021 plate vary the reagent volumes and have no
+size measurement, so the AuNR-SMA predictions are their only size information.
+`Nirvana_data_processed_033021_amts.csv` holds each well's seven reagent volumes and its processed
+spectrum (450–1300 nm), `Nimbus_033021_fits/` the 44 stored fits (43 with a prediction) and
+`Unlabeled_HT_Run_Raw_data/` the raw spectra and synthesis input sheets. Application 1 (Fig. 3a–d)
+maps the predictions over the reagent volumes, and Application 2 (Fig. 3e–h, Tables S1–S2) trains
+models from reagent volumes to sizes on these 43 wells and 30 labeled samples.
+
+```python
+from aunr_sma.workflows.application1 import predicted_sizes_table
+
+wells = predicted_sizes_table()  # 95 rows: reagent volumes, spectrum, six predicted sizes
+```
 
 ## Reproducing the paper figures
 
@@ -85,8 +139,30 @@ window edge and the peak. Each spectrum then follows one of two routes:
 
 ## Using AuNR-SMA on new spectra
 
-`analyze_spectrum` runs the paper's procedure on one spectrum (a two-column CSV of wavelength in nm
-and absorbance; about 10–40 s and 1.6 GB of memory per fit):
+`analyze_spectrum` analyzes one spectrum and `run_batch` analyzes many. Both run the paper's
+automated procedure ([Method in brief](#method-in-brief)) and take the same input:
+
+- **Spectrum:** a CSV file with two columns, wavelength in nm and absorbance, that covers the
+  longitudinal peak and the red edge. The first row is read as a header (KI-006), and spectra that
+  are not on a 1 nm grid are interpolated onto one (KI-093). A spectrum held in memory can be
+  passed as `(name, wavelengths, absorbance)`.
+- **Smoothing:** `smoothing_params=(window, order)` of the Savitzky–Golay filter. The paper used
+  (51, 3) for the literature spectra and (101, 3) for our HT validation spectra (KI-049).
+
+One fit takes about 10–40 s and 1.6 GB of memory.
+
+By default, each spectrum must pass the selection the paper applied to the HT spectra, which have
+no measured size: the longitudinal peak is the maximum of the spectrum (screening) and lies above
+795 nm, and the red edge is complete (the smoothed fit window ends below 0.5 of its maximum). A
+spectrum that fails is rejected: `rejected` gives the reason, and there is no `output` and no
+result file. v0 applied the last two tests only in its analysis notebooks, and
+`paper_filters=False` reproduces v0 and v1.0.0 exactly (KI-001 and KI-003 in
+[docs/known_issues.md](docs/known_issues.md)). The paper's third filter, a TEM mean diameter above
+6 nm, needs a measured size and applies only to the validation set.
+
+### One spectrum: `analyze_spectrum`
+
+Use `analyze_spectrum` for a single sample, or to try smoothing settings before a batch:
 
 ```python
 from aunr_sma import analyze_spectrum
@@ -94,44 +170,60 @@ from aunr_sma.config import data_dir
 
 spectra = data_dir() / "All Spectra Corrected 11_23"
 result = analyze_spectrum(spectra / "Long Rod.csv", smoothing_params=(51, 3))
-print(result.route, result.uncertain)  # constrained_650 [False]
-print(result.output.prediction_summary())  # 107.0(24.3) 19.1(4.3) 5.7(0.9)
+print(result.route, result.rejected, result.uncertain)  # constrained_650 None [False]
+print(result.summary())  # 107.0(24.3) 19.1(4.3) 5.7(0.9)
 ```
 
-`result.route` names the route taken, `output.prediction_summary()` gives the mean (SD) of the
-length and diameter in nm and of the AR, and `output.predicted_sizes()` the unrounded values.
+`analyze_spectrum` prints nothing and writes a result file only when `output_dir` names an existing
+folder. `result.summary()` gives the mean (SD) of the length and diameter in nm and of the AR, or
+the rejection reason, and `result.output.predicted_sizes()` the unrounded values. Two outcomes pass
+the filters without giving sizes: a fit whose start points all fail but agree, kept as in v0
+("Failed Fit, all fits hit bounds", KI-017), and a 650 nm fit with no single stable result ("no
+unique fit"; `output` is `['Better Spectrum Please', first, second]`).
 
-`run_batch` fits many spectra, in parallel with `processes`, and writes v0-named result files into
-an existing folder (in a script, call it under `if __name__ == "__main__":`):
+### Many spectra: `run_batch`
+
+Use `run_batch` for a folder of spectra, such as the wells of a plate. It analyzes each spectrum as
+`analyze_spectrum` does, in parallel worker processes (`processes`; use at most 4 to stay within
+memory), writes one result file per accepted spectrum into `output_dir`, and returns the results in
+input order. The worker processes require a script to call it under `if __name__ == "__main__":`.
 
 ```python
 from pathlib import Path
 
-from aunr_sma import DeconvolutionOutput, run_batch
+from aunr_sma import run_batch
+from aunr_sma.config import data_dir
 
-Path("results").mkdir(exist_ok=True)
-csvs = sorted(spectra.glob("Chang_2018_Figure_3_*.csv"))
-for r in run_batch(csvs, smoothing_params=(51, 3), output_dir="results", processes=4):
-    summary = r.output.prediction_summary() if isinstance(r.output, DeconvolutionOutput) else "-"
-    print(f"{r.name:27}{r.route:17}{summary}")
+if __name__ == "__main__":
+    spectra = data_dir() / "All Spectra Corrected 11_23"
+    csvs = sorted(spectra.glob("Chang_2018_Figure_3_*.csv"))
+    Path("results").mkdir(exist_ok=True)
+    results = run_batch(csvs, smoothing_params=(51, 3), output_dir="results", processes=4)
+    for r in results:
+        print(f"{r.name:27}{r.summary()}")
+    rejected = [r for r in results if r.rejected]
+    print(f"{len(results) - len(rejected)} accepted, {len(rejected)} rejected")
 ```
 
 ```text
-Chang_2018_Figure_3_Blue   constrained_650  42.3(5.3) 6.9(0.9) 6.4(1.0)
-Chang_2018_Figure_3_Green  constrained_650  72.8(18.2) 9.3(2.2) 7.9(1.2)
-Chang_2018_Figure_3_Pink   constrained_650  144.2(26.5) 17.4(3.2) 8.0(1.2)
-Chang_2018_Figure_3_Red    constrained_650  60.3(7.0) 11.5(3.9) 5.7(1.5)
-Chang_2018_Figure_3_Yellow constrained_650  Failed Fit, all fits hit bounds
+Chang_2018_Figure_3_Blue   42.3(5.3) 6.9(0.9) 6.4(1.0)
+Chang_2018_Figure_3_Green  rejected: red edge at 0.98 of the maximum, not below 0.5 (incomplete spectrum)
+Chang_2018_Figure_3_Pink   rejected: red edge at 1.00 of the maximum, not below 0.5 (incomplete spectrum)
+Chang_2018_Figure_3_Red    60.3(7.0) 11.5(3.9) 5.7(1.5)
+Chang_2018_Figure_3_Yellow rejected: red edge at 0.63 of the maximum, not below 0.5 (incomplete spectrum)
+2 accepted, 3 rejected
 ```
 
-The paper's post-hoc filters (peak above 795 nm, spectrum complete on the red edge, mean diameter
-above 6 nm) are not applied automatically, so new results should be checked against them (KI-001
-and KI-003 in [docs/known_issues.md](docs/known_issues.md)); the paper drops `Chang_2018_Figure_3_Pink`, whose
-spectrum ends at its peak. The "Failed Fit" line is a v0 rule that v1 keeps: when every start point
-fails but the failed fits agree, the failure is saved as the result (KI-017).
+Three of the five spectra end before the absorbance falls to half its maximum on the red edge, and
+the paper drops the same three. `results/` holds the two accepted fits under v0's file names (e.g.
+`len_dia_rel_stdChang_2018_Figure_3_Blue650_nm_on.joblib`), and `joblib.load` reads one back as a
+`DeconvolutionOutput`. Inputs with the same sample name write the same file; `run_batch` warns
+about them before it starts (KI-007).
 
-`AbsorptionDeconvolution` runs one fit with explicit settings, here with the fit window starting at
-800 nm as in the edge-cut-off study of Fig. 4j:
+### Advanced: explicit settings and stored results
+
+`AbsorptionDeconvolution` runs one fit with explicit settings and no filters, here with the fit
+window starting at 800 nm as in the edge-cut-off study of Fig. 4j:
 
 ```python
 from aunr_sma import AbsorptionDeconvolution
@@ -177,8 +269,9 @@ uv run pytest                 # unit tests; no dataset needed; CI runs them on e
 uv run pytest verification    # reproduction suite; needs the dataset
 ```
 
-The reproduction suite is run by hand, locally or with the "Verify v1 reproduction" workflow on
-GitHub.
+On GitHub, the "Verify v1 reproduction" workflow runs the reproduction suite once for every `feat`
+or `fix` pull request, when it is marked ready for review ([CONTRIBUTING.md](CONTRIBUTING.md)), and
+it can also be started by hand.
 
 
 ## Citing

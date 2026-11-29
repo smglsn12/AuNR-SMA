@@ -15,6 +15,7 @@ import pandas as pd
 import pytest
 
 from aunr_sma import legacy
+from aunr_sma.analysis.validation import is_complete
 from aunr_sma.core import AbsorptionDeconvolution
 from aunr_sma.core.deconvolution import rebaseline
 from aunr_sma.pipeline import analyze_spectrum, classify_spectrum
@@ -152,7 +153,9 @@ def test_end_to_end_against_v1_golden(data_root: Path, fixtures_dir: Path) -> No
     """Full procedure on one spectrum vs committed numbers (T2-verified equal to v0)."""
     golden = json.loads((fixtures_dir / "core" / "e2e_requejo18_6_blue.json").read_text())
     result = analyze_spectrum(
-        data_root / LIT / "Katherinne_Requejo_2018_Figure_6_Blue.csv", smoothing_params=[51, 3]
+        data_root / LIT / "Katherinne_Requejo_2018_Figure_6_Blue.csv",
+        smoothing_params=[51, 3],
+        paper_filters=False,
     )
     output = result.output
     assert result.route == golden["route"] and output.name == golden["name"]
@@ -168,3 +171,36 @@ def test_end_to_end_against_v1_golden(data_root: Path, fixtures_dir: Path) -> No
         assert [float(v) for v in fit[5]] == expected["x0"]
         assert _rel(expected["true_distributions"], fit[4]) < 1e-4
     assert abs(float(np.sum(output.smoothed_spectrum)) - golden["smoothed_spectrum_sum"]) < 1e-10
+
+
+@pytest.mark.slow
+def test_paper_filters_drop_a_spectrum_the_paper_drops(data_root: Path, tmp_path: Path) -> None:
+    """Chang 2018 Fig 3 Pink ends at its peak: kept as in v1.0.0 with the filters off,
+    rejected and not saved by default (the paper drops it as incomplete, KI-003)."""
+    csv = data_root / LIT / "Chang_2018_Figure_3_Pink.csv"
+    name = "len_dia_rel_stdChang_2018_Figure_3_Pink650_nm_on.joblib"
+    stored = legacy.load(data_root / STORED_RUN / "790 nm on with true vals" / name)
+    assert not is_complete(stored)
+    unfiltered_dir, filtered_dir = tmp_path / "unfiltered", tmp_path / "filtered"
+    unfiltered_dir.mkdir()
+    filtered_dir.mkdir()
+
+    unfiltered = analyze_spectrum(
+        csv, smoothing_params=[51, 3], output_dir=unfiltered_dir, paper_filters=False
+    )
+    assert (unfiltered.route, unfiltered.uncertain, unfiltered.rejected) == (
+        "constrained_650",
+        [False],
+        None,
+    )
+    assert unfiltered.saved_path == unfiltered_dir / name
+    # The v1.0.0 README printed this summary; the stored fit of the paper run agrees.
+    assert unfiltered.output.prediction_summary() == "144.2(26.5) 17.4(3.2) 8.0(1.2)"
+    assert _rel(stored.predicted_sizes(), unfiltered.output.predicted_sizes()) < T3_TOLERANCE
+
+    filtered = analyze_spectrum(csv, smoothing_params=[51, 3], output_dir=filtered_dir)
+    assert filtered.route == "constrained_650" and filtered.output is None
+    assert filtered.rejected == (
+        "red edge at 1.00 of the maximum, not below 0.5 (incomplete spectrum)"
+    )
+    assert filtered.saved_path is None and list(filtered_dir.iterdir()) == []

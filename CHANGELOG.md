@@ -10,6 +10,40 @@ them are absolute.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-29
+
+### Added
+
+- `PipelineResult.rejected` and `PipelineResult.summary()`: a rejected spectrum carries the reason
+  (the test, the measured value and the threshold), and `summary()` describes any result in one
+  line, so the output of `run_batch` splits directly into accepted and rejected spectra
+  ([Using AuNR-SMA on new spectra](https://github.com/smglsn12/AuNR-SMA/blob/main/README.md#using-aunr-sma-on-new-spectra)).
+- A [Datasets](https://github.com/smglsn12/AuNR-SMA/blob/main/README.md#datasets) section in the
+  README on the simulated single-particle spectra, the labeled validation set and the unlabeled
+  high-throughput run, with the loader for each.
+- A pull request title check: titles follow Conventional Commits
+  ([CONTRIBUTING.md](https://github.com/smglsn12/AuNR-SMA/blob/main/CONTRIBUTING.md#pull-request-titles)).
+
+### Changed
+
+- `analyze_spectrum` and `run_batch` apply the paper's selection to new spectra by default
+  (`paper_filters=True`): screening, a longitudinal peak above 795 nm and a complete red edge, as
+  the paper applied to its unlabeled HT spectra. A spectrum that fails is rejected: the new
+  `PipelineResult.rejected` gives the reason, and no result is returned or saved for it.
+  `paper_filters=False` reproduces v0.0.0 and v1.0.0 exactly; the v0-compatible wrappers
+  `run_fit_on_all` and `run_fit_on_all_red_cutoff` keep the filters off. The published figures and tables do not change (KI-001 and KI-003 in
+  [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md)).
+- The "Verify v1 reproduction" workflow runs once for every pull request whose title has the type
+  `feat` or `fix`, when it is marked ready for review (or opened as a non-draft), and can still be
+  started by hand
+  ([CONTRIBUTING.md](https://github.com/smglsn12/AuNR-SMA/blob/main/CONTRIBUTING.md#pull-request-titles)).
+
+### Fixed
+
+- `scripts/download_data.py` no longer stops when Google Drive refuses a file of the folder: it
+  retries the download up to three times, after pauses of 60 s and 120 s, and skips the files
+  already downloaded.
+
 ## [1.0.0] - 2026-11-29
 
 This release rebuilds the manuscript code as an installable package that gives the same results
@@ -83,6 +117,7 @@ except SI Fig. S5, which draws other samples (see Changed).
 
 Original code accompanying the manuscript, as submitted.
 
-[Unreleased]: https://github.com/smglsn12/AuNR-SMA/compare/v1.0.0...dev
+[Unreleased]: https://github.com/smglsn12/AuNR-SMA/compare/v1.0.1...dev
+[1.0.1]: https://github.com/smglsn12/AuNR-SMA/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/smglsn12/AuNR-SMA/compare/v0.0.0...v1.0.0
 [0.0.0]: https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0

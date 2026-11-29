@@ -1,18 +1,39 @@
-# One-off verification that v1 reproduces the v0 manuscript code and the published results.
-# Runs only when started by hand (Actions tab -> "Verify v1 reproduction" -> Run workflow):
-# later versions may change results on purpose (e.g. by fixing a logged bug), and then this
-# suite is expected to fail. See docs/verification.md.
+# Verification that v1 reproduces the v0 manuscript code and the published results.
+# It downloads 4.3 GB and takes about an hour, so it runs once per pull request rather than on every
+# commit: when a feat or fix pull request (Conventional Commits title, see CONTRIBUTING.md) is
+# marked ready for review, or is opened as a non-draft. It can also be started by hand (Actions tab
+# -> "Verify v1 reproduction" -> Run workflow). A change that alters results on purpose (e.g. by
+# fixing a logged bug) is expected to make it fail. See docs/verification.md.
 name: Verify v1 reproduction
 
 on:
   workflow_dispatch:
+  pull_request:
+    types: [opened, ready_for_review]
 
 permissions:
   contents: read
 
+# A new run for the same pull request (or branch, when started by hand) cancels the one in
+# progress.
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     name: Reproduction suite and v0 equivalence (Python 3.13, ubuntu-latest)
+    # Expressions have no regex: match "feat:", "feat(scope):", "feat!:" and the same for fix.
+    # Draft pull requests are skipped until they are marked ready for review.
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+      !github.event.pull_request.draft && (
+      startsWith(github.event.pull_request.title, 'feat:') ||
+      startsWith(github.event.pull_request.title, 'feat(') ||
+      startsWith(github.event.pull_request.title, 'feat!') ||
+      startsWith(github.event.pull_request.title, 'fix:') ||
+      startsWith(github.event.pull_request.title, 'fix(') ||
+      startsWith(github.event.pull_request.title, 'fix!')))
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:

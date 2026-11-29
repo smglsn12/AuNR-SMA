@@ -153,7 +153,10 @@ def run_one(job: tuple[str, str, float, bool]) -> dict[str, Any]:
         smoothing = first.smoothing_parameters
         record["name"], record["smoothing"] = first.name, list(smoothing)
         result = analyze_spectrum(
-            spectrum, smoothing_params=type(smoothing)(smoothing), procedure=procedure
+            spectrum,
+            smoothing_params=type(smoothing)(smoothing),
+            procedure=procedure,
+            paper_filters=False,  # the stored fits were made without the paper filters
         )
         record["stored_kind"], record["new_kind"] = _kind(stored), _kind(result.output)
         record["route"], record["uncertain"] = result.route, result.uncertain

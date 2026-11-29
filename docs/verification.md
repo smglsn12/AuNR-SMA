@@ -194,10 +194,13 @@ uv run pytest verification        # reproduction suite; needs the dataset, fails
 uv run pytest verification -m "not slow"   # the same without the tests that run fits
 ```
 
-On GitHub the "Verify v1 reproduction" workflow, started by hand (Actions → Verify v1 reproduction →
-Run workflow), downloads and verifies the dataset, runs `uv run pytest verification` and the T2
-harness on all 40 cases (without the preprocessing sweep), and uploads the T2 report. T3 takes about
-half an hour and is run by hand when the fitting code changes.
+On GitHub the "Verify v1 reproduction" workflow downloads and verifies the dataset, runs `uv run
+pytest verification` and the T2 harness on all 40 cases (without the preprocessing sweep), and
+uploads the T2 report. It runs once for every `feat` or `fix` pull request, when the pull request
+is marked ready for review ([CONTRIBUTING.md](../CONTRIBUTING.md)), and can also be started by
+hand (Actions → Verify v1 reproduction → Run workflow); the release pull request, titled
+`chore: release vX.Y.Z`, does not run it. T3 takes about half an hour and is run by hand when the
+fitting code changes.
 
 **T2** needs the `v0.0.0` tag in the local clone (`git fetch --tags`); the full run takes tens of
 minutes with 4 processes, and `--cases` runs a subset:

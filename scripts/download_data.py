@@ -28,12 +28,16 @@ import csv
 import hashlib
 import shutil
 import subprocess
+import time
 import zipfile
 from pathlib import Path
 
 import gdown
+from gdown.exceptions import DownloadError
 
 DRIVE_FOLDER_ID = "10ib3a317GnvsV7skDOs4LRmjGoQxSwdk"
+#: Pauses (s) before the second and third download attempt when Google Drive refuses files.
+RETRY_PAUSES_S = (60, 120)
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = REPO_ROOT / "data_manifest.csv"
 EDGE_CUTOFF_ZIP = Path("Edge_cutoff_data") / "edge_cutoff_data.zip"
@@ -44,10 +48,20 @@ EDGE_CUTOFF_DIR = Path("Edge_cutoff_data") / "edge_cutoff_data"
 def download(output: Path) -> None:
     """Mirror the Google Drive dataset folder into ``output``.
 
+    Google Drive sometimes refuses single files of a large folder. gdown then
+    downloads the rest and raises ``DownloadError`` listing the refused files; the
+    folder is fetched again after a pause (:data:`RETRY_PAUSES_S`), skipping the
+    finished files, up to three attempts in all.
+
     Parameters
     ----------
     output : pathlib.Path
         Destination directory; the Drive folder's contents land directly in it.
+
+    Raises
+    ------
+    gdown.exceptions.DownloadError
+        If files are still missing after the last attempt.
 
     Examples
     --------
@@ -56,10 +70,21 @@ def download(output: Path) -> None:
         download(Path("data"))
     """
     output.mkdir(parents=True, exist_ok=True)
-    # gdown >= 6 lists folders of any size (gdown 5 stopped at 50 files per folder);
-    # resume=True skips finished files and continues partial ones on a re-run. The
-    # output path must not end with a separator, or gdown nests a "<folder name>/" level.
-    gdown.download_folder(id=DRIVE_FOLDER_ID, output=str(output), resume=True)
+    attempts = len(RETRY_PAUSES_S) + 1
+    for attempt in range(1, attempts + 1):
+        try:
+            # gdown >= 6 lists folders of any size (gdown 5 stopped at 50 files per folder);
+            # resume=True skips finished files and continues partial ones on a re-run. The
+            # output path must not end with a separator, or gdown nests a "<folder name>/" level.
+            gdown.download_folder(id=DRIVE_FOLDER_ID, output=str(output), resume=True)
+            return
+        except DownloadError as error:
+            print(f"Download attempt {attempt} of {attempts} failed: {error}")
+            if attempt == attempts:
+                raise
+            pause = RETRY_PAUSES_S[attempt - 1]
+            print(f"Retrying in {pause} s; files already downloaded are skipped.")
+            time.sleep(pause)
 
 
 def read_manifest(manifest: Path) -> list[dict[str, str]]:

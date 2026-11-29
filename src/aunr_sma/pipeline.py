@@ -7,9 +7,9 @@ cell 3). For one spectrum it does:
 
 1. **Classify** with a first-pass object (longitudinal extraction,
    threshold floor 0.001). Skip bad spectra and spectra whose longitudinal
-   peak is bluer than ``red_edge_cutoff`` (790 nm). The paper's 795 nm peak
-   gate is *not* applied here: v0 applied it only afterwards, in the analysis
-   (A1-01); see :data:`aunr_sma.config.PEAK_THRESHOLD_NM`.
+   peak is bluer than ``red_edge_cutoff`` (790 nm). v0 applied the paper's
+   795 nm peak gate only afterwards, in the analysis (A1-01); see
+   :data:`aunr_sma.config.PEAK_THRESHOLD_NM` and the paper filters below.
 2. If ``blue_threshold <= 0.02`` (the spectrum returns to baseline between the
    peaks): fit the window from 650 nm with the 4-parameter rel_std model
    (``simulation_baseline=True``). If its start points disagree by more than
@@ -26,6 +26,20 @@ Results are saved with v0's file names (``len_dia_rel_std{name}650_nm_on.joblib`
 v0's notebook also attached true sizes, TEM data and an overlap table to the
 saved objects; pass an ``annotate`` callable to do that (see
 :mod:`aunr_sma.analysis`).
+
+**Paper filters.** For spectra without a measured size (the high-throughput
+run of Fig 3i-l), the paper kept a fit only if the longitudinal peak lay above
+795 nm and the red edge was complete (KI-001, KI-003); v0 applied these filters
+after fitting, in the analysis notebooks. By default (``paper_filters=True``)
+:func:`analyze_spectrum` applies them, together with the screening of step 1,
+to every spectrum and drops a failing one: its result keeps its route, gives
+the reason in ``rejected`` and has no output, and nothing is saved. The peak gate
+uses the analysis definition
+(:func:`aunr_sma.analysis.validation.peak_wavelength`) on the same input arrays,
+so it is decided before fitting; completeness is tested on the fit. The
+paper's third filter, a TEM mean diameter above 6 nm, needs a measured size and
+applies only to the validation set. ``paper_filters=False`` reproduces v0's
+``run_fit_on_all`` exactly.
 """
 
 import logging
@@ -40,6 +54,12 @@ import joblib
 import numpy as np
 
 from aunr_sma import config
+from aunr_sma.analysis.validation import (
+    UNLABELED_FILTERS,
+    SelectionFilters,
+    is_complete,
+    smoothed_peak_wavelength,
+)
 from aunr_sma.core.deconvolution import AbsorptionDeconvolution
 from aunr_sma.core.preprocessing import PreparedSpectrum, SpectrumSource, prepare_spectrum
 from aunr_sma.io.spectra import find_name_collisions
@@ -65,6 +85,11 @@ BETTER_SPECTRUM_PLEASE: str = "Better Spectrum Please"
 
 #: v0's ``fit_description`` strings (typo "threhsold" preserved).
 DESCRIPTION_TEMPLATE: str = "{} nm on, red edge threhsold = None. Fully automated procedure"
+
+#: Thresholds of the paper filters (``paper_filters=True``), as the paper applied them to
+#: spectra without a measured size (Fig 3i-l): peak above 795 nm (strict) and red edge below
+#: 0.5 of the maximum. The 6 nm diameter filter needs a TEM size and is not applied.
+PAPER_FILTERS: SelectionFilters = UNLABELED_FILTERS
 
 Route = Literal["bad_spectrum", "peak_below_cutoff", "constrained_650", "variable_cutoff"]
 Procedure = Literal["standard", "red_cutoff"]
@@ -127,18 +152,22 @@ class PipelineResult:
     route : str
         Classifier route (see :class:`Classification`).
     output : DeconvolutionOutput, list or None
-        Exactly what v0's ``run_fit_on_all`` returned.
+        Exactly what v0's ``run_fit_on_all`` returned; None for rejected spectra.
     uncertain : list of bool
         Stability verdicts of the 650 nm stages that ran (empty otherwise).
     saved_path : pathlib.Path or None
         File written, if ``output_dir`` was given and a result was produced.
+    rejected : str or None
+        Why the paper filters dropped the spectrum: the test, the measured value
+        and the threshold, e.g. ``'longitudinal peak at 780 nm, not above 795
+        nm'``. None for spectra that were not dropped.
 
     Examples
     --------
     .. code-block:: python
 
         result = analyze_spectrum("Long Rod.csv", smoothing_params=[51, 3])
-        print(result.route, result.uncertain)
+        print(result.route, result.rejected, result.uncertain)
     """
 
     name: str
@@ -146,6 +175,32 @@ class PipelineResult:
     output: PipelineOutput
     uncertain: list[bool]
     saved_path: Path | None = None
+    rejected: str | None = None
+
+    def summary(self) -> str:
+        """Describe the outcome in one line, for printing batch results.
+
+        Returns
+        -------
+        str
+            ``'rejected: <reason>'``, the prediction summary of the result (the
+            failure string for a failed fit), ``'no unique fit (Better Spectrum
+            Please)'`` or ``'not fitted (<route>)'``.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            for result in run_batch(csvs, smoothing_params=(51, 3)):
+                print(result.name, result.summary())
+        """
+        if self.rejected is not None:
+            return f"rejected: {self.rejected}"
+        if isinstance(self.output, DeconvolutionOutput):
+            return self.output.prediction_summary()
+        if isinstance(self.output, list):
+            return f"no unique fit ({BETTER_SPECTRUM_PLEASE})"
+        return f"not fitted ({self.route})"
 
 
 def classify_spectrum(
@@ -276,6 +331,37 @@ def _save(obj: Any, output_dir: str | os.PathLike[str] | None, filename: str) ->
     return path
 
 
+def _rejected(name: str, route: Route, reason: str) -> PipelineResult:
+    logger.info("%s: rejected (%s)", name, reason)
+    return PipelineResult(name, route, None, [], rejected=reason)
+
+
+def _screening_rejection(classification: Classification) -> str | None:
+    """Reason the screening or the 795 nm peak gate drops a spectrum (decided before fitting)."""
+    if classification.route == "bad_spectrum":
+        return "longitudinal peak is not the maximum of the spectrum (screening)"
+    spectrum = classification.spectrum
+    # The analysis gate's peak, from the same arrays the fit stores on its result.
+    peak = smoothed_peak_wavelength(
+        spectrum.input_wavelengths, spectrum.input_absorbance, spectrum.smoothing_parameters
+    )
+    threshold = PAPER_FILTERS.peak_threshold
+    if peak <= threshold:
+        return f"longitudinal peak at {peak:g} nm, not above {threshold:g} nm"
+    return None
+
+
+def _completeness_rejection(output: DeconvolutionOutput) -> str | None:
+    """Reason the red-edge completeness test drops a fitted spectrum."""
+    threshold = PAPER_FILTERS.completeness_threshold
+    if is_complete(output, threshold):
+        return None
+    return (
+        f"red edge at {output.smoothed_spectrum[-1]:.2f} of the maximum, "
+        f"not below {threshold:g} (incomplete spectrum)"
+    )
+
+
 def _finish(
     output: DeconvolutionOutput,
     cutoff: int,
@@ -297,6 +383,7 @@ def analyze_spectrum(
     profiles: np.ndarray | None = None,
     annotate: Callable[[DeconvolutionOutput], None] | None = None,
     root: str | os.PathLike[str] | None = None,
+    paper_filters: bool = True,
 ) -> PipelineResult:
     """Run the paper's automated procedure on one spectrum.
 
@@ -327,11 +414,16 @@ def analyze_spectrum(
         attached true sizes, TEM data and the overlap table at this point).
     root : str or os.PathLike, optional
         Input root for the sample name (:func:`aunr_sma.io.spectra.sample_name`).
+    paper_filters : bool, default True
+        Drop spectra that fail the screening, the 795 nm peak gate or the
+        red-edge completeness test (:data:`PAPER_FILTERS`): the result gives the
+        reason in ``rejected`` and has no output, and no file is written. False
+        reproduces v0 (and v1.0.0) exactly.
 
     Returns
     -------
     PipelineResult
-        Route, stability verdicts, v0-shaped output and saved path.
+        Route, stability verdicts, v0-shaped output, saved path and rejection reason.
 
     Examples
     --------
@@ -344,13 +436,15 @@ def analyze_spectrum(
             smoothing_params=[51, 3],
             output_dir="results/790 nm on",
         )
-        print(result.route, result.saved_path)
+        print(result.route, result.rejected, result.saved_path)
     """
     if procedure not in ("standard", "red_cutoff"):
         raise ValueError(f"procedure must be 'standard' or 'red_cutoff', got {procedure!r}")
     classification = classify_spectrum(spectrum, smoothing_params, red_edge_cutoff, root=root)
     name = classification.spectrum.name
     route = classification.route
+    if paper_filters and (reason := _screening_rejection(classification)):
+        return _rejected(name, route, reason)
     if route in ("bad_spectrum", "peak_below_cutoff"):
         logger.info("%s: skipped (%s)", name, route)
         return PipelineResult(name, route, None, [])
@@ -368,6 +462,8 @@ def analyze_spectrum(
             simulation_baseline=False,
             rebaseline_spectrum=procedure == "standard",
         )
+        if paper_filters and (reason := _completeness_rejection(output)):
+            return _rejected(name, route, reason)
         _finish(output, red_edge_cutoff, annotate)
         path = _save(
             output, output_dir, f"len_dia_correlation{decon.name}{red_edge_cutoff}_nm_on.joblib"
@@ -381,6 +477,9 @@ def analyze_spectrum(
         "len_dia_correlation_rel_std", simulation_baseline=True, rebaseline_spectrum=True
     )
     first_uncertain = is_fit_uncertain(first.fit_results["len_dia_correlation_rel_std"][0])
+    # Stage 2 refits the same rebaselined window, so completeness is decided here.
+    if paper_filters and (reason := _completeness_rejection(first)):
+        return _rejected(name, route, reason)
     if not first_uncertain:
         _finish(first, CONSTRAINED_BLUE_EDGE, annotate)
         path = _save(first, output_dir, f"len_dia_rel_std{decon.name}650_nm_on.joblib")
@@ -411,7 +510,7 @@ def run_fit_on_all(
 
     v0: notebook function ``run_fit_on_all(spectrum, output_filepath,
     smoothing_params, red_edge_cuttoff)``. v0 crashed when no output folder
-    was given; here nothing is saved instead.
+    was given; here nothing is saved instead. The paper filters are off, as in v0.
 
     Parameters
     ----------
@@ -445,6 +544,7 @@ def run_fit_on_all(
         output_dir=output_dir,
         smoothing_params=smoothing_params,
         red_edge_cutoff=red_edge_cutoff,
+        paper_filters=False,
         **kwargs,
     ).output
 
@@ -460,7 +560,7 @@ def run_fit_on_all_red_cutoff(
 
     v0: ``run_fit_on_all_red_cutoff`` in ``Edge_cutoff_threshold_selection.ipynb``
     cell 3 (defined but not called in the saved notebook; the data behind the
-    Fig 4k "Red Cutoff" bar match its settings).
+    Fig 4k "Red Cutoff" bar match its settings). The paper filters are off, as in v0.
 
     Parameters
     ----------
@@ -495,6 +595,7 @@ def run_fit_on_all_red_cutoff(
         smoothing_params=smoothing_params,
         red_edge_cutoff=red_edge_cutoff,
         procedure="red_cutoff",
+        paper_filters=False,
         **kwargs,
     ).output
 
@@ -514,6 +615,7 @@ def run_batch(
     annotate: Callable[[DeconvolutionOutput], None] | None = None,
     root: str | os.PathLike[str] | None = None,
     processes: int = 1,
+    paper_filters: bool = True,
 ) -> list[PipelineResult]:
     """Run the automated procedure on many spectra (v0's notebook loops).
 
@@ -528,11 +630,14 @@ def run_batch(
     processes : int, default 1
         Worker processes. One fit needs about 1.6 GB of memory; use at most 4.
         ``annotate`` must be picklable when ``processes > 1``.
+    paper_filters : bool, default True
+        Drop spectra that fail the paper filters (see :func:`analyze_spectrum`);
+        False reproduces v0 exactly.
 
     Returns
     -------
     list of PipelineResult
-        In input order.
+        In input order; dropped spectra carry the reason in ``rejected``.
 
     Notes
     -----
@@ -550,6 +655,7 @@ def run_batch(
         csvs = sorted((data_dir() / "All Spectra Corrected 11_23").glob("*.csv"))
         results = run_batch(csvs, output_dir="results/790 nm on", smoothing_params=[51, 3],
                             processes=4)
+        rejected = [result for result in results if result.rejected]
     """
     spectra = list(spectra)
     # Same-name inputs overwrite each other's result files (v0 behaviour, KI-007): warn only.
@@ -567,6 +673,7 @@ def run_batch(
         "procedure": procedure,
         "annotate": annotate,
         "root": root,
+        "paper_filters": paper_filters,
     }
     if processes <= 1:
         return [analyze_spectrum(spectrum, **kwargs) for spectrum in spectra]

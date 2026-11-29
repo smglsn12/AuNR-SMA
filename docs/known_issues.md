@@ -63,9 +63,9 @@ Terms:
 
 | ID | Title | v1 status |
 |---|---|---|
-| KI-001 | The 795 nm peak gate is applied after fitting, differently per figure | `preserved` |
+| KI-001 | The 795 nm peak gate is applied after fitting, differently per figure | `preserved` / `fixed-no-result-change` |
 | KI-002 | Fig 3a–d (Application 1) applies no completeness or 795 nm check | `preserved` |
-| KI-003 | Completeness (FWHM on the red edge) is tested only after fitting | `preserved` |
+| KI-003 | Completeness (FWHM on the red edge) is tested only after fitting | `preserved` / `fixed-no-result-change` |
 | KI-004 | The baseline switch looks only blue of the peak and rounds with NumPy | `preserved` |
 | KI-005 | Screening is stricter than "longitudinal lower than transverse" | `preserved` |
 | KI-006 | The first data row of most spectrum CSVs is read as a column header | `preserved` |
@@ -213,8 +213,14 @@ Terms:
 - **Effect on published results:** None found. Of the six Fig 2 spectra with peaks of 790–795 nm, four are the paper's
   "four … too high in energy" and the other two drop out for other reasons, so `>=` and `>` give the same 41 samples
   (A1). The `> 790` gate of Fig 4k admits only failed fits with no overlap (A6).
-- **v1 status:** `preserved`. The two gates stay separate steps; the threshold (`config.PEAK_THRESHOLD_NM`) and its
-  inclusivity are set per figure.
+- **v1 status:** `preserved` / `fixed-no-result-change`. The figures keep v0's post-hoc gates, with the threshold
+  (`config.PEAK_THRESHOLD_NM`) and its inclusivity set per figure. For new spectra, `analyze_spectrum` and `run_batch`
+  apply the gate before fitting by default (`paper_filters=True`): a spectrum whose peak, located as in the analysis
+  notebooks, is not above 795 nm is rejected with the peak wavelength as the reason, and nothing is saved. The peak is
+  computed from the same input arrays the fit stores, so the decision equals the post-hoc `> 795` gate; for the 89
+  spectra of `All Spectra Corrected 11_23/` fitted in the `040424_validation` run, it equals the stored fit's peak in
+  all 89 (v1 check). `paper_filters=False` reproduces v0 (and v1.0.0) exactly; the verification suite and the
+  v0-vs-v1 harness use it.
 - **Audit refs:** A1-01, A3-01, A3-02, A3-03, A4-31, A5-04, A6-08, A6-09
 
 ### KI-002 — Fig 3a–d (Application 1) applies no completeness or 795 nm check
@@ -236,7 +242,10 @@ Terms:
   red-cutoff runs), so "half maximum" is relative to the window.
 - **Effect on published results:** Defines the incomplete spectra (12 literature spectra in the Fig 2 set, matching
   the paper).
-- **v1 status:** `preserved` (same array and threshold, applied post hoc).
+- **v1 status:** `preserved` / `fixed-no-result-change`. The figures apply the test post hoc, with the same array and
+  threshold. For new spectra, `analyze_spectrum` and `run_batch` apply it by default (`paper_filters=True`) right after
+  the fit and before saving. A spectrum that fails is rejected with the measured value as the reason, and nothing is
+  saved; in the 650 nm procedure the test follows the first stage, since the second stage refits the same window. `paper_filters=False` reproduces v0 (and v1.0.0) exactly.
 - **Audit refs:** A3-04
 
 ### KI-004 — The baseline switch looks only blue of the peak and rounds with NumPy
@@ -708,7 +717,7 @@ the paper where the code differs from the description.
 - **Code:** By design, the fit window starts at 790 nm (650 nm in the 650 nm procedure) and the peak must lie above
   795 nm, leaving at least 5 nm between cutoff and peak; in the edge-cutoff study a cutoff c pairs with a peak
   threshold c + 5 (KI-036). The only deviation is that the 795 nm test runs after fitting, differently per figure
-  (KI-001).
+  (KI-001). For new spectra, v1 applies it before fitting by default.
 - **v0 ref:** Main cells 4 and 55; Edge cell 16.
 - **v1 status:** `documented-only`.
 - **Audit refs:** A7-42

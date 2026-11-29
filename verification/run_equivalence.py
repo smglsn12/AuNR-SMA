@@ -237,6 +237,7 @@ def run_pipeline_case(case: dict[str, Any], workdir: Path) -> dict[str, Any]:
         red_edge_cutoff=case.get("cutoff", 790),
         procedure="standard" if case["kind"] == "pipeline" else "red_cutoff",
         root=root,
+        paper_filters=False,  # v0 applied no filters while fitting
     )
     t_v1 = time.perf_counter() - t0
     report = strict_diff(r0, r1.output, "output", exclude=ANALYSIS_ATTRS)

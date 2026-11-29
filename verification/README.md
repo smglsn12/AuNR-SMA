@@ -64,7 +64,8 @@ sentinels):
 * the preprocessing state of the four constructor setups the procedure uses (first-pass
   classifier, 650 nm window, 790 nm window, full window);
 * the returned object of `run_fit_on_all` / `run_fit_on_all_red_cutoff` vs
-  `aunr_sma.pipeline.analyze_spectrum`: every `fit_results` entry (population matrices,
+  `aunr_sma.pipeline.analyze_spectrum` with `paper_filters=False` (v0 applied no filters while
+  fitting): every `fit_results` entry (population matrices,
   kopt, kcov, chi-square, size moments, start points, store_fits traces, the
   `'X0 outside of bounds'` / `'runtime error'` / `'Failed Fit…'` sentinels and the 3- or
   4-element layouts), every `DeconvolutionOutput` attribute, the route and stability

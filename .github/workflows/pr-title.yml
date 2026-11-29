@@ -1,0 +1,28 @@
+# Pull request titles follow Conventional Commits: "type(optional-scope)!: description"
+# (see CONTRIBUTING.md). The type decides whether the reproduction workflow (verify-v1.yml)
+# runs when the pull request is marked ready for review: it runs for feat and fix.
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  title:
+    name: Conventional Commits title
+    runs-on: ubuntu-latest
+    steps:
+      # The title is passed through the environment, never written into the script.
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|chore|refactor|test|ci|build|perf|style|revert)(\([a-z0-9._/-]+\))?!?: .+'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::The title must read 'type(optional-scope)!: description', with type" \
+              "feat, fix, docs, chore, refactor, test, ci, build, perf, style or revert" \
+              "(see CONTRIBUTING.md)."
+            exit 1
+          fi

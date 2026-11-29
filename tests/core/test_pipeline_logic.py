@@ -1,4 +1,4 @@
-"""Decision tree, stability test (A3-08) and DeconvolutionOutput mapping, without fitting."""
+"""Decision tree, stability test (A3-08), paper filters and output mapping, without fitting."""
 
 import logging
 from pathlib import Path
@@ -8,17 +8,25 @@ import joblib
 import numpy as np
 import pytest
 
+from aunr_sma.analysis.validation import peak_wavelength
 from aunr_sma.core import AbsorptionDeconvolution
 from aunr_sma.core.multistart import FAILED_FIT, X0_OUTSIDE_BOUNDS
-from aunr_sma.pipeline import StabilityCheckError, analyze_spectrum, is_fit_uncertain, run_batch
+from aunr_sma.pipeline import (
+    StabilityCheckError,
+    analyze_spectrum,
+    classify_spectrum,
+    is_fit_uncertain,
+    run_batch,
+    run_fit_on_all,
+)
 from aunr_sma.results import DeconvolutionOutput
 
 from .conftest import synthetic
 
 
-def fit(length_mean: float, chi: float = 1.0) -> list:
+def fit(length_mean: float, chi: float = 1.0, diameter: float = 2.0) -> list:
     """A start-point result whose population length mean is ``length_mean``."""
-    return [np.zeros((46, 491)), np.ones(4), None, chi, [length_mean, 1, 2, 3, 4, 5], [0]]
+    return [np.zeros((46, 491)), np.ones(4), None, chi, [length_mean, 1, diameter, 3, 4, 5], [0]]
 
 
 OOB = [[50, 5.5, 0.05, 0.4], X0_OUTSIDE_BOUNDS]
@@ -88,10 +96,14 @@ def test_bad_spectrum_cannot_be_fitted() -> None:
 
 
 class _CannedFits:
-    """Replace fit_frontend with canned outputs, recording the calls."""
+    """Replace fit_frontend with canned outputs, recording the calls.
 
-    def __init__(self, outputs: dict[str, list]) -> None:
+    ``red_edge`` is the last value of the fitted window (completeness test).
+    """
+
+    def __init__(self, outputs: dict[str, list], red_edge: float | None = None) -> None:
         self.outputs = outputs
+        self.smoothed = None if red_edge is None else np.array([0.0, 1.0, red_edge])
         self.calls: list[tuple[str, Any, dict]] = []
 
     def method(self) -> Any:
@@ -101,7 +113,10 @@ class _CannedFits:
     def __call__(self, decon: AbsorptionDeconvolution, fit_type: str, **kwargs: Any) -> Any:
         self.calls.append((fit_type, decon.spectrum.blue_edge_location, kwargs))
         return DeconvolutionOutput(
-            {fit_type: [self.outputs[fit_type]]}, None, None, None, None, None, None, decon.name
+            {fit_type: [self.outputs[fit_type]]},
+            *[None] * 6,
+            decon.name,
+            smoothed_spectrum=self.smoothed,
         )
 
 
@@ -140,7 +155,11 @@ def test_constrained_route(
     monkeypatch.setattr(AbsorptionDeconvolution, "fit_frontend", canned.method())
     annotated: list[Any] = []
     result = analyze_spectrum(
-        synthetic(), output_dir=tmp_path, smoothing_params=[51, 3], annotate=annotated.append
+        synthetic(),
+        output_dir=tmp_path,
+        smoothing_params=[51, 3],
+        annotate=annotated.append,
+        paper_filters=False,
     )
     assert result.route == "constrained_650" and result.uncertain == uncertain
     assert [p.name for p in tmp_path.iterdir()] == [expected_file]
@@ -161,7 +180,7 @@ def test_variable_cutoff_and_red_cutoff_routes(
 ) -> None:
     canned = _CannedFits({"len_dia_correlation": [FAILED_FIT, [], BOUNDS]})
     monkeypatch.setattr(AbsorptionDeconvolution, "fit_frontend", canned.method())
-    result = analyze_spectrum(synthetic(baseline=0.2), output_dir=tmp_path)
+    result = analyze_spectrum(synthetic(baseline=0.2), output_dir=tmp_path, paper_filters=False)
     assert result.route == "variable_cutoff"
     assert result.saved_path == tmp_path / "len_dia_correlationsynthetic790_nm_on.joblib"
     assert canned.calls[-1] == (
@@ -171,8 +190,11 @@ def test_variable_cutoff_and_red_cutoff_routes(
     )
     assert result.output.fit_description.startswith("790 nm on")
     # The red-cutoff variant fits only constrained-route spectra, without rebaselining.
-    assert analyze_spectrum(synthetic(baseline=0.2), procedure="red_cutoff").output is None
-    red = analyze_spectrum(synthetic(), procedure="red_cutoff")
+    unfitted = analyze_spectrum(
+        synthetic(baseline=0.2), procedure="red_cutoff", paper_filters=False
+    )
+    assert unfitted.output is None
+    red = analyze_spectrum(synthetic(), procedure="red_cutoff", paper_filters=False)
     assert canned.calls[-1] == (
         "len_dia_correlation",
         790,
@@ -191,7 +213,159 @@ def test_run_batch_keeps_order_and_warns_on_shared_names(
         synthetic(longitudinal_nm=750.0),
     ]
     with caplog.at_level(logging.WARNING):
-        results = run_batch(spectra, smoothing_params=[51, 3], processes=processes)
+        results = run_batch(
+            spectra, smoothing_params=[51, 3], processes=processes, paper_filters=False
+        )
     assert [r.route for r in results] == ["peak_below_cutoff", "bad_spectrum", "peak_below_cutoff"]
     assert all(r.output is None and r.saved_path is None for r in results)
+    assert all(r.rejected is None for r in results)
+    assert results[0].summary() == "not fitted (peak_below_cutoff)"
     assert "synthetic" in caplog.text
+
+
+# ----------------------------------------------------------------------- paper filters
+
+
+def _stable(diameter: float) -> list:
+    """A stable full_fit result whose best fit predicts mean diameter ``diameter``."""
+    fits = [fit(80.0, diameter=diameter), fit(80.2, diameter=diameter)]
+    return [fits[0], fits, [], BOUNDS]
+
+
+@pytest.mark.parametrize("longitudinal_nm", [795.0, 796.0, 900.0])
+def test_prefit_peak_is_the_analysis_peak(
+    longitudinal_nm: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The gate is applied to the classifier's arrays; they must give the stored result's peak.
+    monkeypatch.setattr(AbsorptionDeconvolution, "full_fit", lambda self, *a, **k: _stable(12.0))
+    spectrum = synthetic(longitudinal_nm=longitudinal_nm)
+    prepared = classify_spectrum(spectrum, [51, 3]).spectrum
+    decon = AbsorptionDeconvolution(spectrum, smoothing_parameters=[51, 3], blue_edge_location=650)
+    output = decon.fit_frontend("len_dia_correlation_rel_std", rebaseline_spectrum=True)
+    assert np.array_equal(output.inputted_spectrum, prepared.input_absorbance)
+    assert np.array_equal(output.wavelengths, prepared.input_wavelengths)
+    assert peak_wavelength(output) == longitudinal_nm
+
+
+def test_peak_gate_is_strict_and_runs_before_fitting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    canned = _CannedFits({"len_dia_correlation_rel_std": _stable(12.0)}, red_edge=0.1)
+    monkeypatch.setattr(AbsorptionDeconvolution, "fit_frontend", canned.method())
+    result = analyze_spectrum(
+        synthetic(longitudinal_nm=795.0), output_dir=tmp_path, smoothing_params=[51, 3]
+    )
+    assert result.route == "constrained_650" and result.output is None
+    assert result.saved_path is None
+    assert result.rejected == "longitudinal peak at 795 nm, not above 795 nm"
+    assert result.summary() == "rejected: longitudinal peak at 795 nm, not above 795 nm"
+    assert canned.calls == [] and list(tmp_path.iterdir()) == []
+    accepted = analyze_spectrum(
+        synthetic(longitudinal_nm=796.0), output_dir=tmp_path, smoothing_params=[51, 3]
+    )
+    assert accepted.route == "constrained_650" and accepted.rejected is None
+    assert accepted.saved_path.is_file()
+    assert accepted.summary() == "80.0(1.0) 12.0(3.0) 4.0(5.0)"
+
+
+def test_screening_failure_is_reported_as_rejected() -> None:
+    result = analyze_spectrum(synthetic(transverse=1.5), smoothing_params=[51, 3])
+    assert result.route == "bad_spectrum" and result.output is None
+    assert result.rejected == "longitudinal peak is not the maximum of the spectrum (screening)"
+
+
+@pytest.mark.parametrize(
+    ("baseline", "fit_type", "route"),
+    [
+        (0.0, "len_dia_correlation_rel_std", "constrained_650"),
+        (0.2, "len_dia_correlation", "variable_cutoff"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("red_edge", "diameter", "reason"),
+    [
+        (0.1, 12.0, None),
+        (0.5, 12.0, "red edge at 0.50 of the maximum, not below 0.5 (incomplete spectrum)"),
+        # No diameter filter: the paper's 6 nm filter applies to the TEM diameter.
+        (0.1, 2.0, None),
+    ],
+)
+def test_post_fit_filters_drop_the_result_unsaved(
+    baseline: float,
+    fit_type: str,
+    route: str,
+    red_edge: float,
+    diameter: float,
+    reason: str | None,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    canned = _CannedFits({fit_type: _stable(diameter)}, red_edge=red_edge)
+    monkeypatch.setattr(AbsorptionDeconvolution, "fit_frontend", canned.method())
+    annotated: list[Any] = []
+    result = analyze_spectrum(
+        synthetic(baseline=baseline),
+        output_dir=tmp_path,
+        smoothing_params=[51, 3],
+        annotate=annotated.append,
+    )
+    assert result.rejected == reason and result.route == route
+    if reason is None:
+        assert result.saved_path.is_file()
+        assert annotated == [result.output]
+    else:
+        assert result.output is None
+        assert result.saved_path is None and list(tmp_path.iterdir()) == []
+        assert annotated == []
+
+
+def test_incomplete_spectrum_is_rejected_after_the_first_stage(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    uncertain = [fit(80.0), [fit(80.0), fit(90.0)], [], BOUNDS]
+    canned = _CannedFits(
+        {"len_dia_correlation_rel_std": uncertain, "len_dia_correlation": _stable(12.0)},
+        red_edge=0.9,
+    )
+    monkeypatch.setattr(AbsorptionDeconvolution, "fit_frontend", canned.method())
+    result = analyze_spectrum(synthetic(), smoothing_params=[51, 3])
+    assert result.route == "constrained_650" and result.rejected.startswith("red edge at 0.90")
+    assert [call[0] for call in canned.calls] == ["len_dia_correlation_rel_std"]
+
+
+def test_failed_and_uncertain_fits_are_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    failed = [FAILED_FIT, [fit(60.0), fit(60.5)], BOUNDS]  # stable per A3-08
+    canned = _CannedFits({"len_dia_correlation_rel_std": failed}, red_edge=0.1)
+    monkeypatch.setattr(AbsorptionDeconvolution, "fit_frontend", canned.method())
+    kept = analyze_spectrum(synthetic(), output_dir=tmp_path, smoothing_params=[51, 3])
+    assert kept.rejected is None and kept.summary() == FAILED_FIT
+
+    uncertain = [fit(80.0), [fit(80.0), fit(90.0)], [], BOUNDS]
+    canned = _CannedFits(
+        {"len_dia_correlation_rel_std": uncertain, "len_dia_correlation": uncertain}, red_edge=0.1
+    )
+    monkeypatch.setattr(AbsorptionDeconvolution, "fit_frontend", canned.method())
+    unsure = analyze_spectrum(synthetic(), output_dir=tmp_path, smoothing_params=[51, 3])
+    assert unsure.rejected is None and unsure.uncertain == [True, True]
+    assert unsure.summary() == "no unique fit (Better Spectrum Please)"
+    assert unsure.saved_path.name == "fit_uncertiansynthetic650_nm_on.joblib"
+
+
+def test_v0_wrapper_keeps_the_filters_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A 793 nm peak and an incomplete red edge would both be rejected with the paper filters.
+    canned = _CannedFits({"len_dia_correlation_rel_std": _stable(2.0)}, red_edge=0.9)
+    monkeypatch.setattr(AbsorptionDeconvolution, "fit_frontend", canned.method())
+    output = run_fit_on_all(synthetic(longitudinal_nm=793.0), smoothing_params=[51, 3])
+    assert isinstance(output, DeconvolutionOutput)
+
+
+def test_run_batch_reports_rejected_spectra() -> None:
+    spectra = [synthetic(longitudinal_nm=700.0), synthetic(transverse=1.5)]
+    results = run_batch(spectra, smoothing_params=[51, 3])
+    assert [r.route for r in results] == ["peak_below_cutoff", "bad_spectrum"]
+    assert [r.rejected for r in results] == [
+        "longitudinal peak at 700 nm, not above 795 nm",
+        "longitudinal peak is not the maximum of the spectrum (screening)",
+    ]

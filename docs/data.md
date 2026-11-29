@@ -55,7 +55,9 @@ not return to baseline on the red edge are fitted with a **650 nm** blue edge in
 (`aunr_sma.config.CONSTRAINED_BLUE_EDGE_NM`); their result files end in `650_nm_on.joblib`. In v0,
 the 795 nm gate is applied after fitting (fits are generated for peaks at 790 nm or above), and the
 figures differ: some compare with `>`, some with `>=`, and the Fig 3a–d path applies no 795 nm gate
-(A5-03). v1 reproduces this; [known_issues.md](known_issues.md) lists the details.
+(A5-03). v1 reproduces this for the figures; [known_issues.md](known_issues.md) lists the details.
+For new spectra, `analyze_spectrum` and `run_batch` apply the 795 nm gate before fitting by default
+(`paper_filters=False` reproduces v0).
 
 ## Contents
 
@@ -75,7 +77,7 @@ spectra whose fit was uncertain. Sizes are as downloaded, in decimal units (1 MB
 | Folder | Contents | v0 notebook | Paper figure / table | Size |
 |---|---|---|---|---|
 | `Au NR Profiles (for size prediction model)/` | 4 joblibs of simulated absorption spectra. `AuNR_Profiles_1_23_21.joblib` is the basis set of the paper's fits: 46 diameters (5–50 nm) × 491 lengths (10–500 nm) × 1299 wavelengths (401–1699 nm). The other three (aspect-ratio and sphere matrices) are loaded by v0 but used only by fit variants that were dropped in v1. | every `Absorption_decon(...)` call (Main, Fig1) | any new fit: Fig 1c–d, 4a, 4c, 4g–h; regenerating any stored fit | 1,145 MB |
-| `All Spectra Corrected 11_23/` | 255 CSV spectra of the validation samples: digitized literature spectra and the high-throughput (HT) and manually measured samples, including `Long Rod.csv`. | Main (cells 014, 020, 070, 072) | Fig 4a, 4c, 4g, 4h (re-fitted); input of the Fig 2 validation fits | 4.3 MB |
+| `All Spectra Corrected 11_23/` | 255 CSV spectra of the validation samples: 253 digitized literature spectra and our `Long Rod` and `Short_Rod_Wang` samples. The HT validation spectra are in `Nimbus_070721_post_clean_use.csv`. | Main (cells 014, 020, 070, 072) | Fig 4a, 4c, 4g, 4h (re-fitted); input of the Fig 2 validation fits | 4.3 MB |
 | `PAPER FILES 790 nm on processed/` | The validation fits used in the paper. `790 nm on with true vals/` (67 files, renamed without the run prefix/suffix) holds the fits with known sizes; `790 nm on not used/` holds `Fit Uncertian/` (20), `No true vals/` (15) and `Crazy synthesis conditions/` (19). Curated by hand (see below). | Main (cell 052), Flow, Edge | Fig 2e–i, 4b, 4d, 4e, 4j (the 790 nm bar), 4l | 541 MB |
 | `040424_validation/` | Raw outputs of the v0 validation-fit runs, sorted by hand into `790 nm on with true vals/` (76) and `790 nm on red cutoff not used/` (`Fit Uncertian/` 27, `No true vals/` 15, `Crazy synthesis conditions/` 3). File names keep the run prefix (`len_dia_correlation…`, `len_dia_rel_std…`) and suffix (`790_nm_on`, `650_nm_on`). | Main (cells 014, 017 write here), Fig1 | Fig 1c–d, 2b–d, SI S1 and S2 (the Long Rod fit, `len_dia_rel_stdLong Rod650_nm_on.joblib`) | 541 MB |
 | `790 nm on red cutoff processed/` | Fits of the spectra that do not return to baseline, made with the 790 nm truncation instead of the 650 nm procedure: `790 nm on red cutoff with true vals/` (56) and `790 nm on red cutoff not used/` (19). | Flow (cells 18–20), Edge (cells 7–8) | Fig 4k (red bar) | 410 MB |
