@@ -25,6 +25,17 @@ creates the GitHub Release. Nothing is published to PyPI.
      checked. If the release deliberately changes results, the suite is expected to fail: record the
      change in `CHANGELOG.md` and `known_issues.md` and update the affected golden values
      ([verification.md](verification.md)).
+   - Re-fit every stored fit behind a published number with the current code (T3, about
+     50 minutes with 8 processes and 1.6 GB of memory each):
+
+     ```bash
+     AUNR_SMA_DATA=... uv run python verification/run_t3.py --out reports/t3 --sets all --workers 8
+     ```
+
+     `reports/t3/progress.log` must end with `FINISHED verdict=PASS`. A new miss is investigated
+     before the release; if it is another knife-edge fit, add it to `KNOWN_MISSES` in
+     `verification/run_t3.py` and to the T3 section of [verification.md](verification.md). Attach
+     `t3_report.md` to the GitHub Release.
 
 2. **Open a pull request from `dev` into `main`**, titled `chore: release vX.Y.Z` and labeled
    `release`. Wait for CI to pass and for review.

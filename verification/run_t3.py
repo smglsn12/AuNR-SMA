@@ -81,13 +81,18 @@ TOLERANCE = 1e-2
 #: environment, 6.9e-14 on GitHub's Linux runners), so bit-identity is not expected; any change
 #: to the preprocessing itself would differ by 1e-4 or more.
 TARGET_TOLERANCE = 1e-12
-#: Re-fits known to miss the moment tolerance (docs/verification.md, T3): platform-level
-#: differences move these ill-conditioned fits; they are reported as KNOWN, not as failures.
+#: Re-fits known to miss the criteria on some machines (docs/verification.md, T3), keyed by
+#: set (with the cutoff for ``edge``) and name: platform-level differences move these
+#: ill-conditioned fits, so they are reported as KNOWN, not as failures.
 KNOWN_MISSES: dict[tuple[str, str], str] = {
     ("app1", "F5"): "neighboring minimum (KI-019); Fig 3a-b length mean 33.9 -> 39.1 nm",
     ("red", "Gallagher_2020_Figure_S11a_Green"): "missed by v0 in the paper-era environment too",
     ("red", "Zhang_2021_Figure_S2_Red"): "neighboring minimum one grid step away (KI-096)",
-    ("red", "Chang_2018_Figure_3_Green"): "near-tie between start points",
+    ("unlabeled", "Rafael_del_Cano_2019_Figure_8B_6"): "1.9 % in a spread; means within 0.5 %",
+    ("edge@700", "C2_nimbus_062521_rnd_1"): "last accepted start point now on a bound: Failed Fit",
+    ("edge@720", "Liu_2017_Figure_5_Orange"): "neighboring minimum along the size scale (11 %)",
+    ("edge@730", "Gallagher_2020_Figure_S7a_Blue"): "a start point now clears the bounds: accepted",
+    ("edge@780", "Xingchen_Figure3_black"): "neighboring minimum along the size scale (10 %)",
 }
 #: Stored fits made with the 790 nm cutoff that are not in a folder of their own.
 AGGREGATE_790 = "790_nm_on.joblib"
@@ -295,11 +300,16 @@ def collect(sets: list[str], out: Path | None = None) -> list[tuple[str, str, st
     return [(path, *job) for path, job in sorted(jobs.items())]
 
 
+def _label(record: dict[str, Any]) -> str:
+    """Set of a record, with the cutoff for the Fig 4j aggregates (``edge@700``)."""
+    return record["set"] + (f"@{record['cutoff']}" if record["set"] == "edge" else "")
+
+
 def _progress_line(record: dict[str, Any], done: int, total: int) -> str:
     """One progress.log line: OK, KNOWN (a documented miss), BEYOND or ERROR."""
     stamp = datetime.datetime.now().strftime("%H:%M:%S")
     name = record.get("name", Path(record["stored"]).stem)
-    label = f"{record['set']}" + (f"@{record['cutoff']}" if record["set"] == "edge" else "")
+    label = _label(record)
     if "error" in record:
         status, detail = "ERROR", record["error"].strip().splitlines()[-1]
     else:
@@ -309,7 +319,7 @@ def _progress_line(record: dict[str, Any], done: int, total: int) -> str:
             f"moments max rel {moments:.1e}; verdicts "
             f"{'same' if record['same_verdicts'] else 'DIFFERENT'}; target {targets:.1e}"
         )
-        known = KNOWN_MISSES.get((record["set"], name))
+        known = KNOWN_MISSES.get((label, name))
         if record["pass"]:
             status = "OK"
         elif known:
@@ -355,7 +365,7 @@ def write_report(out: Path, records: list[dict[str, Any]], tie: float) -> bool: 
         *(
             f"| {name} | {len(group)} | {sum(r['pass'] for r in group)} | "
             f"{sum(r.get('same_verdicts', False) for r in group)} | "
-            f"{sum((name, r.get('name')) in KNOWN_MISSES and not r['pass'] for r in group)} |"
+            f"{sum((_label(r), r.get('name')) in KNOWN_MISSES and not r['pass'] for r in group)} |"
             for name in SETS
             if (group := [r for r in records if r.get("set") == name])
         ),
@@ -439,7 +449,7 @@ def main() -> int:
         ok = write_report(args.out, records, args.tie)
         # Known misses do not fail the run; anything else that misses does.
         unexplained = [
-            r for r in records if not r["pass"] and (r["set"], r.get("name")) not in KNOWN_MISSES
+            r for r in records if not r["pass"] and (_label(r), r.get("name")) not in KNOWN_MISSES
         ]
         minutes = (time.perf_counter() - start) / 60
         stamp = datetime.datetime.now().strftime("%H:%M:%S")

@@ -21,7 +21,9 @@ them are absolute.
 - `aunr_sma.datasets`: the paper's three datasets as tables for reuse. `simulated_rods()` and
   `simulated_spheres()` give the simulated single-particle spectra; `validation_set()` and
   `validation_particles()` give the synthesis conditions, spectra and TEM sizes (every measured
-  rod) of the 30 validation samples; `ht_run()` gives the synthesis conditions, spectra and
+  rod) of the 32 validation samples: 30 HT samples with their reagent volumes, and our manual
+  syntheses `Long Rod` and `Short_Rod_Wang`, whose synthesis conditions are not in the dataset;
+  `ht_run()` gives the synthesis conditions, spectra and
   AuNR-SMA sizes of the 95 wells of the unlabeled HT run. The README has a
   [Datasets](https://github.com/smglsn12/AuNR-SMA/blob/main/README.md#datasets) section on them.
 - KI-099 in
@@ -29,11 +31,28 @@ them are absolute.
   records why the TEM labels of Application 2 use only the rods inside the simulated size range
   (length above 10 nm, diameter between 5 and 50 nm): they are combined with AuNR-SMA predictions,
   which cannot describe rods outside it. The rule reproduces all 30 labels from the TEM files.
+- `notebooks/getting_started.ipynb`: a short tour for new users, saved with its outputs (it runs
+  in about a minute). It fits one spectrum with `analyze_spectrum` and a batch with `run_batch`;
+  plots the simulated rod and sphere spectra, the validation set with its synthesis routes,
+  spectra and TEM-measured rods, and the HT run with its predicted sizes (Fig. 3a–d); retrains the
+  Application 2 random forests (Fig. 3e–h) and uses them to predict the sizes of new reagent
+  volumes; and shows the literature spectra without size labels with their sources and predicted
+  sizes (Fig. 3i–l)
+  ([notebook](https://github.com/smglsn12/AuNR-SMA/blob/main/notebooks/getting_started.ipynb)).
 - A pull request title check: titles follow Conventional Commits
   ([CONTRIBUTING.md](https://github.com/smglsn12/AuNR-SMA/blob/main/CONTRIBUTING.md#pull-request-titles)).
 
 ### Changed
 
+- `verification/run_t3.py --sets all` re-fits every stored fit behind a published number (968,
+  about 50 minutes with 8 processes), and the release procedure runs it before each release.
+  Of the 337 re-fits behind the main workflow (Fig 2e–i and Fig 3), 335 reproduce the stored
+  fits within 1e-3; the other two are knife-edge fits whose outcome depends on the machine, and
+  with fresh fits only one contour band of Fig 3a–b changes visibly
+  ([docs/verification.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md#t3-v1-re-fits-against-the-stored-paper-results)).
+  T3 now counts best-fit moments within 1e-2 relative as agreeing (1e-3 before), and the
+  smoothing checks accept machine-dependent differences up to 1e-12 (GitHub's Linux runners
+  differ from the stored targets by up to 6.9e-14).
 - `analyze_spectrum` and `run_batch` apply the paper's selection to new spectra by default
   (`paper_filters=True`): screening, a longitudinal peak above 795 nm and a complete red edge, as
   the paper applied to its unlabeled HT spectra. A spectrum that fails is rejected: the new
@@ -47,7 +66,7 @@ them are absolute.
   started by hand
   ([CONTRIBUTING.md](https://github.com/smglsn12/AuNR-SMA/blob/main/CONTRIBUTING.md#pull-request-titles)).
   It downloads only the dataset files its checks read, listed in `verification/required_data.txt`
-  (784 of 1,745 files, 3.2 GB of 4.3 GB), with the new `--files` option of
+  (785 of 1,745 files, 3.2 GB of 4.3 GB), with the new `--files` option of
   `scripts/download_data.py`.
 
 ### Fixed

@@ -56,17 +56,18 @@ spectrum = rods.loc[(20, 80)]  # 20 nm x 80 nm rod; its absorption peaks at 836 
 spheres = datasets.simulated_spheres()  # 513 spectra, rows (aspect_ratio, long_axis_nm)
 ```
 
-**2. Validation set: synthesis conditions and TEM sizes.** 30 samples from our high-throughput
-(HT) validation syntheses, each with its seven reagent volumes (water, CTAB, HAuCl4, AgNO3,
-hydroquinone and two NaBH4 additions), its absorption spectrum (400–1300 nm) and the length,
-diameter and AR of every rod measured by TEM (39,193 rods in total). The sample sizes use every
-measured rod, as the Fig. 2 validation does, so they describe the whole sample. The paper's
-Application 2 models were trained on these samples with sizes from the rods inside the simulated
-size range only, to match the AuNR-SMA predictions they were combined with (KI-099 in
-[docs/known_issues.md](docs/known_issues.md)).
+**2. Validation set: synthesis conditions and TEM sizes.** 32 samples, each with its absorption
+spectrum (400–1300 nm) and the length, diameter and AR of every rod measured by TEM (50,138 rods
+in total). 30 come from our high-throughput (HT) validation syntheses, each with its seven reagent
+volumes (water, CTAB, HAuCl4, AgNO3, hydroquinone and two NaBH4 additions), and two from our manual
+syntheses, `Long Rod` and `Short_Rod_Wang`, whose synthesis conditions are not in the dataset. The
+sample sizes use every measured rod, as the Fig. 2 validation does, so they describe the whole
+sample. The paper's Application 2 models were trained on the 30 HT samples with sizes from the
+rods inside the simulated size range only, to match the AuNR-SMA predictions they were combined
+with (KI-099 in [docs/known_issues.md](docs/known_issues.md)).
 
 ```python
-validation = datasets.validation_set()  # 30 rows: well, reagents, TEM sizes
+validation = datasets.validation_set()  # 32 rows: well and reagents (HT only), TEM sizes
 validation = datasets.validation_set(spectra=True)  # and the spectrum, one column per nm
 particles = datasets.validation_particles()  # one row per measured rod
 ```
@@ -121,6 +122,14 @@ export AUNR_SMA_DATA=/path/to/aunr-sma-data          # needed if the data are no
 
 The script also extracts the Fig. 4j aggregates (6.2 GB, Deflate64, which requires `unzip` or
 7-Zip; `--no-extract` skips this). [docs/data.md](docs/data.md) describes every folder.
+
+## Getting started
+
+`notebooks/getting_started.ipynb` is a short tour of the package and the datasets that runs in
+about a minute. It fits one spectrum and a batch, plots the simulated spectra, the validation set
+with its TEM measurements and the HT run with its predicted sizes, trains the Application 2 models
+to predict sizes from new reagent volumes, and shows the literature spectra without size labels
+with their predicted sizes.
 
 ## Reproducing the paper figures
 
@@ -267,10 +276,13 @@ v1 was checked against v0 in four tiers ([docs/verification.md](docs/verificatio
 - **T1:** every number computed from the stored results equals v0's recorded notebook output.
 - **T2:** v0 and v1 run in the same environment give bit-identical results on 40 cases covering
   every branch of the procedure.
-- **T3:** re-fitting 241 stored results on the current stack reproduces every routing and stability
-  decision, and the fitted moments within 1e-3 relative for 237. The four exceptions are
-  ill-conditioned fits that are sensitive to floating-point differences between software stacks;
-  the figures are unaffected because they are drawn from the stored fits.
+- **T3:** re-fitting, with the current code, the 337 stored fits behind the main workflow (790 nm
+  cutoff; Fig. 2e–i and Fig. 3) reproduces 335 of them within 1e-3 relative. The other two sit on
+  a knife-edge between two nearly equal solutions, where floating-point differences between
+  machines decide which one the fit finds: with a fresh fit, Application 1 well F5 moves one
+  contour band in Fig. 3a–b (and shifts the Fig. 3e–h forests trained on it slightly), and one
+  literature spectrum's length SD in Fig. 3i–l moves by 1.9%, which is not visible in the
+  histograms. The notebooks draw the figures from the stored fits.
 - **T4:** the deterministic models reproduce their 30 published Table S2 entries to 0.1%; the
   unseeded random forests and gradient boosting are reproduced statistically, and Fig. 3e–h lies
   3.0–3.3 px RMS from the published markers.

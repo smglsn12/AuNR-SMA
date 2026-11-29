@@ -1,28 +1,59 @@
 """The dataset loaders reproduce the tables behind the paper."""
 
+from pathlib import Path
+
 import numpy as np
+import pandas as pd
 
 from aunr_sma import datasets
 from aunr_sma.analysis.figure_data import fig2_selection
 from aunr_sma.workflows.application1 import PREDICTION_COLUMNS, predicted_sizes_table
 from aunr_sma.workflows.application2 import read_labeled_runs
 
+MANUAL = ["Long Rod", "Short_Rod_Wang"]
+
 
 def test_validation_sizes_equal_the_fig2_truths() -> None:
     # Every measured rod, as in the Fig. 2 validation; v0 rounded its truths to 0.1.
     table = datasets.validation_set()
-    assert len(table) == 30 and int(table["n_particles"].sum()) == 39193
-    assert table[list(datasets.REAGENTS)].sum(axis=1).eq(500.0).all()
+    # The 30 HT samples first, in file order, then our two manual samples.
+    assert table.index.tolist() == [*read_labeled_runs()["Name"], *MANUAL]
+    ht = table.iloc[:30]
+    assert int(ht["n_particles"].sum()) == 39193
+    assert table.loc[MANUAL, "n_particles"].tolist() == [7564, 3381]
+    assert ht[list(datasets.REAGENTS)].sum(axis=1).eq(500.0).all()
+    assert table.loc[MANUAL, ["well", *datasets.REAGENTS]].isna().all().all()
     shared = [s for s in fig2_selection().kept if s.result.name in table.index]
-    assert len(shared) == 19
+    # 19 HT samples and Long Rod; Short_Rod_Wang (peak near 695 nm) is not in Fig. 2.
+    names = [s.result.name for s in shared]
+    assert len(shared) == 20 and "Long Rod" in names and "Short_Rod_Wang" not in names
     for sample in shared:
         ours = table.loc[sample.result.name, list(datasets.SIZE_COLUMNS)].to_numpy(float)
         assert np.allclose(np.round(ours, 1), sample.truth, atol=1e-9), sample.result.name
 
 
+def test_validation_spectra_are_the_stored_spectra(data_root: Path) -> None:
+    table = datasets.validation_set(spectra=True)
+    wavelengths = list(range(400, 1301))
+    assert table.columns[-len(wavelengths) :].tolist() == wavelengths
+    stored = read_labeled_runs()[[str(w) for w in wavelengths]].to_numpy(float)
+    assert np.array_equal(table[wavelengths].iloc[:30].to_numpy(), stored)
+    # Our manual samples on the same grid: NaN where the stored spectrum has no value.
+    for name in MANUAL:
+        csv = pd.read_csv(data_root / "All Spectra Corrected 11_23" / f"{name}.csv")
+        spectrum = pd.Series(csv.iloc[:, 1].to_numpy(float), index=csv.iloc[:, 0].to_numpy(int))
+        expected = spectrum.reindex(wavelengths).to_numpy()
+        assert np.array_equal(
+            table.loc[name, wavelengths].to_numpy(float), expected, equal_nan=True
+        )
+    assert table.loc["Long Rod", [400, 1300]].isna().all()
+
+
 def test_application2_labels_are_the_rods_inside_the_simulated_range() -> None:
     # KI-099: the stored labels keep the rods with length > 10 nm and 5 < diameter < 50 nm.
     particles = datasets.validation_particles()
+    # Application 2 used the 30 HT samples only.
+    particles = particles[particles["sample"].isin(read_labeled_runs()["Name"])]
     inside = particles[
         (particles["length_nm"] > 10)
         & (particles["diameter_nm"] > 5)

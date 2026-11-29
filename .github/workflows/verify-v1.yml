@@ -52,7 +52,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      # Downloads the dataset files the checks read (784 of 1,745, listed in
+      # Downloads the dataset files the checks read (785 of 1,745, listed in
       # verification/required_data.txt) from Google Drive, verifies their checksums against
       # data_manifest.csv and extracts the edge-cutoff aggregates.
       - name: Download, verify and extract the dataset

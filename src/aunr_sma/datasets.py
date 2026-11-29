@@ -3,9 +3,11 @@
 1. **Simulations.** SCUFF-EM absorption spectra of single gold nanorods
    (:func:`simulated_rods`), the basis set of every fit, and of near-spherical gold
    particles (:func:`simulated_spheres`).
-2. **Validation set.** Synthesis conditions, absorption spectra and TEM-measured sizes of
-   30 samples from our high-throughput validation syntheses (:func:`validation_set`), with the
-   per-particle TEM measurements behind the sizes (:func:`validation_particles`).
+2. **Validation set.** Absorption spectra and TEM-measured sizes of 32 samples
+   (:func:`validation_set`): 30 from our high-throughput (HT) validation syntheses, with their
+   synthesis conditions, and two of our manual syntheses, ``Long Rod`` and ``Short_Rod_Wang``,
+   whose synthesis conditions are not in the dataset. :func:`validation_particles` gives the
+   per-particle TEM measurements behind the sizes.
 3. **Unlabeled high-throughput run.** Synthesis conditions, absorption spectra and
    AuNR-SMA predicted sizes of the 95 wells of the 03/31/2021 plate (:func:`ht_run`).
 
@@ -19,7 +21,7 @@ Examples
 
     from aunr_sma import datasets
 
-    validation = datasets.validation_set()  # 30 samples: reagents and TEM sizes
+    validation = datasets.validation_set()  # 32 samples: reagents (HT only) and TEM sizes
     wells = datasets.ht_run()  # 95 wells: reagents and AuNR-SMA sizes
     rods = datasets.simulated_rods()  # one simulated spectrum per (diameter, length)
 """
@@ -72,6 +74,11 @@ SIZE_COLUMNS: tuple[str, ...] = (
 #: kept by :func:`simulated_spheres` (KI-098).
 _SPHERE_CHECK_POINTS = 900  # 401-1300 nm
 _TEM_DIR = "TEM_Results"
+#: Our manual validation syntheses that have a raw TEM file. Each has its spectrum in
+#: ``_MANUAL_SPECTRA_DIR`` and its TEM file in ``_TEM_DIR``, both under the sample name; their
+#: synthesis conditions are not in the dataset.
+_MANUAL_SAMPLES: tuple[str, ...] = ("Long Rod", "Short_Rod_Wang")
+_MANUAL_SPECTRA_DIR = "All Spectra Corrected 11_23"
 
 
 def _wavelength_columns(frame: pd.DataFrame) -> list[str]:
@@ -156,8 +163,8 @@ def simulated_spheres(
     Returns
     -------
     pandas.DataFrame
-        Rows indexed by ``(aspect_ratio, long_axis_nm)``; 1,299 columns of absorbance,
-        labeled by wavelength (nm).
+        Rows indexed by ``(aspect_ratio, long_axis_nm)``; 1,299 columns of absorption cross
+        section (m^2), labeled by wavelength (nm).
 
     Examples
     --------
@@ -179,17 +186,90 @@ def simulated_spheres(
 
 
 def _labeled_runs(root: str | os.PathLike[str] | None) -> pd.DataFrame:
-    """Read the 30 validation samples as stored: names, wells, reagents, TEM file, spectra."""
+    """Read the 30 HT validation samples as stored.
+
+    Parameters
+    ----------
+    root : str or os.PathLike or None
+        Dataset root (None: :func:`aunr_sma.config.data_dir`).
+
+    Returns
+    -------
+    pandas.DataFrame
+        ``Nimbus_070721_labeled_HT_Run.csv``: names, wells, reagents, TEM file, spectra.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        runs = _labeled_runs(None)
+        print(runs["Name"].head())
+    """
     return pd.read_csv(data_dir(root) / LABELED_CSV)
 
 
-def validation_particles(root: str | os.PathLike[str] | None = None) -> pd.DataFrame:
-    """Per-particle TEM sizes of the 30 validation samples.
+def _tem_names(runs: pd.DataFrame) -> list[tuple[str, str]]:
+    """List the sample name and TEM file stem of every validation sample.
 
-    Every rod of each sample's TEM analysis (class-2 particles, or class 1 when the
-    class-2 mean aspect ratio is below 1.5; see :func:`aunr_sma.io.tem.read_tem_file`).
-    No size limit is applied, so aggregates and particles outside the simulated size
-    range are included, as in the paper's Fig. 2 validation (KI-025).
+    Parameters
+    ----------
+    runs : pandas.DataFrame
+        The HT samples (:func:`_labeled_runs`).
+
+    Returns
+    -------
+    list of tuple of str
+        ``(sample, TEM file stem)``: the HT samples in file order, then our manual
+        samples, whose TEM files carry the sample name.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        print(_tem_names(_labeled_runs(None))[-1])  # ('Short_Rod_Wang', 'Short_Rod_Wang')
+    """
+    ht = list(zip(runs["Name"], runs["Name from sizes"], strict=True))
+    return ht + [(name, name) for name in _MANUAL_SAMPLES]
+
+
+def _manual_spectrum(root: str | os.PathLike[str] | None, name: str) -> pd.Series:
+    """Read the spectrum of one of our manual samples as stored.
+
+    Parameters
+    ----------
+    root : str or os.PathLike or None
+        Dataset root (None: :func:`aunr_sma.config.data_dir`).
+    name : str
+        Sample name, e.g. ``'Long Rod'``.
+
+    Returns
+    -------
+    pandas.Series
+        Absorbance indexed by integer wavelength (nm), over the range of the file.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        spectrum = _manual_spectrum(None, "Long Rod")
+        print(spectrum.index[0], spectrum.index[-1])  # 401 1299
+    """
+    frame = pd.read_csv(data_dir(root) / _MANUAL_SPECTRA_DIR / f"{name}.csv")
+    # Column 0 holds the wavelength (nm), column 1 the absorbance, under a header row.
+    wavelengths = pd.Index(frame.iloc[:, 0].to_numpy(dtype=int), name="wavelength_nm")
+    return pd.Series(frame.iloc[:, 1].to_numpy(dtype=float), index=wavelengths, name=name)
+
+
+def validation_particles(root: str | os.PathLike[str] | None = None) -> pd.DataFrame:
+    """Per-particle TEM sizes of the 32 validation samples.
+
+    Every rod of each sample's TEM analysis, selected by
+    :func:`aunr_sma.io.tem.read_tem_file`: the class-2 particles of a classified table
+    (class 1 when the class-2 mean aspect ratio is below 1.5), or every particle of a
+    ``majlen``/``minlen`` file, the layout of our manual samples ``Long Rod`` and
+    ``Short_Rod_Wang``, whose files list rods only. No size limit is applied, so
+    aggregates and particles outside the simulated size range are included, as in the
+    paper's Fig. 2 validation (KI-025).
 
     Parameters
     ----------
@@ -200,7 +280,7 @@ def validation_particles(root: str | os.PathLike[str] | None = None) -> pd.DataF
     -------
     pandas.DataFrame
         One row per rod: ``sample``, ``tem_file``, ``length_nm``, ``diameter_nm`` and
-        ``aspect_ratio``.
+        ``aspect_ratio``. Samples are in :func:`validation_set` order.
 
     Examples
     --------
@@ -210,9 +290,8 @@ def validation_particles(root: str | os.PathLike[str] | None = None) -> pd.DataF
         print(particles.groupby("sample")["length_nm"].describe().head())
     """
     folder = data_dir(root) / _TEM_DIR
-    runs = _labeled_runs(root)
     tables = []
-    for name, tem_name in zip(runs["Name"], runs["Name from sizes"], strict=True):
+    for name, tem_name in _tem_names(_labeled_runs(root)):
         sizes = read_tem_file(folder / f"{tem_name}.mat")
         tables.append(
             pd.DataFrame(
@@ -240,29 +319,38 @@ def _size_statistics(particles: pd.DataFrame) -> pd.Series:
 def validation_set(
     root: str | os.PathLike[str] | None = None, spectra: bool = False
 ) -> pd.DataFrame:
-    """Synthesis conditions and TEM-measured sizes of the 30 validation samples.
+    """Synthesis conditions, spectra and TEM-measured sizes of the 32 validation samples.
 
-    The samples come from our high-throughput validation syntheses. Their sizes are the
-    mean and SD of every rod measured by TEM (:func:`validation_particles`), which
-    describe the whole sample and equal the truths of the paper's Fig. 2 validation
-    before v0's rounding to 0.1. The paper's Application 2 models were trained on these
-    samples with sizes from the rods inside the simulated size range only, to match the
-    AuNR-SMA predictions they were combined with (KI-099).
+    30 samples come from our high-throughput (HT) validation syntheses, with their well
+    and reagent volumes. Two come from our manual syntheses, ``Long Rod`` and
+    ``Short_Rod_Wang``: their synthesis conditions are not in the dataset, so their
+    ``well`` and reagent volumes are missing (NaN). ``Long Rod`` is in the paper's Fig. 2
+    validation; ``Short_Rod_Wang``, whose longitudinal peak lies at about 695 nm, fails its
+    795 nm threshold, as do some of the HT samples.
+
+    Sizes are the mean and SD of every rod measured by TEM (:func:`validation_particles`),
+    which describe the whole sample and equal the truths of the paper's Fig. 2 validation
+    before v0's rounding to 0.1. The paper's Application 2 models were trained on the 30
+    HT samples with sizes from the rods inside the simulated size range only, to match
+    the AuNR-SMA predictions they were combined with (KI-099).
 
     Parameters
     ----------
     root : str or os.PathLike, optional
         Dataset root (default: :func:`aunr_sma.config.data_dir`).
     spectra : bool, default False
-        Also return each sample's absorption spectrum (400-1300 nm), one column per
-        wavelength.
+        Also return each sample's absorption spectrum on the 400-1300 nm grid of the HT
+        spectra, one column per wavelength. The manual samples' spectra are read from
+        ``All Spectra Corrected 11_23/``: values outside 400-1300 nm are left out, and
+        wavelengths a spectrum does not cover are NaN (``Long Rod`` covers 401-1299 nm).
 
     Returns
     -------
     pandas.DataFrame
-        30 rows indexed by sample name (the names of the paper's files): ``well``,
-        ``tem_file``, the :data:`REAGENTS` volumes (uL), ``n_particles`` (rods measured)
-        and the :data:`SIZE_COLUMNS`; then the spectrum if requested.
+        32 rows indexed by sample name (the names of the paper's files), the 30 HT samples
+        first in file order: ``well``, ``tem_file``, the :data:`REAGENTS` volumes (uL),
+        ``n_particles`` (rods measured) and the :data:`SIZE_COLUMNS`; then the spectrum if
+        requested.
 
     Examples
     --------
@@ -270,22 +358,32 @@ def validation_set(
 
         validation = validation_set()
         print(validation[["Ag", "HQ", "length_mean_nm", "ar_mean"]].head())
+        ht = validation.dropna(subset=list(REAGENTS))  # the 30 samples with reagent volumes
     """
     runs = _labeled_runs(root)
     by_sample = validation_particles(root).groupby("sample", sort=False)
     sizes = by_sample.apply(_size_statistics, include_groups=False)
+    tem_names = _tem_names(runs)
     table = pd.DataFrame(
         {
-            "well": runs["NIMBUS Name"].to_numpy(),
-            "tem_file": [f"{_TEM_DIR}/{name}.mat" for name in runs["Name from sizes"]],
+            # Our manual syntheses were not made in a plate well.
+            "well": [*runs["NIMBUS Name"], *[None] * len(_MANUAL_SAMPLES)],
+            "tem_file": [f"{_TEM_DIR}/{tem_name}.mat" for _, tem_name in tem_names],
         },
-        index=pd.Index(runs["Name"], name="sample"),
+        index=pd.Index([name for name, _ in tem_names], name="sample"),
     )
-    table[list(REAGENTS)] = runs[list(REAGENTS)].to_numpy(dtype=float)
+    # Reagent volumes of the HT samples; NaN for our manual samples.
+    reagents = runs.set_index("Name")[list(REAGENTS)].reindex(table.index)
+    table[list(REAGENTS)] = reagents.to_numpy(dtype=float)
     table["n_particles"] = by_sample.size()
     table = table.join(sizes)
     if spectra:
-        table = table.join(_spectra(runs).set_axis(table.index))
+        ht_spectra = _spectra(runs)
+        manual = [_manual_spectrum(root, name) for name in _MANUAL_SAMPLES]
+        # Keep the HT wavelength grid: NaN where a manual spectrum has no value.
+        manual_spectra = pd.DataFrame(manual).reindex(columns=ht_spectra.columns)
+        all_spectra = pd.concat([ht_spectra, manual_spectra], ignore_index=True)
+        table = table.join(all_spectra.set_axis(table.index))
     return table
 
 

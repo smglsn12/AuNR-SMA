@@ -433,10 +433,11 @@ Terms:
   about 1e-14 relative, A1), and the finite-difference Jacobian turns such differences, and last-digit differences
   between SciPy, BLAS and platform versions, into different optimization paths. The SciPy version of the published
   runs was not recorded (KI-072).
-- **Effect on published results:** Re-fits cannot be bit-identical across environments. On the current stack 4 of 241
-  re-fits moved by more than 1e-3 (T3 in [docs/verification.md](verification.md)), because of the platform, not
-  the port; only one, Application 1 well F5, reaches a published figure (Fig 3a–b; KI-096). The published figures use
-  the stored results.
+- **Effect on published results:** Re-fits cannot be bit-identical across environments. Re-fitting all 968 stored
+  fits on the current stack (T3 in [docs/verification.md](verification.md)) reproduces 960 within 1e-2; the other
+  eight are knife-edge fits, moved by the platform, not the port. Two reach published figures: Application 1 well
+  F5 (Fig 3a–b; KI-096) and four points of the Fig 4j cutoff study (up to 0.014 in mean overlap; the 790 nm point
+  is unchanged). The published figures use the stored results.
 - **v1 status:** `preserved` (loops and operation order kept; v1 is checked bit-for-bit against v0 run in the same
   environment).
 - **Audit refs:** A1-32, A1-33, A4-38, WP-CORE-08
