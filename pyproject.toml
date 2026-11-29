@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aunr-sma"
-version = "1.0.0.dev0"
+version = "1.0.0"
 description = "AuNR-SMA: automated gold nanorod spectral morphology analysis from UV-vis-NIR absorption spectra"
 readme = "README.md"
 license = "MIT"

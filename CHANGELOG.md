@@ -10,6 +10,8 @@ them are absolute.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-29
+
 This release rebuilds the manuscript code as an installable package that gives the same results
 and figures as v0.0.0
 ([how this was checked](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md)),
@@ -81,5 +83,6 @@ except SI Fig. S5, which draws other samples (see Changed).
 
 Original code accompanying the manuscript, as submitted.
 
-[Unreleased]: https://github.com/smglsn12/AuNR-SMA/compare/v0.0.0...dev
+[Unreleased]: https://github.com/smglsn12/AuNR-SMA/compare/v1.0.0...dev
+[1.0.0]: https://github.com/smglsn12/AuNR-SMA/compare/v0.0.0...v1.0.0
 [0.0.0]: https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0
