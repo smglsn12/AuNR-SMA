@@ -22,9 +22,9 @@ S5          :func:`plot_si_s5`                 NaBH4_in_diglyme_experiments_2 ce
 S6          :func:`plot_si_s6`                 NaBH4_in_diglyme_experiments cell 14
 S7          :func:`plot_si_s7`                 ``fit_jakob_sphere_method`` show_plot
                                                (rebuilt: TEM-informed case);
-            :func:`plot_si_s7_overlap`,        S3-style overlap row and TEM aspect
-            :func:`plot_si_s7_aspect_ratios`   ratios of the three-case analysis
-S8          :func:`plot_si_s8`                 none (rebuilt from the authors' simulations)
+            :func:`plot_si_s7_overlap`,        S3-style overlap row and TEM particle
+            :func:`plot_si_s7_tem_particles`   sizes of the three-case analysis
+S8          :func:`plot_si_s8`                 none (rebuilt from SCUFF-EM simulations)
 S9          :func:`plot_si_s9`                 HT validation notebook cells 7-8
 ==========  =================================  ==========================================
 """
@@ -72,8 +72,8 @@ __all__ = [
     "plot_si_s5",
     "plot_si_s6",
     "plot_si_s7",
-    "plot_si_s7_aspect_ratios",
     "plot_si_s7_overlap",
+    "plot_si_s7_tem_particles",
     "plot_si_s8",
     "plot_si_s9",
 ]
@@ -766,20 +766,23 @@ def plot_si_s7_overlap(case: CompositeFit) -> Figure:
     return fig
 
 
-def plot_si_s7_aspect_ratios(tem: TEMSpheres, *, ax: Axes | None = None) -> Axes:
-    """Aspect ratios of the particles measured by TEM in the SI S7 sample.
+def plot_si_s7_tem_particles(tem: TEMSpheres, *, ax: Axes | None = None) -> Axes:
+    """Length and diameter of every particle measured by TEM in the SI S7 sample.
 
-    Stacked histogram (0.05 bins) of the spheres used for the TEM-informed case, the
-    spheres discarded (off the simulated range or on an invalid simulated cell) and the
-    rods; the dashed line marks the end of the simulated sphere aspect ratios (1.65, the
-    edge of the 1.6 cell). Not a published panel.
+    Scatter of the rods, the elongated particles of the sphere class counted as rods
+    (aspect ratio 1.45 or more), the spheres used for the TEM-informed case, and the
+    spheres discarded (long axis below the 10 nm simulation grid, or on a simulated cell
+    that is not usable). Spheres are drawn at their long and short axes. The legend gives
+    each group's count and mean long axis, which shows that the discarded spheres are the
+    smallest particles. Both axes share one scale, so a particle of aspect ratio 1 lies on
+    the 45 degree diagonal. Not a published panel.
 
     Parameters
     ----------
     tem : TEMSpheres
         ``si_s7_cases().tem`` (:func:`aunr_sma.analysis.si_extra.tem_spheres`).
     ax : matplotlib.axes.Axes, optional
-        Axes to draw on (default: a new 7 x 5 in figure).
+        Axes to draw on (default: a new 13 x 5 in figure).
 
     Returns
     -------
@@ -789,28 +792,54 @@ def plot_si_s7_aspect_ratios(tem: TEMSpheres, *, ax: Axes | None = None) -> Axes
     --------
     .. code-block:: python
 
-        ax = plot_si_s7_aspect_ratios(si_s7_cases().tem)
+        ax = plot_si_s7_tem_particles(si_s7_cases().tem)
     """
-    ax = new_axes(ax, (7.0, 5.0))
+    ax = new_axes(ax, (13.0, 5.0))
+    short_axes = tem.lengths / tem.aspect_ratios
+    discarded = ~tem.used & ~tem.as_rods
     groups = (
-        (tem.aspect_ratios[tem.used], "Spheres used", "darkorange"),
-        (tem.aspect_ratios[~tem.used], "Spheres discarded", "navajowhite"),
-        (np.asarray(tem.rods.aspect_ratios, dtype=float), "Rods", "dimgray"),
+        (
+            np.asarray(tem.rods.lengths, float),
+            np.asarray(tem.rods.diameters, float),
+            "Rods",
+            "dimgray",
+        ),
+        (
+            tem.lengths[tem.as_rods],
+            short_axes[tem.as_rods],
+            "Elongated, counted as rods",
+            "steelblue",
+        ),
+        (tem.lengths[tem.used], short_axes[tem.used], "Spheres used", "darkorange"),
+        (tem.lengths[discarded], short_axes[discarded], "Spheres discarded", "firebrick"),
     )
-    top = np.concatenate([values for values, _, _ in groups]).max()
-    ax.hist(
-        [values for values, _, _ in groups],
-        bins=np.arange(1.0, top + 0.1, 0.05),
-        stacked=True,
-        color=[color for _, _, color in groups],
-        label=[f"{label} ({len(values)})" for values, label, _ in groups],
-    )
-    ax.axvline(1.65, color="black", linestyle="--", linewidth=1, label="End of sphere simulations")
-    ax.set_title("TEM particles of the S7 sample", fontsize=16)
-    ax.set_xlabel("Aspect ratio (long / short axis)", fontsize=16)
-    ax.set_ylabel("Particles", fontsize=16)
-    set_tick_fontsize(ax, 12)
-    ax.legend(fontsize=12)
+    # Rods first, so the spheres (the subject of the plot) are drawn on top.
+    for lengths, diameters, label, color in groups:
+        ax.scatter(
+            lengths,
+            diameters,
+            s=9,
+            alpha=0.5,
+            color=color,
+            linewidths=0,
+            label=f"{label} ({len(lengths)}; long axis {lengths.mean():.1f} nm)",
+        )
+    # Same scale on both axes (equal aspect), so a sphere (aspect ratio 1) runs at 45 degrees.
+    ax.set_xlim(0, 80)
+    ax.set_ylim(0, 40)
+    ax.set_aspect("equal")
+    ax.set_xticks(np.arange(0, 81, 10))
+    ax.set_yticks(np.arange(0, 41, 10))
+    ax.grid(color="lightgray", linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.set_title("TEM particles of the S7 sample", fontsize=18)
+    ax.set_xlabel("Length (nm)", fontsize=18)
+    ax.set_ylabel("Diameter (nm)", fontsize=18)
+    set_tick_fontsize(ax, 14)
+    # Outside the axes: inside, it would hide part of the rods.
+    legend = ax.legend(fontsize=12, markerscale=3, loc="upper left", bbox_to_anchor=(1.02, 1.0))
+    for handle in legend.legend_handles:
+        handle.set_alpha(1)
     return ax
 
 

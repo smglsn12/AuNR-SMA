@@ -1,30 +1,33 @@
 # AuNR-SMA: automated gold nanorod spectral morphology analysis
 
 [![CI](https://github.com/smglsn12/AuNR-SMA/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/smglsn12/AuNR-SMA/actions/workflows/ci.yml)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![DOI](https://img.shields.io/badge/DOI-10.1021%2Facsnano.4c09753-blue.svg)](https://doi.org/10.1021/acsnano.4c09753)
 
-AuNR-SMA extracts the length and diameter distribution of a gold nanorod (AuNR) sample from its
-UV-vis-NIR absorption spectrum. It fits a two-dimensional population of simulated single-particle
-spectra to the measured spectrum and returns the length, diameter and aspect-ratio distributions.
-This repository is the code accompanying Gleason *et al.*, "Automated Gold Nanorod Spectral
-Morphology Analysis Pipeline", *ACS Nano* **2024**, 18, 34646
+AuNR-SMA predicts the length and diameter distribution of a gold nanorod (AuNR) sample from its
+UV-vis-NIR absorption spectrum. It deconvolves the measured spectrum into a two-dimensional (2D)
+length × diameter population using single-particle spectra simulated with SCUFF-EM on a 1 nm grid
+of lengths (10–500 nm) and diameters (5–50 nm). Weighting each single-particle spectrum by a 2D
+Gaussian population and summing gives a mixture spectrum, and the population parameters are fitted
+so that this mixture spectrum matches the sample. AuNR-SMA returns the predicted length, diameter
+and aspect ratio (AR) distributions. This repository is the code for Gleason *et al.*, "Automated
+Gold Nanorod Spectral Morphology Analysis Pipeline", *ACS Nano* **2024**, 18, 34646
 ([doi:10.1021/acsnano.4c09753](https://doi.org/10.1021/acsnano.4c09753)).
 
 ## Versions
 
-- **v1 (this release)** is the production version: an installable Python package with a locked
-  environment, tests and notebooks that regenerate the paper figures. It reproduces the results of
-  v0.0.0; [docs/verification.md](docs/verification.md) describes how this was checked, and
-  [docs/migration_from_v0.md](docs/migration_from_v0.md) maps the v0 code to v1. **Use v1.**
-- **[v0.0.0](https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0)** is the exact code submitted
-  with the manuscript, kept unchanged for provenance. It loads its data from hard-coded Windows
-  paths and was run on a 2021 software stack, so it does not run as is.
+- **v1.0.0 (this release)** is an installable Python package with a locked environment, tests and
+  two notebooks that regenerate the figures and tables of the paper. It reproduces the results of
+  v0.0.0 (see [Verification](#verification)). Use v1 for new work.
+- **[v0.0.0](https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0)** is the code submitted
+  with the manuscript, kept unchanged. It reads its data from hard-coded Windows paths and was run
+  on a 2021 software stack, so it does not run as is.
+  [docs/migration_from_v0.md](docs/migration_from_v0.md) maps each part of v0 to v1.
 
 ## Installation
 
-AuNR-SMA needs Python 3.12 or newer (CI tests 3.12, 3.13 and 3.14). The recommended set-up uses
-[uv](https://docs.astral.sh/uv/), which installs the locked dependency versions from `uv.lock`:
+AuNR-SMA requires Python 3.12 or newer (CI tests 3.12, 3.13 and 3.14). We recommend
+[uv](https://docs.astral.sh/uv/), which installs the dependency versions locked in `uv.lock`:
 
 ```bash
 git clone https://github.com/smglsn12/AuNR-SMA.git
@@ -32,7 +35,7 @@ cd AuNR-SMA
 uv sync
 ```
 
-To install the package into another environment with pip, straight from GitHub:
+To install the package into another environment with pip:
 
 ```bash
 pip install "git+https://github.com/smglsn12/AuNR-SMA@v1.0.0"
@@ -40,34 +43,50 @@ pip install "git+https://github.com/smglsn12/AuNR-SMA@v1.0.0"
 
 ## Data
 
-The simulated single-particle spectra that every fit needs, the measured spectra and the stored
-results behind the paper figures are in a public
-[Google Drive folder](https://drive.google.com/drive/folders/10ib3a317GnvsV7skDOs4LRmjGoQxSwdk).
-Download and verify it with:
+The simulated spectra, measured spectra, TEM data and stored fit results are in a public
+[Google Drive folder](https://drive.google.com/drive/folders/10ib3a317GnvsV7skDOs4LRmjGoQxSwdk)
+(1,745 files, 4.3 GB). The download script verifies every file against `data_manifest.csv` and
+resumes an interrupted download when re-run:
 
 ```bash
-uv run scripts/download_data.py                      # into ./data, then checks every checksum
+uv run scripts/download_data.py                      # into ./data
 uv run scripts/download_data.py --output /path/to/aunr-sma-data
+export AUNR_SMA_DATA=/path/to/aunr-sma-data          # needed if the data are not in ./data
 ```
 
-The download is 1,745 files and 4.3 GB (checksums in `data_manifest.csv`). Re-running the command
-resumes an interrupted download, and skips Google Drive entirely when every file is already there.
-The script then extracts the per-cut-off aggregates behind Fig. 4j from
-`Edge_cutoff_data/edge_cutoff_data.zip` into `Edge_cutoff_data/edge_cutoff_data/` (a further
-6.2 GB, needed only for Fig. 4j; `--no-extract` skips it). The archive uses Deflate64 compression,
-which needs `unzip` or 7-Zip. The package looks for the dataset in the `AUNR_SMA_DATA` environment
-variable, then in `./data`:
+The script also extracts the Fig. 4j aggregates (6.2 GB, Deflate64, which requires `unzip` or
+7-Zip; `--no-extract` skips this). [docs/data.md](docs/data.md) describes every folder.
+
+## Reproducing the paper figures
+
+- `notebooks/paper_figures.ipynb`: the data panels of Figures 1–4.
+- `notebooks/supplementary_figures.ipynb`: Supporting Information (SI) Figures S1–S9 and
+  Tables S1–S2.
+
+Each section names the v0 notebook cells it reproduces and the known issues that affect it. Most
+panels are drawn from the stored fit results; SI Fig. S7 runs a fit that takes about 10 minutes.
 
 ```bash
-export AUNR_SMA_DATA=/path/to/aunr-sma-data
+uv run --with jupyterlab jupyter lab notebooks/
 ```
 
-[docs/data.md](docs/data.md) describes every folder and which figure depends on it.
+## Method in brief
 
-## Quickstart
+Only the longitudinal plasmon region is fitted, to avoid absorption from spheres and unreacted
+growth solution. The paper analyzes a spectrum only if its longitudinal peak lies above **795 nm**
+and truncates the fit window at **790 nm**, so there are always at least 5 nm of data between the
+window edge and the peak. Each spectrum then follows one of two routes:
 
-`analyze_spectrum` runs the paper's automated procedure on one spectrum, a two-column CSV of
-wavelength (nm) and absorbance. One fit takes 10–40 s and about 1.6 GB of memory.
+- `variable_cutoff`: if the spectrum returns to its baseline on the red edge, the five-parameter
+  model (length and diameter means and SDs, and their correlation) is fitted from 790 nm.
+- `constrained_650`: otherwise, a four-parameter model (one relative SD shared by length and
+  diameter) and then, if needed, the five-parameter model are fitted from 650 nm, and the result is
+  kept only if exactly one stable fit emerges.
+
+## Using AuNR-SMA on new spectra
+
+`analyze_spectrum` runs the paper's procedure on one spectrum (a two-column CSV of wavelength in nm
+and absorbance; about 10–40 s and 1.6 GB of memory per fit):
 
 ```python
 from aunr_sma import analyze_spectrum
@@ -79,18 +98,11 @@ print(result.route, result.uncertain)  # constrained_650 [False]
 print(result.output.prediction_summary())  # 107.0(24.3) 19.1(4.3) 5.7(0.9)
 ```
 
-The summary is the predicted mean (SD) of the length and the diameter in nm and of the aspect
-ratio; it equals the result stored for the paper. `result.route` says which procedure ran:
-`constrained_650` (baseline between the peaks: fit from 650 nm, 4-parameter model first, 5-parameter
-model if that is uncertain), `variable_cutoff` (baseline reached on the red edge: fit from 790 nm),
-or the reason the spectrum was skipped. `result.output` is a `DeconvolutionOutput`:
-`predicted_sizes()` gives the unrounded values, `best_fit()[0]` the fitted 46 × 491
-diameter-by-length population, and `fit_results` everything v0 stored. For a spectrum whose fit is
-uncertain at both stages, `output` is the list `['Better Spectrum Please', first, second]`.
+`result.route` names the route taken, `output.prediction_summary()` gives the mean (SD) of the
+length and diameter in nm and of the AR, and `output.predicted_sizes()` the unrounded values.
 
-`run_batch` processes many spectra, in parallel if asked, and writes one result file per spectrum
-with v0's file names into an existing folder (in a script, run it under
-`if __name__ == "__main__":`, as any code that starts worker processes):
+`run_batch` fits many spectra, in parallel with `processes`, and writes v0-named result files into
+an existing folder (in a script, call it under `if __name__ == "__main__":`):
 
 ```python
 from pathlib import Path
@@ -112,15 +124,14 @@ Chang_2018_Figure_3_Red    constrained_650  60.3(7.0) 11.5(3.9) 5.7(1.5)
 Chang_2018_Figure_3_Yellow constrained_650  Failed Fit, all fits hit bounds
 ```
 
-As in v0, the procedure does not apply the paper's post-hoc filters (longitudinal peak above
-795 nm, spectrum complete on the red edge, mean diameter above 6 nm): the paper drops
-`Chang_2018_Figure_3_Pink`, whose spectrum ends at its peak, only in the analysis
-(`aunr_sma.analysis.validation`; KI-001 and KI-003 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
-`Chang_2018_Figure_3_Yellow` shows a v0 rule that v1 keeps: when every start point fails but the
-failed fits agree, the failure is saved as the result (KI-017).
+The paper's post-hoc filters (peak above 795 nm, spectrum complete on the red edge, mean diameter
+above 6 nm) are not applied automatically, so new results should be checked against them (KI-001
+and KI-003 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md)); the paper drops `Chang_2018_Figure_3_Pink`, whose
+spectrum ends at its peak. The "Failed Fit" line is a v0 rule that v1 keeps: when every start point
+fails but the failed fits agree, the failure is saved as the result (KI-017).
 
-`AbsorptionDeconvolution` runs one fit with explicit settings, for example with the fit window
-starting at 800 nm instead of 790 nm, as in the edge-cut-off study of Fig. 4j:
+`AbsorptionDeconvolution` runs one fit with explicit settings, here with the fit window starting at
+800 nm as in the edge-cut-off study of Fig. 4j:
 
 ```python
 from aunr_sma import AbsorptionDeconvolution
@@ -134,8 +145,7 @@ output = decon.fit_frontend(
 print(output.prediction_summary())  # 47.2(3.0) 10.9(0.9) 4.3(0.4)
 ```
 
-The result files shipped with the paper are pickles of v0 objects; `aunr_sma.legacy.load` reads
-them into the same `DeconvolutionOutput` class:
+`aunr_sma.legacy.load` reads the stored v0 result files into the same `DeconvolutionOutput` class:
 
 ```python
 from aunr_sma import legacy
@@ -147,104 +157,45 @@ print(stored.prediction_summary(), stored.true_values)
 # 107.0(24.3) 19.1(4.3) 5.7(0.9) [115.8, 15.0, 20.2, 2.8, 5.8, 0.9]
 ```
 
-## Reproducing the paper figures
-
-The figures of the main text and of the Supporting Information are regenerated by two notebooks,
-`notebooks/paper_figures.ipynb` and `notebooks/supplementary_figures.ipynb`. They draw the figures
-from the stored results in the dataset; Fig. 4j also needs the extracted edge-cut-off aggregates
-(see [Data](#data)). With the dataset in place, open them with:
-
-```bash
-uv run --with jupyterlab jupyter lab notebooks/
-```
-
-A few panels had no surviving code and are rebuilt (Fig. 1b approximately; SI Fig. S7 as a
-three-case analysis whose panel is the TEM-informed fit; SI Figs. S4 and S8, whose two simulated
-spectra ship with the package); KI-071 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists them with the
-reasons.
-
-## How the analysis works
-
-AuNR-SMA uses a library of single-particle absorption spectra, simulated with SCUFF-EM for nanorods
-on a 1 nm grid of lengths (10–500 nm) and diameters (5–50 nm). A candidate population is a 2D
-Gaussian over length and diameter (length mean and standard deviation, diameter mean and standard
-deviation, and their correlation); weighting each single-particle spectrum by the population and
-summing gives a simulated ensemble spectrum. The measured spectrum is smoothed with a
-Savitzky–Golay filter, baseline-subtracted and normalised, and the population parameters are fitted
-by least squares from several starting points (mean lengths of 50, 100 and 150 nm, with the initial
-aspect ratio taken from the longitudinal peak position); a fit that reaches a parameter bound
-counts as failed. Only the longitudinal plasmon region is fitted, to avoid absorption from spheres
-and unreacted growth solution: a spectrum is analysed only if its longitudinal peak lies above
-**795 nm**, and the fitted window is truncated at **790 nm**, so there are always at least 5 nm of
-data between the window edge and the peak (stored results named "790 nm on" use this truncation).
-If the spectrum returns to its baseline on the red edge, the five-parameter model is fitted on that
-window and the lowest-χ² fit that hits no bound is kept. Otherwise the window starts at 650 nm, the
-simulated spectrum is re-baselined, and a four-parameter model (one relative standard deviation
-shared by length and diameter) is tried before the five-parameter model; a result is accepted only
-if exactly one stable fit emerges, and the spectrum is otherwise discarded as uncertain. Accuracy
-on validation samples is scored with an overlap coefficient: the sum of the point-wise minimum of
-the predicted 2D distribution and a normal distribution built from the measured (TEM or reported)
-means and standard deviations.
-
 ## Verification
 
-v1 was checked against v0 in four tiers ([docs/verification.md](docs/verification.md) gives the
-numbers and the commands). Every number computed from the stored results (figures, overlaps,
-tables) equals v0's recorded notebook output exactly. v0 and v1 run in the same environment give
-bit-identical results on 40 cases covering every branch of the procedure. Re-fitting 241 stored
-paper results on the current software stack reproduces every routing and stability decision, and
-the fitted moments within 1e-3 relative for 237 of them; the four exceptions are ill-conditioned
-fits that move the same way with v0 on this stack (v0 itself reproduces its stored results only to
-about 1e-3 across platforms). Application 2 (Table S2) is reproduced exactly for the deterministic
-models and statistically for the unseeded random forests and gradient boosting; the Fig 3e–h forests use
-the settings and seeds that best reproduce the published panels (`FIG3EH_PUBLISHED_SETTINGS`).
+v1 was checked against v0 in four tiers ([docs/verification.md](docs/verification.md)):
 
-## Tests
+- **T1:** every number computed from the stored results equals v0's recorded notebook output.
+- **T2:** v0 and v1 run in the same environment give bit-identical results on 40 cases covering
+  every branch of the procedure.
+- **T3:** re-fitting 241 stored results on the current stack reproduces every routing and stability
+  decision, and the fitted moments within 1e-3 relative for 237. The four exceptions are
+  ill-conditioned fits that are sensitive to floating-point differences between software stacks;
+  the figures are unaffected because they are drawn from the stored fits.
+- **T4:** the deterministic models reproduce their 30 published Table S2 entries to 0.1%; the
+  unseeded random forests and gradient boosting are reproduced statistically, and Fig. 3e–h lies
+  3.0–3.3 px RMS from the published markers.
 
 ```bash
 uv run pytest                 # unit tests; no dataset needed; CI runs them on every push
 uv run pytest verification    # reproduction suite; needs the dataset
 ```
 
-The reproduction suite in `verification/` pins v1.0.0 to the results of v0 and the paper, logged
-bugs included. It is run by hand (locally, or with the "Verify v1 reproduction" workflow on
-GitHub), not on every push. A later change that deliberately alters results, such as fixing a bug
-listed in KNOWN_ISSUES.md, is expected to make it fail and must be recorded in
-[CHANGELOG.md](CHANGELOG.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+The reproduction suite is run by hand, locally or with the "Verify v1 reproduction" workflow on
+GitHub.
 
-## Known issues
+## Differences from v0 and from the published figures
 
-v1 preserves every v0 behaviour that shapes the published numbers, including bugs and quirks (for
-example, v0 applies the 795 nm peak gate after fitting, with small differences between figures).
-These are documented in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) rather than fixed, because fixing them
-would change published results.
+v1 keeps every v0 behavior that shapes a published number, including bugs, and documents them in
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md) (98 entries) rather than fixing them. v1 departs from v0 or from
+the published figures in three places:
 
-## Repository layout
-
-The v0 code is not in this tree; it is in tag
-[v0.0.0](https://github.com/smglsn12/AuNR-SMA/tree/v0.0.0).
-
-```text
-src/aunr_sma/                   the package
-  __init__.py                   analyze_spectrum, run_batch, AbsorptionDeconvolution, ...
-  config.py                     dataset location and the 795 / 790 / 650 nm constants
-  pipeline.py                   procedure for one spectrum: route, fits, stability test, saving
-  results.py                    DeconvolutionOutput, the result container (v0 attribute names)
-  legacy.py                     loader for the result files written by v0
-  core/                         preprocessing, numba kernels, population model, fit models
-  io/                           spectra, simulated profiles, TEM data
-  analysis/                     overlap metric, validation statistics, data of each figure panel
-  workflows/                    high-throughput plates, Applications 1 and 2, NaBH4 experiments
-  plotting/                     figure functions
-notebooks/
-  paper_figures.ipynb           Figures 1-4
-  supplementary_figures.ipynb   Supporting Information figures
-tests/                          unit tests (no dataset)
-verification/                   reproduction suite: golden tests (tests/), T2 and T3 harnesses
-scripts/                        download_data.py, make_data_manifest.py
-docs/                           data, verification, migration from v0, releasing
-data/                           the dataset (not in git; see Data)
-```
+- **SI Fig. S5** shows two manual syntheses with a fresh and a 7-day-old NaBH4 stock (samples
+  020420b and 021120c), because the robot records give the published wells different conditions
+  ([KI-097](KNOWN_ISSUES.md#ki-097--si-s5-compares-two-different-recorded-synthesis-conditions-likely-a-robot-glitch)).
+- **Panels without surviving code or data are rebuilt:** Fig. 1b and Fig. 1d's dotted curves
+  approximately, SI Fig. S4 from Long Rod's TEM sizes, SI Fig. S8 from the SCUFF-EM spectra shipped
+  with the package, and SI Fig. S7 as a three-case analysis, because its pre-release fitting code
+  was not kept
+  ([KI-071](KNOWN_ISSUES.md#ki-071--figures-that-cannot-be-regenerated-from-the-repository)).
+- **Hand-drawn elements** added at figure assembly are not reproduced
+  ([KI-070](KNOWN_ISSUES.md#ki-070--panels-edited-after-export)).
 
 ## Citing
 
@@ -270,11 +221,11 @@ If you use AuNR-SMA, please cite the article (GitHub's "Cite this repository" bu
 }
 ```
 
-## Licence
+## License
 
-The code is released under the [MIT licence](LICENSE). The dataset on Google Drive does not state a
-licence; contact the authors before redistributing it. The article itself is published under
-CC-BY-NC-ND 4.0.
+The code is released under the [MIT license](LICENSE). The dataset on Google Drive does not state a
+license; please contact us before redistributing it. The article is published under
+CC BY-NC-ND 4.0.
 
 ## Contributing
 

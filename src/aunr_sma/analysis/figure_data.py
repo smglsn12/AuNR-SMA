@@ -976,7 +976,7 @@ def si_s2_projection_examples(
     truth of the overlap metric), drawn with the S1/S2 limits (10-200 x 5-40 nm).
 
     Row identification (only row 3 is recorded in a notebook; rows 1 and 2 were
-    identified as below and confirmed by the author):
+    identified as below):
 
     * Row 1 = **B3_Post_Clean** (TEM file ``B3_Post_Clean_Sonic_0720.mat``; truth
       48.3(17.7) x 12.6(5.1) nm). Among all 64 TEM files only

@@ -19,7 +19,7 @@ v0 seeded nothing (A7-01..A7-03): the rows were shuffled with an unseeded
 ``DataFrame.sample(frac=1.0)`` and the 5 folds of the unshuffled ``KFold`` follow that
 order; random forests and gradient boosting ran without ``random_state``. v1 makes the
 row order and every seed explicit arguments. The order behind Table S2 was recovered
-from the authors' model file (:data:`TABLE_S2_ROW_ORDER`, see
+from the stored model file (:data:`TABLE_S2_ROW_ORDER`, see
 ``verification/legacy_extraction/extract_application2.py``); with it the deterministic
 models reproduce Table S2. The order behind Figure 3e-h is lost, but its test split was
 read off the published panels (:data:`FIG3EH_TEST_SAMPLES`), and the forest settings and
@@ -123,7 +123,7 @@ PARAM_GRID: dict[str, dict[str, list[Any]]] = {
 #: SVR grid for recomputing the Table S2 SVR row in seconds: the 72-point
 #: ``PARAM_GRID["SVR"]`` without its six linear-kernel points with C = 1000 (2 epsilons x
 #: 3 gammas), 66 points. Those six take 18-30 s per fit (about 2 h for the full grid) and,
-#: in the authors' stored search, score at least 0.015 (MAPE) worse than the best point for
+#: in the stored search, score at least 0.015 (MAPE) worse than the best point for
 #: every output, so they cannot change Table S2. A list of two grids, as ``GridSearchCV``
 #: accepts.
 SVR_FAST_GRID: list[dict[str, list[Any]]] = [
@@ -145,7 +145,7 @@ FIG3EH_PARAM_GRID: dict[str, list[Any]] = {
 
 #: Row order (sample names) the Table S2 models were cross-validated in. v0 shuffled
 #: without a seed (A7-01); this order was read from the training data stored inside the
-#: authors' fitted models (``Application_2_data/ML_models.joblib``, A7-05) and matches the
+#: stored fitted models (``Application_2_data/ML_models.joblib``, A7-05) and matches the
 #: head and tail of the shuffled frame printed by ``Application_2_code.ipynb`` cell 5.
 TABLE_S2_ROW_ORDER: tuple[str, ...] = (
     "B5", "F11", "G1", "H3", "B2", "G6", "F3", "F6", "B4", "F12_Post_Clean_sonic_071621",

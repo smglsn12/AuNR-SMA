@@ -3,7 +3,7 @@
 This page is for readers who know the manuscript code, tag
 [v0.0.0](https://github.com/smglsn12/AuNR-SMA/tree/v0.0.0): `AuNR_Automated_Analysis.py`,
 `Input_Object_Creation.py` and the analysis notebooks. It says where each piece of the paper path
-went in the v1 package `aunr_sma`, what was dropped, which v0 behaviour v1 keeps on purpose, and
+went in the v1 package `aunr_sma`, what was dropped, which v0 behavior v1 keeps on purpose, and
 what changed because of the current software stack. Most v1 docstrings name their v0 source
 (search them for "v0:").
 
@@ -204,9 +204,9 @@ v0 on paths the paper never takes now raise a clear error instead
 ([KI-078](../KNOWN_ISSUES.md#ki-078--constructor-inputs-that-crash-or-misbehave),
 [KI-094](../KNOWN_ISSUES.md#ki-094--run_fit_on_all-without-an-output-folder-fails-after-fitting)).
 
-## Behaviour v1 keeps on purpose
+## Behavior v1 keeps on purpose
 
-v1 reproduces every v0 behaviour that shapes a published number, including bugs; they are logged
+v1 reproduces every v0 behavior that shapes a published number, including bugs; they are logged
 in [KNOWN_ISSUES.md §1](../KNOWN_ISSUES.md#1-behaviours-that-shape-published-results-preserved-in-v1),
 not fixed. The ones a v0 user is most likely to meet:
 
@@ -220,7 +220,7 @@ not fixed. The ones a v0 user is most likely to meet:
 - reported statistics come from the last model evaluation, and the best start point is an
   arg-min over near-tied χ² ([KI-010](../KNOWN_ISSUES.md#ki-010--reported-statistics-come-from-the-last-model-evaluation-not-the-optimum),
   [KI-011](../KNOWN_ISSUES.md#ki-011--the-best-restart-is-an-arg-min-over-χ-values-that-are-often-tied));
-- the stability test and its behaviour when every start point fails
+- the stability test and its behavior when every start point fails
   ([KI-016](../KNOWN_ISSUES.md#ki-016--one-stable-fit-mean-lengths-within-1-nm-of-a-moving-reference),
   [KI-017](../KNOWN_ISSUES.md#ki-017--when-every-restart-fails-the-stability-test-runs-on-the-failed-restarts));
 - result objects keep v0's positional field mix-up and list layouts with sentinel strings
@@ -254,7 +254,7 @@ lists them all):
 - **pandas copy-on-write.** v0 rounded the wavelengths of a DataFrame in place; v1 copies them.
 - **numpy 2.** `np.trapz` → `np.trapezoid` (the same code).
 - **numba.** `@jit` → `@njit`; the kernels' loops are unchanged, so sums are bit-identical.
-- **scikit-learn.** `GaussianProcessRegressor()` now optimises its default kernel; v1 passes v0's
+- **scikit-learn.** `GaussianProcessRegressor()` now optimizes its default kernel; v1 passes v0's
   fixed `ConstantKernel(1) * RBF(1)` explicitly. `ML_models.joblib` (scikit-learn 1.0 objects) does
   not load on scikit-learn ≥ 1.5; the row order recovered from it once, in the paper-era
   environment, is the constant `aunr_sma.workflows.application2.TABLE_S2_ROW_ORDER`

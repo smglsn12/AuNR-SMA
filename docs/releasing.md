@@ -82,9 +82,9 @@ Pull request labels sort entries into GitHub's auto-generated release notes
 ([`.github/release.yml`](../.github/release.yml)) and mark release pull requests. Create them once
 (`--force` updates a label that already exists, such as GitHub's default `bug`):
 
-| Label | Colour | Description |
+| Label | Color | Description |
 |---|---|---|
-| `breaking` | `b60205` | Changes the public API or a documented behaviour |
+| `breaking` | `b60205` | Changes the public API or a documented behavior |
 | `enhancement` | `a2eeef` | New feature or request |
 | `bug` | `d73a4a` | Something isn't working |
 | `reproducibility` | `5319e7` | Affects agreement with v0 or the published results |
@@ -95,7 +95,7 @@ Pull request labels sort entries into GitHub's auto-generated release notes
 | `release` | `1d76db` | Release pull request from dev into main |
 
 ```bash
-gh label create breaking        --force --color b60205 --description "Changes the public API or a documented behaviour"
+gh label create breaking        --force --color b60205 --description "Changes the public API or a documented behavior"
 gh label create enhancement     --force --color a2eeef --description "New feature or request"
 gh label create bug             --force --color d73a4a --description "Something isn't working"
 gh label create reproducibility --force --color 5319e7 --description "Affects agreement with v0 or the published results"

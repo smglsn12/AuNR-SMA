@@ -6,14 +6,14 @@
   450-1149 nm, and wells A1, C1, E1 and G1 are drawn with offsets of 0.2.
 - SI Figure S5 ("Aged NaBH4 in Diglyme Comparison"): not the published pair. v0
   (``NaBH4_in_diglyme_experiments_2.ipynb`` cells 8-12) drew two robot wells whose
-  records give different synthesis conditions (KI-097); by the author's decision v1
-  draws two manual syntheses of one recipe instead, made with a fresh and with a
-  7-day-old NaBH4 stock in diglyme, each min-max normalised.
+  records give different synthesis conditions (KI-097), so v1 draws two manual
+  syntheses of one recipe instead, made with a fresh and with a 7-day-old NaBH4 stock
+  in diglyme, each min-max normalised.
 
 v0 never defined the detector-step variable ``diff`` in the S6 notebook (A7-18). The
 step formula of the unlabeled HT notebook (cell 19, :func:`~aunr_sma.workflows.plates.
-detector_step`) reproduces the authors' stored ``Nirvana_data_processed.csv`` of that
-folder bit for bit, so it is the formula they used.
+detector_step`) reproduces the stored ``Nirvana_data_processed.csv`` of that folder
+bit for bit, so it is the formula that produced that file.
 """
 
 from __future__ import annotations
@@ -143,10 +143,10 @@ def si_s5_data(root: str | os.PathLike[str] | None = None) -> list[Trace]:
     """Return the two normalised spectra of SI Figure S5 (manual syntheses, KI-097).
 
     Not the published pair: the robot wells v0 drew (D12 of 06/24/2021, F5 of 06/25/2021)
-    record different synthesis conditions, so by the author's decision v1 draws two manual
-    syntheses of one recipe (ascorbic-acid route, 100 uL of 1.67 mM NaBH4 in diglyme)
-    from the authors' lab table ``all_data_071621.csv``: ``020420b`` (02/04/2020, fresh
-    stock) and ``021120c`` (02/11/2020, a fresh dilution of a 7-day-old stock).
+    record different synthesis conditions, so v1 draws two manual syntheses of one recipe
+    (ascorbic-acid route, 100 uL of 1.67 mM NaBH4 in diglyme) from the lab table
+    ``all_data_071621.csv``: ``020420b`` (02/04/2020, fresh stock) and ``021120c``
+    (02/11/2020, a fresh dilution of a 7-day-old stock).
 
     Parameters
     ----------

@@ -6,7 +6,7 @@ every gold nanorod with diameter 5-50 nm and length 10-500 nm (1 nm steps) on
 the 401-1699 nm wavelength grid. v0 loaded three more profile files on every
 construction (A1-17); they are only used by fit variants the paper never ran.
 One of them, the sphere (AuNS) profiles ``sphere_profiles_091321.joblib``, is
-loaded on request by :func:`load_sphere_profiles` for the SI Figure S7 rebuild.
+loaded on demand by :func:`load_sphere_profiles` for the SI Figure S7 rebuild.
 """
 
 import functools

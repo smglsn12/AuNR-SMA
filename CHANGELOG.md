@@ -3,17 +3,17 @@
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
-adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Behaviour that affects
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Behavior that affects
 published results is never changed silently: it is preserved and listed in
 [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Entries become the release notes on GitHub, so links in
 them are absolute.
 
 ## [Unreleased]
 
-Work towards 1.0.0: the manuscript code rebuilt as an installable package that gives the same
-results and figures as v0.0.0
+This release rebuilds the manuscript code as an installable package that gives the same results
+and figures as v0.0.0
 ([how this was checked](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md)),
-except SI Fig. S5, which by the author's decision draws other samples (see Changed).
+except SI Fig. S5, which draws other samples (see Changed).
 
 ### Added
 
@@ -23,11 +23,11 @@ except SI Fig. S5, which by the author's decision draws other samples (see Chang
   result container, with v0's attribute names.
 - `aunr_sma.legacy.load`, which reads the result files shipped with the paper on the current stack.
 - `aunr_sma.analysis`: the paper's overlap metric, the validation statistics and the data behind
-  each figure panel computed from the stored results (Fig. 2, 3i–l, 4b–l, SI Figs. S1–S3).
+  each figure panel, computed from the stored results (Fig. 2, 3i–l, 4b–l, SI Figs. S1–S3).
 - `aunr_sma.workflows`: high-throughput plate processing, Application 1 (Fig. 3a–d), Application 2
   (Tables S1–S2 and Fig. 3e–h, with the row order and seeds as explicit arguments) and the data of
   SI Figs. S5, S6 and S9.
-- Rebuilds of SI Figs. S4, S7 and S8, whose generating code was never recorded
+- Rebuilds of SI Figs. S4, S7 and S8, whose generating code is not in v0
   (`aunr_sma.analysis.si_extra`, KI-071). S7 is a three-case analysis of a sample with spheres and
   unreacted growth solution (rods only; rods, spheres and growth solution all fitted; sphere amount
   fixed from TEM), and its panel is the TEM-informed case. S8's two simulated spectra ship with
@@ -47,12 +47,12 @@ except SI Fig. S5, which by the author's decision draws other samples (see Chang
   [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md), which documents
   98 issues of v0 (bugs, quirks, paper/code differences and provenance gaps).
 - Locked environment managed with uv (`uv.lock`); CI (lint, unit tests on Python 3.12–3.14, build)
-  and a release workflow; MIT licence and citation metadata.
+  and a release workflow; MIT license and citation metadata.
 
 ### Changed
 
-- Modern scientific Python stack (numpy 2, pandas 3, scipy 1.18, numba 0.68, matplotlib 3.11,
-  scikit-learn 1.9) in place of the 2021 environment. The API changes this needed do not change
+- Current scientific Python stack (numpy 2, pandas 3, scipy 1.18, numba 0.68, matplotlib 3.11,
+  scikit-learn 1.9) in place of the 2021 environment. The API changes this required do not change
   results.
 - One configurable data directory (`AUNR_SMA_DATA`) instead of hard-coded Windows paths. Library
   code no longer draws, shows or writes files as a side effect.
@@ -61,19 +61,20 @@ except SI Fig. S5, which by the author's decision draws other samples (see Chang
   inputs by 1 ulp (KI-092 in KNOWN_ISSUES.md). The published figures use the stored results.
 - SI Fig. S5 compares two manual syntheses of one recipe, made with a fresh and with a 7-day-old
   NaBH4 stock in diglyme (samples 020420b and 021120c), instead of the published robot wells, whose
-  records give different synthesis conditions (the author's decision; KI-097 in
+  records give different synthesis conditions (KI-097 in
   [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md)). It reads the
   dataset folder `Lab_Experiments_And_Visualization/`, now part of `data_manifest.csv`.
 
 ### Removed
 
-- The v0 modules and notebooks from the source tree, and the dead experimental fit variants, unused
-  classes and helpers that no paper result uses. All remain available in
+- The v0 modules and notebooks from the source tree, and the unused fit variants, classes and
+  helpers that no paper result depends on. All remain available in
   [v0.0.0](https://github.com/smglsn12/AuNR-SMA/tree/v0.0.0).
 
 ### Fixed
 
-- None: results are preserved, including known v0 bugs (SI Fig. S5 is changed, see above); see
+- None. Known v0 bugs are preserved so that results match the paper (SI Fig. S5 is the one change,
+  see above); they are listed in
   [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md).
 
 ## [0.0.0] - 2024-12-17

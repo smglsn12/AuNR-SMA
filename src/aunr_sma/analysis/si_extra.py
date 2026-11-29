@@ -3,7 +3,7 @@
 - SI S1a: the Long Rod sample spectrum as Figure 1 notebook cells 10-11 normalised it.
 - SI S4: the Long Rod spectrum next to a mixture spectrum simulated from its TEM-measured
   size distribution. **No v0 code made this figure**; it is rebuilt from the published
-  panel (see :func:`si_s4_tem_recreation`), and the author confirmed the rebuild.
+  panel (see :func:`si_s4_tem_recreation`).
 - SI S7: a sample spectrum with spheres (AuNS) and unreacted growth solution, fitted with
   simulated rods, simulated spheres and the growth-solution (H12) spectrum in three
   ways: rods only; rods, spheres and growth solution all fitted; the sphere amount fixed
@@ -86,6 +86,7 @@ __all__ = [
     "table_s1",
     "table_s2_si_layout",
     "tem_spheres",
+    "usable_sphere_profiles",
     "valid_sphere_cells",
 ]
 
@@ -199,8 +200,7 @@ def si_s4_tem_recreation(
 ) -> SpectrumComparison:
     """SI S4 (rebuilt): Long Rod spectrum vs the mixture spectrum of its TEM sizes.
 
-    No v0 code made S4; this reconstruction was identified from the published panel
-    and **confirmed by the author**:
+    No v0 code made S4; this reconstruction was identified from the published panel:
 
     * Sample: **Long Rod**. The orange "Sample Spectrum" curve digitised from a 300-dpi
       render of the SI page agrees with :func:`long_rod_sample_spectrum` to 0.003
@@ -298,6 +298,10 @@ _AMOUNT_SEEDS: tuple[tuple[float, float], ...] = ((0.5, 0.1), (0.2, 0.3), (0.8, 
 _GROWTH_SEEDS: tuple[float, ...] = (0.1, 0.3)
 _A_PRIORI_LABEL = "2. A priori (all free)"
 
+# Particles of the TEM sphere class with an aspect ratio at or above this (the AR 1.5 and 1.6
+# sphere simulations, mostly empty) are counted as rods in SI S7.
+_S7_ROD_LIKE_AR = 1.45
+
 # Parameter names in the per-start tables: the rods (the paper's len_dia_correlation model)
 # and the sphere population.
 _ROD_PARAMETERS: tuple[str, ...] = ("L", "sL", "D", "sD", "rho")
@@ -355,6 +359,53 @@ def valid_sphere_cells(sphere_profiles: np.ndarray, n_points: int) -> np.ndarray
     )
 
 
+def usable_sphere_profiles(
+    sphere_profiles: np.ndarray, n_points: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Sphere profiles for SI S7: isolated invalid cells filled, the other invalid cells zero.
+
+    An invalid cell (:func:`valid_sphere_cells`) whose two neighbours at the same aspect
+    ratio (diameter -1 and +1 nm) are both valid is a single failed simulation inside a
+    valid region. It is filled with the mean of its neighbours, each scaled to the cell's
+    volume ((D / D_neighbour)^3; absorption scales with volume for particles much smaller
+    than the wavelength). The remaining invalid cells, mostly the contiguous run at small
+    diameters, are set to zero and their particles are discarded (KI-098).
+
+    Parameters
+    ----------
+    sphere_profiles : numpy.ndarray
+        ``(aspect ratios, diameters, wavelengths)`` sphere profiles.
+    n_points : int
+        Number of wavelengths (from 401 nm) used by the validity check.
+
+    Returns
+    -------
+    profiles : numpy.ndarray
+        Profiles with the isolated invalid cells filled and the other invalid cells zero.
+    usable : numpy.ndarray
+        Boolean ``(aspect ratios, diameters)`` mask of the valid and filled cells.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        profiles, usable = usable_sphere_profiles(load_sphere_profiles(), 900)
+        print(usable.sum())  # 531: 513 valid + 18 filled
+    """
+    valid = valid_sphere_cells(sphere_profiles, n_points)
+    isolated = np.zeros_like(valid)
+    isolated[:, 1:-1] = ~valid[:, 1:-1] & valid[:, :-2] & valid[:, 2:]
+    profiles = sphere_profiles.copy()
+    for row, column in zip(*np.nonzero(isolated), strict=True):
+        diameter = SPHERE_DIAMETERS[column]
+        profiles[row, column] = 0.5 * sum(
+            sphere_profiles[row, column + step] * (diameter / (diameter + step)) ** 3
+            for step in (-1, 1)
+        )
+    usable = valid | isolated
+    return profiles * usable[:, :, None], usable
+
+
 @dataclass(frozen=True)
 class TEMSpheres:
     """TEM-measured spheres of a sample on the sphere simulations, and the rods beside them.
@@ -366,11 +417,13 @@ class TEMSpheres:
     lengths, aspect_ratios : numpy.ndarray
         Long axis (nm) and long / short axis of every particle of the other class.
     used : numpy.ndarray
-        Boolean, True for the spheres on a valid simulated cell.
-    too_small, too_elongated, on_invalid_cells : int
-        Spheres discarded: long axis below 9.5 nm (the grid starts at 10 nm), aspect ratio
-        1.65 or more (the simulations end at 1.6; a sphere can be both), and spheres whose
-        cell is not valid (:func:`valid_sphere_cells`).
+        Boolean, True for the spheres on a usable simulated cell.
+    as_rods : numpy.ndarray
+        Boolean, True for the particles of this class with an aspect ratio of 1.45 or more
+        (the AR 1.5 sphere simulations and above, mostly empty), which are counted as rods.
+    too_small, on_invalid_cells : int
+        Spheres discarded: long axis below 9.5 nm (the grid starts at 10 nm), and spheres
+        whose cell is not usable (:func:`usable_sphere_profiles`).
     spectrum : numpy.ndarray
         Sum of the simulated spectra of the used spheres on the first ``n_points``
         wavelengths, divided by its maximum.
@@ -384,15 +437,15 @@ class TEMSpheres:
     .. code-block:: python
 
         tem = si_s7_cases().tem
-        print(tem.used.sum(), f"{tem.amount:.3f}")  # 1319 0.491
+        print(tem.used.sum(), f"{tem.amount:.3f}")  # 1398 0.509
     """
 
     rods: TEMSizes
     lengths: np.ndarray
     aspect_ratios: np.ndarray
     used: np.ndarray
+    as_rods: np.ndarray
     too_small: int
-    too_elongated: int
     on_invalid_cells: int
     spectrum: np.ndarray
     amount: float
@@ -408,9 +461,12 @@ def tem_spheres(
 
     Each sphere goes to the simulated cell of its long axis (the simulations' diameter is
     the long axis, KI-098) and its aspect ratio (long / short), on the 1 nm and 0.1 grids.
-    Spheres off the grid or on an invalid cell are discarded. The used spheres' simulated
-    spectra are summed, as are the counted rods' (1 nm bins on the rod profiles), and the
-    ratio of the two peaks is the sphere amount implied by TEM.
+    Particles of this class with an aspect ratio of 1.45 or more fall on the AR 1.5 and 1.6
+    sphere simulations, which are mostly empty; they are counted as rods. Spheres below the
+    10 nm grid or on a cell that is not usable (:func:`usable_sphere_profiles`) are
+    discarded. The used spheres' simulated spectra are summed, as are the counted rods'
+    (1 nm bins on the rod profiles), and the ratio of the two peaks is the sphere amount
+    implied by TEM.
 
     Parameters
     ----------
@@ -447,24 +503,25 @@ def tem_spheres(
     spheres = table[table[:, 3] == sphere_class]
     lengths, aspect_ratios = spheres[:, 0], spheres[:, 0] / spheres[:, 1]
 
-    # Simulated cell of each sphere: AR 1.0-1.6 in steps of 0.1, long axis 10-100 nm.
-    too_small = lengths < 9.5
-    too_elongated = aspect_ratios >= 1.65
-    on_grid = ~too_small & ~too_elongated & (lengths < 100.5) & (aspect_ratios >= 0.95)
+    # Elongated particles of the sphere class are counted as rods.
+    as_rods = aspect_ratios >= _S7_ROD_LIKE_AR
+    # Simulated cell of each sphere: AR 1.0-1.4 in steps of 0.1, long axis 10-100 nm.
+    too_small = ~as_rods & (lengths < 9.5)
+    on_grid = ~as_rods & ~too_small & (lengths < 100.5) & (aspect_ratios >= 0.95)
     rows = np.clip(
         np.round((aspect_ratios - 1) / 0.1).astype(int), 0, len(SPHERE_ASPECT_RATIOS) - 1
     )
     columns = np.clip(np.round(lengths).astype(int) - 10, 0, len(SPHERE_DIAMETERS) - 1)
-    valid = valid_sphere_cells(sphere_profiles, n_points)
-    used = on_grid & valid[rows, columns]
+    usable_profiles, usable = usable_sphere_profiles(sphere_profiles, n_points)
+    used = on_grid & usable[rows, columns]
 
     counts = np.zeros(sphere_profiles.shape[:2])
     np.add.at(counts, (rows[used], columns[used]), 1)
-    sphere_sum = np.tensordot(counts, sphere_profiles, axes=([0, 1], [0, 1]))[:n_points]
+    sphere_sum = np.tensordot(counts, usable_profiles, axes=([0, 1], [0, 1]))[:n_points]
     # Counted rods on 1 nm bins (diameters x lengths), as the rod profiles are indexed.
     rod_counts, _, _ = np.histogram2d(
-        rods.diameters,
-        rods.lengths,
+        np.concatenate([rods.diameters, lengths[as_rods] / aspect_ratios[as_rods]]),
+        np.concatenate([rods.lengths, lengths[as_rods]]),
         bins=(np.arange(4.5, 51.5), np.arange(9.5, 501.5)),
     )
     rod_sum = np.tensordot(rod_counts, profiles, axes=([0, 1], [0, 1]))
@@ -475,8 +532,8 @@ def tem_spheres(
         lengths=lengths,
         aspect_ratios=aspect_ratios,
         used=used,
+        as_rods=as_rods,
         too_small=int(too_small.sum()),
-        too_elongated=int(too_elongated.sum()),
         on_invalid_cells=int((on_grid & ~used).sum()),
         spectrum=sphere_sum / sphere_sum.max(),
         amount=float(sphere_sum.max() / rod_sum.max()),
@@ -707,7 +764,7 @@ class S7Cases:
 
     * :attr:`rods_only`: rods alone (9 starts, a few seconds).
     * :attr:`a_priori`: rods, a normal sphere population (mean and SD of diameter and AR,
-      correlation; v0's bounds) on the valid sphere cells, and both amounts, all fitted
+      correlation; v0's bounds) on the usable sphere cells, and both amounts, all fitted
       (9 x 2 x 3 = 54 starts, about 8 minutes; :meth:`evaluate_a_priori` evaluates the
       same model at given parameters without fitting).
     * :attr:`tem_informed`: the sphere shape and amount from the TEM spheres
@@ -817,9 +874,8 @@ class S7Cases:
 
     @cached_property
     def _valid_sphere_profiles(self) -> np.ndarray:
-        """Sphere profiles with the invalid cells (KI-098) set to zero."""
-        valid = valid_sphere_cells(self.sphere_profiles, len(self.wavelengths))
-        return self.sphere_profiles * valid[:, :, None]
+        """Sphere profiles with isolated invalid cells filled and the others zero (KI-098)."""
+        return usable_sphere_profiles(self.sphere_profiles, len(self.wavelengths))[0]
 
     def _a_priori_components(self, p: Sequence[float]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Case 2 components: rods, sphere population on the valid cells, growth solution."""
@@ -896,7 +952,7 @@ def si_s7_cases(
     """SI S7 (rebuilt): a sample with spheres and growth solution, fitted three ways.
 
     The published figure was made with a pre-release fitting procedure that was never
-    version-controlled (the author). v1 rebuilds it as three fits that show why a sample
+    version-controlled. v1 rebuilds it as three fits that show why a sample
     with spheres and unreacted growth solution defeats a full-spectrum fit, and draws the
     third, TEM-informed one as the panel (:class:`S7Cases`). Inputs, identified from the
     published panel:
@@ -917,10 +973,12 @@ def si_s7_cases(
       in the dataset.
     * **TEM:** ``TEM_Results/H2_nimbus_052621.mat``: 2358 rods (class 2; length
       33.0 +- 8.7 nm, diameter 9.6 +- 2.5 nm, the overlap's reference) and 2848
-      near-spherical particles (class 1), of which 1319 lie on valid simulated cells
-      (:func:`tem_spheres`); they imply a sphere amount of 0.491.
-    * **Spheres:** ``sphere_profiles_091321.joblib``, invalid cells discarded
-      (:func:`valid_sphere_cells`, KI-098).
+      near-spherical particles (class 1). The 179 with an aspect ratio of 1.45 or more are
+      counted as rods, and 1398 lie on usable simulated cells (:func:`tem_spheres`); they
+      imply a sphere amount of 0.509.
+    * **Spheres:** ``sphere_profiles_091321.joblib``, isolated invalid cells filled from
+      their neighbors and the other invalid cells discarded
+      (:func:`usable_sphere_profiles`, KI-098).
 
     Parameters
     ----------
@@ -982,10 +1040,10 @@ def si_s7_recreation(
 ) -> CompositeFit:
     """SI S7 panel (rebuilt): the TEM-informed case of :func:`si_s7_cases`.
 
-    The sphere shape and amount (0.491) come from the TEM-measured spheres; the rods
+    The sphere shape and amount (0.509) come from the TEM-measured spheres; the rods
     (the paper's model and start points) and the growth-solution amount are fitted. All
-    18 starts agree: rods 31.5 +- 3.3 x 8.3 +- 0.8 nm (TEM 33.0 +- 8.7 x 9.6 +- 2.5),
-    growth solution 0.298, fit RMS 0.017, overlap 0.30.
+    18 starts agree: rods 28.2 +- 3.0 x 7.4 +- 0.7 nm (TEM 33.0 +- 8.7 x 9.6 +- 2.5),
+    growth solution 0.300, fit RMS 0.018, overlap 0.19.
 
     Parameters
     ----------
@@ -1052,9 +1110,9 @@ class TipGeometrySpectra:
 def si_s8_tip_geometry() -> TipGeometrySpectra:
     """Return the two simulated spectra of SI S8 (rods of identical size, two tip shapes).
 
-    **No v0 code made this figure.** The spectra are the authors' SCUFF-EM simulations of
+    **No v0 code made this figure.** The spectra are our SCUFF-EM simulations of
     a 24 x 56.988 nm gold rod (aspect ratio 2.375) with hemispherical ("wireSphEnds")
-    and flat ("wire") tips, identified among their simulations by matching the published
+    and flat ("wire") tips, identified among the simulated rods by matching the published
     panel. They ship with the package as ``aunr_sma/resources/si_s8_tip_geometry.csv``.
     The simulations' angular frequencies are converted with wavelength = 2 pi c / omega.
 

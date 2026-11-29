@@ -35,7 +35,7 @@ def table_s2_dataset(data_root, table_s2_order):
 
 
 def test_dataset_in_recovered_order_equals_fitted_arrays(table_s2_dataset, workflow_fixtures):
-    # the extracted X/y are what the authors' GridSearchCV objects were refitted on
+    # the extracted X/y are what the stored GridSearchCV objects were refitted on
     with open(workflow_fixtures / "application2" / "fitted_data.json") as handle:
         fitted = json.load(handle)
     assert len(table_s2_dataset) == 73
@@ -53,8 +53,8 @@ def table_s2_reference(application2_fixtures):
 # Per-split CV scores, v1 (scikit-learn 1.9) vs stored (scikit-learn 1.0.2 on Windows); the
 # largest relative differences measured are in the comments. KNR/GPR agree to the last ulp
 # of the summation; KRR to LAPACK rounding; ENET to its solver tolerance (tol=1e-4; same
-# within 6e-15 when re-run with scikit-learn 1.0.2); BR differs even between the authors'
-# machine and scikit-learn 1.0.2 on macOS (4.7e-4) and its best grid point flips for the
+# within 6e-15 when re-run with scikit-learn 1.0.2); BR differs even between the original
+# Windows run and scikit-learn 1.0.2 on macOS (4.7e-4) and its best grid point flips for the
 # diameter std (Table S2 value unchanged at 0.1 %). SVR: 261 of 396 fast grid points are
 # bit-exact, the rest differ by up to 1.7e-3 (libsvm tolerance); every best point agrees
 # to 8e-16.

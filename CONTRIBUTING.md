@@ -1,9 +1,9 @@
 # Contributing to AuNR-SMA
 
-Thank you for helping. AuNR-SMA backs a published article, so the first rule is that **changes must
-not alter published results** (see [below](#the-no-behaviour-change-policy)).
+AuNR-SMA accompanies a published article, so the first rule is that **changes must not alter
+published results** (see [below](#the-no-behavior-change-policy)).
 
-## Development set-up
+## Development setup
 
 Install [uv](https://docs.astral.sh/uv/), then:
 
@@ -14,13 +14,13 @@ uv sync            # creates .venv with the package (editable) and the dev tools
 ```
 
 Run every command through `uv run` (for example `uv run pytest`); there is no need to activate the
-environment. To add a dependency use `uv add <package>` (or `uv add --dev <package>` for a tool)
-and commit the updated `uv.lock`; CI installs with `uv sync --locked` and fails if the lock file is
+environment. To add a dependency, use `uv add <package>` (or `uv add --dev <package>` for a tool)
+and commit the updated `uv.lock`. CI installs with `uv sync --locked` and fails if the lock file is
 stale.
 
 ## Tests
 
-There are two test suites with different jobs:
+There are two test suites with different purposes:
 
 ```bash
 uv run pytest                     # unit tests (tests/): self-contained, no dataset needed
@@ -36,10 +36,10 @@ uv run pytest verification        # paper-reproduction suite (verification/tests
   error if the dataset is missing. It does not run automatically: start it locally, or on GitHub
   with the manual **Verify v1 reproduction** workflow. See [docs/verification.md](docs/verification.md).
 
-A change that deliberately alters results, such as fixing a behaviour listed in
-[KNOWN_ISSUES.md](KNOWN_ISSUES.md), is expected to make the reproduction suite fail. That is the
-point of it: record the change and its effect on the published numbers in `CHANGELOG.md` and
-`KNOWN_ISSUES.md`, and update or retire the affected checks in the same pull request.
+A change that deliberately alters results, such as fixing a behavior listed in
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md), is expected to make the reproduction suite fail. In that case,
+record the change and its effect on the published numbers in `CHANGELOG.md` and `KNOWN_ISSUES.md`,
+and update or retire the affected checks in the same pull request.
 
 When writing tests:
 
@@ -61,7 +61,7 @@ uv run ruff format
 ```
 
 [pre-commit](https://pre-commit.com/) runs ruff and a few hygiene checks (trailing whitespace, final
-newline, YAML/TOML syntax, no files over 1 MB) on every commit:
+newline, YAML/TOML syntax, no added files over 2 MB) on every commit:
 
 ```bash
 uv tool install pre-commit
@@ -73,15 +73,15 @@ pre-commit run --all-files        # optional: check the whole tree once
 
 - Numpy-style docstrings, each with a short `.. code-block:: python` example of a call.
 - Type annotations on every function and method signature (prefer `typing` and `collections.abc`).
-- Comments explain intent above non-trivial blocks. Where v0 behaviour is deliberately kept, cite
-  the issue ID, for example `# v0 quirk A1-02: first row consumed as header; preserved`.
+- Comments explain intent above non-trivial blocks. Where v0 behavior is deliberately kept, cite
+  the audit or issue ID, for example `# v0 quirk A1-02: first row consumed as header; preserved`.
 - Library code does not `print` (use `logging.getLogger(__name__)`), call `plt.show()`, change global
   matplotlib `rcParams`, hard-code paths (use `aunr_sma.config.data_dir()` or an argument) or write
-  to the working directory. Keep computation, I/O and plotting apart.
+  to the working directory. Keep computation, I/O and plotting separate.
 
 ## Branches and pull requests
 
-- `main` holds released code: it only moves when a release is made, and each release is a tag on it.
+- `main` holds released code: it moves only when a release is made, and each release is a tag on it.
 - `dev` is the integration branch.
 - Work on a feature branch created from `dev`, and open the pull request **into `dev`**.
 - `dev` is merged into `main` only to make a release ([docs/releasing.md](docs/releasing.md)).
@@ -91,18 +91,18 @@ change touches, and add a line to `CHANGELOG.md` under `[Unreleased]` (or apply 
 `skip-changelog`). Labels such as `bug`, `enhancement` or `reproducibility` sort the pull request
 into the release notes.
 
-## The no-behaviour-change policy
+## The no-behavior-change policy
 
 Anything that can change a published result is out of bounds for ordinary changes: fitted
 parameters, routing and accept/reject decisions, overlap values, sample sets, tables and figures.
-This includes behaviour that looks wrong.
+This includes behavior that looks wrong.
 
 - If you find a bug or quirk that affects published results, **do not fix it**. Log it in
   [KNOWN_ISSUES.md](KNOWN_ISSUES.md) with an ID, its location, a description and its impact on the
   paper.
-- A behaviour that is clearly accidental and never reached by a paper path (for example, a crash on
+- A behavior that is clearly accidental and never reached by a paper path (for example, a crash on
   an input no figure uses) may be turned into a clear error message; log that too.
 - Refactors must show they changed nothing. [docs/verification.md](docs/verification.md) describes
-  the checks (stored-result comparisons, v0-versus-v1 runs in the same environment, re-fits).
+  the checks (stored-result comparisons, v0-vs-v1 runs in the same environment, re-fits).
 - The original code stays available, unchanged, at tag
   [v0.0.0](https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0).

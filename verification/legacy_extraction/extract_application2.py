@@ -206,7 +206,7 @@ def main() -> None:
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     model_path = os.path.join(args.data, "Application_2_data", "ML_models.joblib")
-    # The authors' own model file, loaded once in this isolated legacy environment.
+    # The stored v0 model file, loaded once in this isolated legacy environment.
     models = joblib.load(model_path)
 
     all_db = assemble(args.data)

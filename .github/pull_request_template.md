@@ -14,7 +14,7 @@
 
 ## Known issues
 
-<!-- IDs from KNOWN_ISSUES.md that this PR touches or adds, or "none". Behaviour that affects
+<!-- IDs from KNOWN_ISSUES.md that this PR touches or adds, or "none". Behavior that affects
 published results is logged there, not changed. -->
 
 ## Checklist

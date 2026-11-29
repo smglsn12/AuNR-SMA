@@ -5,7 +5,7 @@ Ports the Figure 3a-d path of the v0 notebook ``AuNR_SMA_Use_and_analysis.ipynb`
 - cells 81-84 (``visualize_predictions``): the predicted size statistics of every well
   are taken from the stored fits in ``Nimbus_033021_fits/`` and joined with the reagent
   table ``Nirvana_data_processed_033021_amts.csv`` (:func:`predicted_sizes_table`);
-- cell 90: the same table as pickled by the authors,
+- cell 90: the same table as pickled by v0,
   ``Spectra_amts_predicted_sizes.joblib`` (:func:`stored_predicted_sizes_table`);
 - cells 102-106 (``twod_synthesis_visualization``): the (HQ / initial NaBH4, Ag, value)
   points and contour levels of panels a-d (:func:`fig3_contour_data`).
@@ -222,7 +222,7 @@ def predicted_sizes_table(root: str | os.PathLike[str] | None = None) -> pd.Data
 
 
 def stored_predicted_sizes_table(root: str | os.PathLike[str] | None = None) -> pd.DataFrame:
-    """Load the Application 1 table as pickled by the authors (v0 cell 90).
+    """Load the Application 1 table as pickled by v0 (cell 90).
 
     ``Spectra_amts_predicted_sizes.joblib`` holds a pandas 1.3 DataFrame whose
     prediction columns mix floats and the string ``'NA'``; the strings become NaN and the

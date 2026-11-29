@@ -77,15 +77,19 @@ def test_tem_spheres_bin_on_the_long_axis_and_weigh_against_the_rods(
     rod_profiles, sphere_profiles, swap_classes
 ):
     profiles = sphere_profiles.copy()
-    profiles[1, 40] = 0.0  # an empty (invalid) simulated cell
+    profiles[1, 40:42] = 0.0  # two adjacent empty cells: invalid and not filled
     tem = tem_spheres(_tem_table(swap_classes), rod_profiles, profiles, N_POINTS)
     # The rods are the class particles_from_mat keeps; the spheres are the other class.
     np.testing.assert_array_equal(tem.rods.lengths, [40.0, 45.2])
     np.testing.assert_array_equal(tem.used, [True, True, True, False, False, False, False])
-    assert (tem.too_small, tem.too_elongated, tem.on_invalid_cells) == (2, 2, 1)
+    # Aspect ratio 1.45 or more: counted as rods, whatever the size.
+    np.testing.assert_array_equal(tem.as_rods, [False, False, False, False, True, True, False])
+    assert (tem.too_small, tem.on_invalid_cells) == (1, 1)
     np.testing.assert_allclose(tem.aspect_ratios[:2], [1.2, 30.2 / 25.1])
     spheres = 2 * profiles[2, 20] + profiles[0, 10]
-    rods = rod_profiles[5, 30] + rod_profiles[6, 35]
+    # The measured rods plus the elongated (40 x 20 nm) particle; the 8 x 4 nm one is below the
+    # 5 nm rod grid.
+    rods = rod_profiles[5, 30] + rod_profiles[6, 35] + rod_profiles[15, 30]
     np.testing.assert_allclose(tem.spectrum, spheres / spheres.max())
     assert tem.amount == pytest.approx(spheres.max() / rods.max())
 
@@ -144,3 +148,17 @@ def test_poor_fits_and_failed_fits_are_rejected(monkeypatch):
     failed = _toy_fit().loc["start"]
     assert failed["rejected"]
     assert np.isnan(failed[list(TOY_NAMES)].to_numpy(float)).all()
+
+
+def test_usable_sphere_profiles_fill_isolated_cells_only(sphere_profiles):
+    profiles = sphere_profiles.copy()
+    profiles[2, 30] = 0.0  # isolated: neighbours 29 and 31 valid
+    profiles[3, 10:13] = 0.0  # a run of empty cells: not filled
+    filled, usable = si_extra.usable_sphere_profiles(profiles, N_POINTS)
+    assert usable[2, 30] and not usable[3, 10:13].any()
+    diameter = SPHERE_DIAMETERS[30]
+    expected = 0.5 * sum(
+        profiles[2, 30 + step] * (diameter / (diameter + step)) ** 3 for step in (-1, 1)
+    )
+    np.testing.assert_allclose(filled[2, 30], expected)
+    assert not filled[3, 10:13].any()

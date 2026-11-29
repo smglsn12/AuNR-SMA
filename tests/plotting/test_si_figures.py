@@ -286,25 +286,33 @@ def test_si_s7_overlap_row_as_s3():
     assert np.allclose(fig.get_size_inches(), (3 * 5.8, 3.7 + 0.7))
 
 
-def test_si_s7_aspect_ratio_histogram():
+def test_si_s7_tem_particles():
     rng = np.random.default_rng(0)
     sphere_ratios = 1 + np.abs(rng.normal(0, 0.4, 300))
-    used = sphere_ratios < 1.65
-    rods = TEMSizes(np.full(200, 33.0), np.full(200, 9.6), rng.normal(3.5, 0.7, 200))
+    sphere_lengths = rng.uniform(8, 30, 300)
+    as_rods = sphere_ratios >= 1.45
+    used = ~as_rods & (sphere_lengths > 15)
+    discarded = ~used & ~as_rods
+    rods = TEMSizes(np.full(200, 33.0), np.full(200, 9.6), np.full(200, 33.0 / 9.6))
     tem = si_extra.TEMSpheres(
-        rods, sphere_ratios * 15, sphere_ratios, used, 0, int((~used).sum()), 0, np.ones(5), 0.5
+        rods, sphere_lengths, sphere_ratios, used, as_rods, 0, int(discarded.sum()), np.ones(5), 0.5
     )
-    ax = si.plot_si_s7_aspect_ratios(tem)
+    ax = si.plot_si_s7_tem_particles(tem)
     labels = [text.get_text() for text in ax.get_legend().get_texts()]
-    assert sorted(labels) == sorted(
-        [
-            f"Spheres used ({used.sum()})",
-            f"Spheres discarded ({(~used).sum()})",
-            "Rods (200)",
-            "End of sphere simulations",
-        ]
-    )
-    assert ax.lines[0].get_xdata()[0] == 1.65
+    assert labels == [
+        "Rods (200; long axis 33.0 nm)",
+        f"Elongated, counted as rods ({as_rods.sum()}; long axis "
+        f"{sphere_lengths[as_rods].mean():.1f} nm)",
+        f"Spheres used ({used.sum()}; long axis {sphere_lengths[used].mean():.1f} nm)",
+        f"Spheres discarded ({discarded.sum()}; long axis "
+        f"{sphere_lengths[discarded].mean():.1f} nm)",
+    ]
+    # Spheres are drawn at (long axis, short axis); both axes share one scale.
+    points = ax.collections[3].get_offsets()
+    assert np.allclose(points[:, 0], sphere_lengths[discarded])
+    assert np.allclose(points[:, 1], (sphere_lengths / sphere_ratios)[discarded])
+    assert ax.get_xlim() == (0, 80) and ax.get_ylim() == (0, 40) and ax.get_aspect() == 1.0
+    assert ax.get_xlabel() == "Length (nm)" and ax.get_ylabel() == "Diameter (nm)"
 
 
 def test_si_s8_published_styling():

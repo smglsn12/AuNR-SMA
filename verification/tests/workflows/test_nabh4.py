@@ -4,7 +4,7 @@ from aunr_sma.workflows import nabh4
 
 
 def test_stock_solution_run_reproduces_stored_csv(data_root, read_csv_exact):
-    # The reconstructed detector step (A7-18) reproduces the authors' file bit for bit.
+    # The reconstructed detector step (A7-18) reproduces the stored file bit for bit.
     table = nabh4.stock_solution_run(data_root)
     _, names, stored = read_csv_exact(data_root / nabh4.NABH4_DIR / "Nirvana_data_processed.csv")
     assert names == list(table.index)

@@ -151,21 +151,24 @@ def test_si_s7_inputs_match_published(s7_cases, published_s7):
 
 
 def test_si_s7_sphere_cells_and_tem_spheres(s7_cases):
-    """513 of 637 sphere cells valid (KI-098); 1319 TEM spheres used, implying 0.491."""
-    valid = si_extra.valid_sphere_cells(s7_cases.sphere_profiles, len(s7_cases.wavelengths))
-    assert valid.sum() == 513
+    """513 of 637 sphere cells valid, 18 isolated ones filled (KI-098); 1398 spheres imply 0.509."""
+    n_points = len(s7_cases.wavelengths)
+    assert si_extra.valid_sphere_cells(s7_cases.sphere_profiles, n_points).sum() == 513
+    assert si_extra.usable_sphere_profiles(s7_cases.sphere_profiles, n_points)[1].sum() == 531
     tem = s7_cases.tem
     assert len(tem.rods) == 2358 and len(tem.lengths) == 2848
-    assert (tem.used.sum(), tem.too_small, tem.too_elongated, tem.on_invalid_cells) == (
-        1319,
-        242,
-        75,
-        1218,
+    assert (tem.used.sum(), tem.as_rods.sum(), tem.too_small, tem.on_invalid_cells) == (
+        1398,
+        179,
+        211,
+        1060,
     )
-    assert tem.amount == pytest.approx(0.491, abs=0.002)
-    assert tem.lengths[tem.used].mean() == pytest.approx(20.7, abs=0.05)
+    assert tem.amount == pytest.approx(0.509, abs=0.002)
+    assert tem.lengths[tem.used].mean() == pytest.approx(20.6, abs=0.05)
+    # The discarded spheres are the small ones: none has a long axis of 18 nm or more.
+    assert tem.lengths[~tem.used & ~tem.as_rods].max() < 18
     assert s7_cases.truth == (33.0, 8.7, 9.6, 2.5, 3.5, 0.7)
-    si.plot_si_s7_aspect_ratios(tem)
+    si.plot_si_s7_tem_particles(tem)
 
 
 def test_si_s7_rods_only(s7_cases):
@@ -181,37 +184,36 @@ def test_si_s7_rods_only(s7_cases):
 
 
 def test_si_s7_tem_informed_is_the_panel(s7_cases):
-    """Case 3 (the SI panel): TEM sphere amount fixed; rods close to TEM (overlap ~0.30)."""
+    """Case 3 (the SI panel): TEM sphere amount fixed; the closest case to TEM (overlap ~0.19)."""
     case = s7_cases.tem_informed
     assert not case.starts["rejected"].any()
     assert case.sphere_fraction == s7_cases.tem.amount
-    assert case.parameters["L"] == pytest.approx(31.5, abs=0.5)
-    assert case.parameters["D"] == pytest.approx(8.3, abs=0.5)
-    assert case.growth_solution_fraction == pytest.approx(0.298, abs=0.005)
-    assert case.overlap.overlap == pytest.approx(0.301, abs=0.01)
+    assert case.parameters["L"] == pytest.approx(28.2, abs=0.5)
+    assert case.parameters["D"] == pytest.approx(7.4, abs=0.5)
+    assert case.growth_solution_fraction == pytest.approx(0.300, abs=0.005)
+    assert case.overlap.overlap == pytest.approx(0.194, abs=0.01)
     assert case.wavelengths[np.argmax(case.prediction)] == 784
     si.plot_si_s7(case)
     si.plot_si_s7_overlap(case)
 
 
 #: Case 2 best fit (L, sL, D, sD, rho, sphere D, sD, AR, sAR, rho, f_s, f_gs) of the
-#: 54-start sweep (``si_s7_cases().a_priori``, 441 s; macOS arm64, 2026-11-28): 50 of 54
-#: starts accepted, 35 of them at this fit; near-equal alternatives with rods of 74.8 x 21.3,
-#: 89.5 x 27.1 and 70.6 x 19.9 nm (reduced chi-square 0.750-0.764); the 4 rejected starts
-#: are sphere-heavy fits (rods 22.4 x 6.0 nm, D on its bound; spheres 0.90; 17.3).
+#: 54-start sweep (``si_s7_cases().a_priori``, about 8 minutes): 47 of 54 starts accepted,
+#: 18 of them at this fit; near-equal alternatives with rods of 74.8 x 21.4, 73.1 x 20.7 and
+#: 71.0 x 20.1 nm (reduced chi-square 0.750-0.769); 7 starts rejected by the bound-hit rule.
 S7_A_PRIORI_BEST = (
-    73.73127292905413,
-    7.182770370709631,
-    20.97098779129609,
-    2.2638585971446625,
-    0.2,
-    12.000001499662396,
-    18.498527689811798,
-    1.182373448658092,
-    0.12762637202945207,
-    0.8,
-    0.4274899070993273,
-    0.17810606513042448,
+    73.72751659675957,
+    7.182704035145786,
+    20.969726581576104,
+    2.2640072361129095,
+    0.20000000000100054,
+    12.000007495956611,
+    18.937180828775478,
+    1.1797736820565536,
+    0.12692071254338244,
+    0.7999999999999999,
+    0.4277596611529772,
+    0.1779064123519452,
 )
 
 
@@ -224,18 +226,18 @@ def test_si_s7_a_priori_best_fit(s7_cases):
     case = s7_cases.evaluate_a_priori(S7_A_PRIORI_BEST)
     residual = case.prediction - case.sample
     reduced_chi2 = np.sum(residual**2 / 0.01**2) / (len(residual) - len(S7_A_PRIORI_BEST))
-    assert reduced_chi2 == pytest.approx(0.744, abs=0.002)
+    assert reduced_chi2 == pytest.approx(0.745, abs=0.002)
     assert np.sqrt(np.mean(residual**2)) == pytest.approx(0.0086, abs=0.0002)
     assert case.overlap.overlap == pytest.approx(0.0008, abs=0.0002)
     assert (case.sphere_fraction, case.growth_solution_fraction) == pytest.approx(
-        (0.427, 0.178), abs=0.001
+        (0.428, 0.178), abs=0.001
     )
     si.plot_si_s7(case)
     si.plot_si_s7_overlap(case)
 
 
 def test_si_s8_matches_published(fixtures_dir: Path):
-    """S8 (rebuilt from the authors' simulations): both curves on the digitised published ones.
+    """S8 (rebuilt from SCUFF-EM simulations): both curves on the digitised published ones.
 
     Observed RMS (units of 1e-14 m^2): spherical tips 0.0063, flat tips 0.0081, about 0.6 %
     of the peaks; the tolerances leave about 50 % headroom. The largest deviations (0.04)

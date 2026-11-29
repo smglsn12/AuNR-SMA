@@ -4,7 +4,7 @@
 # ///
 """Download the AuNR-SMA dataset from Google Drive and verify it against the manifest.
 
-The dataset lives in the authors' public Google Drive folder. This script mirrors
+The dataset lives in our public Google Drive folder. This script mirrors
 the whole folder into ``--output`` (default: ``data/`` at the repository root),
 then checks every file listed in ``data_manifest.csv`` for presence, size and
 SHA-256. Re-running the same command resumes an interrupted download (files that
