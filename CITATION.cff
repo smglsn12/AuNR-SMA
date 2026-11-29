@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article below."
+title: "AuNR-SMA: Automated Gold Nanorod Spectral Morphology Analysis"
+type: software
+license: MIT
+repository-code: "https://github.com/smglsn12/AuNR-SMA"
+authors:
+  - family-names: Gleason
+    given-names: Samuel P.
+    orcid: "https://orcid.org/0000-0002-1787-6266"
+preferred-citation:
+  type: article
+  title: "Automated Gold Nanorod Spectral Morphology Analysis Pipeline"
+  journal: "ACS Nano"
+  year: 2024
+  volume: 18
+  issue: 51
+  start: 34646
+  end: 34655
+  doi: "10.1021/acsnano.4c09753"
+  authors:
+    - family-names: Gleason
+      given-names: Samuel P.
+      orcid: "https://orcid.org/0000-0002-1787-6266"
+    - family-names: Dahl
+      given-names: Jakob C.
+      orcid: "https://orcid.org/0000-0002-1443-8877"
+    - family-names: Elzouka
+      given-names: Mahmoud
+    - family-names: Wang
+      given-names: Xingzhi
+    - family-names: Byrne
+      given-names: Dana O.
+    - family-names: Cho
+      given-names: Hannah
+    - family-names: Gababa
+      given-names: Mumtaz
+    - family-names: Prasher
+      given-names: Ravi S.
+      orcid: "https://orcid.org/0000-0002-3282-7147"
+    - family-names: Lubner
+      given-names: Sean
+    - family-names: Chan
+      given-names: Emory M.
+      orcid: "https://orcid.org/0000-0002-5655-0146"
+    - family-names: Alivisatos
+      given-names: A. Paul
+      orcid: "https://orcid.org/0000-0001-6895-9048"

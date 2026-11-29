@@ -1,0 +1,1143 @@
+{
+ "provenance": {
+  "passed": "AuNR_SMA_Use_and_analysis.ipynb cell 39 stdout (c039_o0..o2): objects printed before 'passed filtering' with their output_table",
+  "count": "AuNR_SMA_Use_and_analysis.ipynb cell 43 stdout: 64",
+  "histograms": "np.histogram of the cell 42 parse (SD truncated, A5-01) with the cell 45/46/49/50 bins; the A5 audit checked these against the c045/c046/c049/c050 PNGs"
+ },
+ "passed": [
+  {
+   "name": "Catherine J",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Huei-Huei_Chang_2018_Figure_S1_Purple",
+   "fit_type": "len_dia_correlation",
+   "prediction": "33.3(6.6) 9.3(0.5) 3.6(0.7)"
+  },
+  {
+   "name": "Huei-Huei_Chang_2018_Figure_S3_Green",
+   "fit_type": "len_dia_correlation",
+   "prediction": "91.4(30.3) 31.0(4.8) 3.1(0.9)"
+  },
+  {
+   "name": "Katherinne I",
+   "fit_type": "len_dia_correlation",
+   "prediction": "65.5(30.5) 19.2(2.7) 3.5(1.1)"
+  },
+  {
+   "name": "Leonid_Vigderman_2013_Figure_8A_LBlue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "73.1(9.0) 13.1(3.1) 5.8(1.0)"
+  },
+  {
+   "name": "Leonid_Vigderman_2013_Figure_8A_Orange",
+   "fit_type": "len_dia_correlation",
+   "prediction": "74.6(6.5) 12.8(2.6) 6.0(1.0)"
+  },
+  {
+   "name": "Leonid_Vigderman_2013_Figure_8B_LBlue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "55.2(9.9) 7.8(1.6) 7.5(1.0)"
+  },
+  {
+   "name": "Leonid_Vigderman_2013_Figure_8C_LBlue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "38.5(3.8) 8.6(2.3) 5.0(1.0)"
+  },
+  {
+   "name": "Leonid_Vigderman_2013_Figure_8C_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "113.1(9.0) 19.2(4.2) 6.1(1.0)"
+  },
+  {
+   "name": "Li et al",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Rafael_del_Cano_2019_Figure_8B_3",
+   "fit_type": "len_dia_correlation",
+   "prediction": "44.2(20.8) 13.6(1.8) 3.4(1.1)"
+  },
+  {
+   "name": "Rafael_del_Cano_2019_Figure_8B_5",
+   "fit_type": "len_dia_correlation",
+   "prediction": "44.1(20.0) 13.3(1.7) 3.4(1.1)"
+  },
+  {
+   "name": "Rafael_del_Cano_2019_Figure_8B_6",
+   "fit_type": "len_dia_correlation",
+   "prediction": "40.6(18.2) 12.2(1.6) 3.4(1.1)"
+  },
+  {
+   "name": "Rafael_del_Cano_2019_Figure_8B_7",
+   "fit_type": "len_dia_correlation",
+   "prediction": "48.6(22.4) 15.3(2.0) 3.3(1.0)"
+  },
+  {
+   "name": "Rafael_del_Cano_2019_Figure_8B_8",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Requejo, et al",
+   "fit_type": "len_dia_correlation",
+   "prediction": "36.6(2.8) 8.7(2.1) 4.6(1.0)"
+  },
+  {
+   "name": "Samal et al",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_1b_Magenta",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_1b_Wine",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_4_Magenta",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_4_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_5a_Magenta",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_5_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S2_Black",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S3_Blue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S3_Green",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S3_Purple",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S3_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S4_Blue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S4_YellowGreen",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S5_Blue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S5_Green",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S5_Maroon",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S5_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S6_Pink",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Tong_2017_Figure_S6_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Wang_2016_Figure_3_Black",
+   "fit_type": "len_dia_correlation",
+   "prediction": "80.4(20.6) 24.3(3.0) 3.4(0.9)"
+  },
+  {
+   "name": "Wang_2016_Figure_3_Blue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Wang_2016_Figure_3_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Wang_2016_Figure_4_Brown",
+   "fit_type": "len_dia_correlation",
+   "prediction": "48.4(6.7) 10.4(0.6) 4.7(0.7)"
+  },
+  {
+   "name": "Wang_2016_Figure_4_Cobalt",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Wang_2016_Figure_4_Green",
+   "fit_type": "len_dia_correlation",
+   "prediction": "72.7(10.1) 14.6(1.1) 5.0(0.5)"
+  },
+  {
+   "name": "Wang_2016_Figure_4_Yellow",
+   "fit_type": "len_dia_correlation",
+   "prediction": "53.8(8.0) 10.8(0.5) 4.9(0.6)"
+  },
+  {
+   "name": "Wang_2016_Figure_4_YellowGreen",
+   "fit_type": "len_dia_correlation",
+   "prediction": "51.9(9.9) 13.0(1.1) 4.0(0.8)"
+  },
+  {
+   "name": "Wang_2016_Figure_5_Black",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Wang_2016_Figure_5_Blue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Wang_2016_Figure_5_Pink",
+   "fit_type": "len_dia_correlation",
+   "prediction": "45.6(8.1) 9.9(0.6) 4.6(0.6)"
+  },
+  {
+   "name": "Wang_2016_Figure_5_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "64.7(7.7) 13.8(0.7) 4.7(0.6)"
+  },
+  {
+   "name": "Wang_2016_Figure_6_Blue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Wang_2016_Figure_6_Teal",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Wei_2021_Figure_S3_Blue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "56.9(8.0) 11.7(2.8) 5.1(0.9)"
+  },
+  {
+   "name": "Wei_2021_Figure_S3_Brown",
+   "fit_type": "len_dia_correlation",
+   "prediction": "47.7(4.0) 11.9(1.5) 4.1(0.6)"
+  },
+  {
+   "name": "Wei_2021_Figure_S4a_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "37.0(4.2) 9.4(1.1) 4.0(0.6)"
+  },
+  {
+   "name": "Wei_2021_Figure_S4b_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Xiaolong_Xu_2014_Figure_S6D_Red",
+   "fit_type": "len_dia_correlation",
+   "prediction": "35.8(5.2) 9.3(0.5) 3.8(0.6)"
+  },
+  {
+   "name": "Xu et al",
+   "fit_type": "len_dia_correlation",
+   "prediction": "35.8(5.2) 9.3(0.5) 3.8(0.6)"
+  },
+  {
+   "name": "Zhang et al",
+   "fit_type": "len_dia_correlation",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Zhang_2014_Figure_1h",
+   "fit_type": "len_dia_correlation",
+   "prediction": "56.3(6.1) 12.4(1.5) 4.6(0.7)"
+  },
+  {
+   "name": "Zhang_2014_Figure_1i",
+   "fit_type": "len_dia_correlation",
+   "prediction": "37.9(5.7) 9.4(0.7) 4.0(0.6)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S10_Blue",
+   "fit_type": "len_dia_correlation",
+   "prediction": "127.0(7.1) 39.7(8.2) 3.4(0.8)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S4_Green",
+   "fit_type": "len_dia_correlation",
+   "prediction": "51.2(4.6) 11.7(1.4) 4.4(0.6)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S4_Navy",
+   "fit_type": "len_dia_correlation",
+   "prediction": "42.3(4.2) 9.8(0.8) 4.3(0.5)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S4_YellowGreen",
+   "fit_type": "len_dia_correlation",
+   "prediction": "36.6(3.6) 8.8(0.9) 4.2(0.5)"
+  },
+  {
+   "name": "Hao_Huang_2018_figure_s3b_orange",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "34.3(3.3) 8.6(0.8) 4.0(0.5)"
+  },
+  {
+   "name": "Huei-Huei_Chang_2018_Figure_S3_Blue",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "32.4(3.6) 6.8(0.8) 4.9(0.7)"
+  },
+  {
+   "name": "Huei-Huei_Chang_2018_Figure_S3_Yellow",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "33.3(5.0) 7.5(1.1) 4.6(0.9)"
+  },
+  {
+   "name": "Huei-Huei_Chang_2018_Figure_S4_Blue",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "45.4(8.9) 8.0(1.5) 6.0(1.4)"
+  },
+  {
+   "name": "Katherinne I",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "34.1(4.4) 7.0(0.9) 5.0(0.8)"
+  },
+  {
+   "name": "Leonid_Vigderman_2013_Figure_8C_Blue",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "40.8(7.0) 7.8(1.3) 5.5(1.2)"
+  },
+  {
+   "name": "Leonid_Vigderman_2013_Figure_8C_Orange",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "39.4(4.9) 6.9(0.9) 6.0(1.0)"
+  },
+  {
+   "name": "Leonid_Vigderman_2013_Figure_8D_Green",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "39.7(4.7) 6.8(0.8) 6.0(0.9)"
+  },
+  {
+   "name": "Li et al",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "161.7(13.8) 43.7(3.5) 3.8(0.4)"
+  },
+  {
+   "name": "Requejo, et al",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "34.8(5.3) 7.5(1.1) 4.8(1.0)"
+  },
+  {
+   "name": "Tong_2017_Figure_S4_Green",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "Failed Fit, all fits hit bounds"
+  },
+  {
+   "name": "Wang_2016_Figure_4_Navy",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "139.6(9.3) 32.4(2.2) 4.3(0.4)"
+  },
+  {
+   "name": "Wei_2021_Figure_S3_LightBlue",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "33.4(5.8) 7.9(1.3) 4.4(0.6)"
+  },
+  {
+   "name": "Wei_2021_Figure_S3_Purple",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "31.1(4.0) 7.1(0.9) 4.5(0.7)"
+  },
+  {
+   "name": "Wei_2021_Figure_S3_Yellow",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "31.4(3.2) 6.9(0.7) 4.7(0.6)"
+  },
+  {
+   "name": "Wei_2021_Figure_S4a_Blue",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "55.0(16.9) 13.1(3.9) 4.3(1.0)"
+  },
+  {
+   "name": "Wei_2021_Figure_S4a_Green",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "32.0(5.4) 8.0(1.3) 4.2(0.9)"
+  },
+  {
+   "name": "Wei_2021_Figure_S4a_Purple",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "34.8(7.2) 8.6(1.7) 4.3(1.2)"
+  },
+  {
+   "name": "Xiaolong_Xu_2014_Figure_6D_Green",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "41.3(5.1) 6.9(0.9) 6.2(1.0)"
+  },
+  {
+   "name": "Xu et al",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "41.3(5.1) 6.9(0.9) 6.2(1.0)"
+  },
+  {
+   "name": "Zhang et al",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "93.2(16.8) 23.1(4.2) 4.1(0.5)"
+  },
+  {
+   "name": "Zhang_2014_Figure_3_Cobalt",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "46.0(7.0) 7.5(1.1) 6.3(0.9)"
+  },
+  {
+   "name": "Zhang_2014_Figure_3_Green",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "41.6(4.5) 6.9(0.8) 6.1(0.9)"
+  },
+  {
+   "name": "Zhang_2014_Figure_3_Lavender",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "46.0(7.0) 7.5(1.1) 6.3(0.9)"
+  },
+  {
+   "name": "Zhang_2014_Figure_3_Magenta",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "44.1(8.5) 8.1(1.5) 5.6(1.0)"
+  },
+  {
+   "name": "Zhang_2014_Figure_3_Maroon",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "41.5(7.4) 7.9(1.4) 5.4(0.9)"
+  },
+  {
+   "name": "Zhang_2014_Figure_3_Navy",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "35.4(4.8) 7.2(1.0) 5.1(0.9)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S10_Black",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "36.1(4.5) 7.0(0.9) 5.3(0.9)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S10_Red",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "35.7(6.2) 7.9(1.3) 4.7(0.8)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S4_Brown",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "44.7(4.6) 9.4(1.0) 4.8(0.6)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S4_Magenta",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "32.1(3.5) 6.8(0.7) 4.8(0.7)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S9_Black",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "41.9(9.2) 8.4(1.8) 5.2(1.0)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S9_Blue",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "41.3(8.7) 8.2(1.7) 5.3(0.9)"
+  },
+  {
+   "name": "Zhang_2014_Figure_S9_Red",
+   "fit_type": "len_dia_correlation_rel_std",
+   "prediction": "42.6(9.6) 8.5(1.8) 5.2(1.0)"
+  }
+ ],
+ "n_passed": 97,
+ "fig3_names": [
+  "Huei-Huei_Chang_2018_Figure_S1_Purple",
+  "Huei-Huei_Chang_2018_Figure_S3_Green",
+  "Katherinne I",
+  "Leonid_Vigderman_2013_Figure_8A_LBlue",
+  "Leonid_Vigderman_2013_Figure_8A_Orange",
+  "Leonid_Vigderman_2013_Figure_8B_LBlue",
+  "Leonid_Vigderman_2013_Figure_8C_LBlue",
+  "Leonid_Vigderman_2013_Figure_8C_Red",
+  "Rafael_del_Cano_2019_Figure_8B_3",
+  "Rafael_del_Cano_2019_Figure_8B_5",
+  "Rafael_del_Cano_2019_Figure_8B_6",
+  "Rafael_del_Cano_2019_Figure_8B_7",
+  "Requejo, et al",
+  "Wang_2016_Figure_3_Black",
+  "Wang_2016_Figure_4_Brown",
+  "Wang_2016_Figure_4_Green",
+  "Wang_2016_Figure_4_Yellow",
+  "Wang_2016_Figure_4_YellowGreen",
+  "Wang_2016_Figure_5_Pink",
+  "Wang_2016_Figure_5_Red",
+  "Wei_2021_Figure_S3_Blue",
+  "Wei_2021_Figure_S3_Brown",
+  "Wei_2021_Figure_S4a_Red",
+  "Xiaolong_Xu_2014_Figure_S6D_Red",
+  "Xu et al",
+  "Zhang_2014_Figure_1h",
+  "Zhang_2014_Figure_1i",
+  "Zhang_2014_Figure_S10_Blue",
+  "Zhang_2014_Figure_S4_Green",
+  "Zhang_2014_Figure_S4_Navy",
+  "Zhang_2014_Figure_S4_YellowGreen",
+  "Hao_Huang_2018_figure_s3b_orange",
+  "Huei-Huei_Chang_2018_Figure_S3_Blue",
+  "Huei-Huei_Chang_2018_Figure_S3_Yellow",
+  "Huei-Huei_Chang_2018_Figure_S4_Blue",
+  "Katherinne I",
+  "Leonid_Vigderman_2013_Figure_8C_Blue",
+  "Leonid_Vigderman_2013_Figure_8C_Orange",
+  "Leonid_Vigderman_2013_Figure_8D_Green",
+  "Li et al",
+  "Requejo, et al",
+  "Wang_2016_Figure_4_Navy",
+  "Wei_2021_Figure_S3_LightBlue",
+  "Wei_2021_Figure_S3_Purple",
+  "Wei_2021_Figure_S3_Yellow",
+  "Wei_2021_Figure_S4a_Blue",
+  "Wei_2021_Figure_S4a_Green",
+  "Wei_2021_Figure_S4a_Purple",
+  "Xiaolong_Xu_2014_Figure_6D_Green",
+  "Xu et al",
+  "Zhang et al",
+  "Zhang_2014_Figure_3_Cobalt",
+  "Zhang_2014_Figure_3_Green",
+  "Zhang_2014_Figure_3_Lavender",
+  "Zhang_2014_Figure_3_Magenta",
+  "Zhang_2014_Figure_3_Maroon",
+  "Zhang_2014_Figure_3_Navy",
+  "Zhang_2014_Figure_S10_Black",
+  "Zhang_2014_Figure_S10_Red",
+  "Zhang_2014_Figure_S4_Brown",
+  "Zhang_2014_Figure_S4_Magenta",
+  "Zhang_2014_Figure_S9_Black",
+  "Zhang_2014_Figure_S9_Blue",
+  "Zhang_2014_Figure_S9_Red"
+ ],
+ "fig3_values": [
+  [
+   33.3,
+   6.6,
+   9.3,
+   0.5,
+   3.6,
+   0.7
+  ],
+  [
+   91.4,
+   30.0,
+   31.0,
+   4.8,
+   3.1,
+   0.9
+  ],
+  [
+   65.5,
+   30.0,
+   19.2,
+   2.7,
+   3.5,
+   1.1
+  ],
+  [
+   73.1,
+   9.0,
+   13.1,
+   3.1,
+   5.8,
+   1.0
+  ],
+  [
+   74.6,
+   6.5,
+   12.8,
+   2.6,
+   6.0,
+   1.0
+  ],
+  [
+   55.2,
+   9.9,
+   7.8,
+   1.6,
+   7.5,
+   1.0
+  ],
+  [
+   38.5,
+   3.8,
+   8.6,
+   2.3,
+   5.0,
+   1.0
+  ],
+  [
+   113.1,
+   9.0,
+   19.2,
+   4.2,
+   6.1,
+   1.0
+  ],
+  [
+   44.2,
+   20.0,
+   13.6,
+   1.8,
+   3.4,
+   1.1
+  ],
+  [
+   44.1,
+   20.0,
+   13.3,
+   1.7,
+   3.4,
+   1.1
+  ],
+  [
+   40.6,
+   18.0,
+   12.2,
+   1.6,
+   3.4,
+   1.1
+  ],
+  [
+   48.6,
+   22.0,
+   15.3,
+   2.0,
+   3.3,
+   1.0
+  ],
+  [
+   36.6,
+   2.8,
+   8.7,
+   2.1,
+   4.6,
+   1.0
+  ],
+  [
+   80.4,
+   20.0,
+   24.3,
+   3.0,
+   3.4,
+   0.9
+  ],
+  [
+   48.4,
+   6.7,
+   10.4,
+   0.6,
+   4.7,
+   0.7
+  ],
+  [
+   72.7,
+   10.0,
+   14.6,
+   1.1,
+   5.0,
+   0.5
+  ],
+  [
+   53.8,
+   8.0,
+   10.8,
+   0.5,
+   4.9,
+   0.6
+  ],
+  [
+   51.9,
+   9.9,
+   13.0,
+   1.1,
+   4.0,
+   0.8
+  ],
+  [
+   45.6,
+   8.1,
+   9.9,
+   0.6,
+   4.6,
+   0.6
+  ],
+  [
+   64.7,
+   7.7,
+   13.8,
+   0.7,
+   4.7,
+   0.6
+  ],
+  [
+   56.9,
+   8.0,
+   11.7,
+   2.8,
+   5.1,
+   0.9
+  ],
+  [
+   47.7,
+   4.0,
+   11.9,
+   1.5,
+   4.1,
+   0.6
+  ],
+  [
+   37.0,
+   4.2,
+   9.4,
+   1.1,
+   4.0,
+   0.6
+  ],
+  [
+   35.8,
+   5.2,
+   9.3,
+   0.5,
+   3.8,
+   0.6
+  ],
+  [
+   35.8,
+   5.2,
+   9.3,
+   0.5,
+   3.8,
+   0.6
+  ],
+  [
+   56.3,
+   6.1,
+   12.4,
+   1.5,
+   4.6,
+   0.7
+  ],
+  [
+   37.9,
+   5.7,
+   9.4,
+   0.7,
+   4.0,
+   0.6
+  ],
+  [
+   127.0,
+   7.1,
+   39.7,
+   8.2,
+   3.4,
+   0.8
+  ],
+  [
+   51.2,
+   4.6,
+   11.7,
+   1.4,
+   4.4,
+   0.6
+  ],
+  [
+   42.3,
+   4.2,
+   9.8,
+   0.8,
+   4.3,
+   0.5
+  ],
+  [
+   36.6,
+   3.6,
+   8.8,
+   0.9,
+   4.2,
+   0.5
+  ],
+  [
+   34.3,
+   3.3,
+   8.6,
+   0.8,
+   4.0,
+   0.5
+  ],
+  [
+   32.4,
+   3.6,
+   6.8,
+   0.8,
+   4.9,
+   0.7
+  ],
+  [
+   33.3,
+   5.0,
+   7.5,
+   1.1,
+   4.6,
+   0.9
+  ],
+  [
+   45.4,
+   8.9,
+   8.0,
+   1.5,
+   6.0,
+   1.4
+  ],
+  [
+   34.1,
+   4.4,
+   7.0,
+   0.9,
+   5.0,
+   0.8
+  ],
+  [
+   40.8,
+   7.0,
+   7.8,
+   1.3,
+   5.5,
+   1.2
+  ],
+  [
+   39.4,
+   4.9,
+   6.9,
+   0.9,
+   6.0,
+   1.0
+  ],
+  [
+   39.7,
+   4.7,
+   6.8,
+   0.8,
+   6.0,
+   0.9
+  ],
+  [
+   161.7,
+   13.0,
+   43.7,
+   3.5,
+   3.8,
+   0.4
+  ],
+  [
+   34.8,
+   5.3,
+   7.5,
+   1.1,
+   4.8,
+   1.0
+  ],
+  [
+   139.6,
+   9.3,
+   32.4,
+   2.2,
+   4.3,
+   0.4
+  ],
+  [
+   33.4,
+   5.8,
+   7.9,
+   1.3,
+   4.4,
+   0.6
+  ],
+  [
+   31.1,
+   4.0,
+   7.1,
+   0.9,
+   4.5,
+   0.7
+  ],
+  [
+   31.4,
+   3.2,
+   6.9,
+   0.7,
+   4.7,
+   0.6
+  ],
+  [
+   55.0,
+   16.0,
+   13.1,
+   3.9,
+   4.3,
+   1.0
+  ],
+  [
+   32.0,
+   5.4,
+   8.0,
+   1.3,
+   4.2,
+   0.9
+  ],
+  [
+   34.8,
+   7.2,
+   8.6,
+   1.7,
+   4.3,
+   1.2
+  ],
+  [
+   41.3,
+   5.1,
+   6.9,
+   0.9,
+   6.2,
+   1.0
+  ],
+  [
+   41.3,
+   5.1,
+   6.9,
+   0.9,
+   6.2,
+   1.0
+  ],
+  [
+   93.2,
+   16.0,
+   23.1,
+   4.2,
+   4.1,
+   0.5
+  ],
+  [
+   46.0,
+   7.0,
+   7.5,
+   1.1,
+   6.3,
+   0.9
+  ],
+  [
+   41.6,
+   4.5,
+   6.9,
+   0.8,
+   6.1,
+   0.9
+  ],
+  [
+   46.0,
+   7.0,
+   7.5,
+   1.1,
+   6.3,
+   0.9
+  ],
+  [
+   44.1,
+   8.5,
+   8.1,
+   1.5,
+   5.6,
+   1.0
+  ],
+  [
+   41.5,
+   7.4,
+   7.9,
+   1.4,
+   5.4,
+   0.9
+  ],
+  [
+   35.4,
+   4.8,
+   7.2,
+   1.0,
+   5.1,
+   0.9
+  ],
+  [
+   36.1,
+   4.5,
+   7.0,
+   0.9,
+   5.3,
+   0.9
+  ],
+  [
+   35.7,
+   6.2,
+   7.9,
+   1.3,
+   4.7,
+   0.8
+  ],
+  [
+   44.7,
+   4.6,
+   9.4,
+   1.0,
+   4.8,
+   0.6
+  ],
+  [
+   32.1,
+   3.5,
+   6.8,
+   0.7,
+   4.8,
+   0.7
+  ],
+  [
+   41.9,
+   9.2,
+   8.4,
+   1.8,
+   5.2,
+   1.0
+  ],
+  [
+   41.3,
+   8.7,
+   8.2,
+   1.7,
+   5.3,
+   0.9
+  ],
+  [
+   42.6,
+   9.6,
+   8.5,
+   1.8,
+   5.2,
+   1.0
+  ]
+ ],
+ "counts": {
+  "3i": [
+   12,
+   12,
+   14,
+   7,
+   3,
+   4,
+   1,
+   1,
+   3,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "3j": [
+   19,
+   20,
+   14,
+   1,
+   1,
+   2,
+   1,
+   4,
+   0,
+   0,
+   2
+  ],
+  "3k": [
+   7,
+   5,
+   14,
+   14,
+   10,
+   3,
+   10,
+   0,
+   0,
+   1
+  ],
+  "3l": [
+   2,
+   5,
+   12,
+   6,
+   4,
+   13,
+   15,
+   4,
+   2,
+   1
+  ]
+ }
+}

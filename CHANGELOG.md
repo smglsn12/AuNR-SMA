@@ -1,0 +1,88 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Behavior that affects
+published results is never changed silently: it is preserved and listed in
+[docs/known_issues.md](docs/known_issues.md). Entries become the release notes on GitHub, so links in
+them are absolute.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-11-29
+
+This release rebuilds the manuscript code as an installable package that gives the same results
+and figures as v0.0.0
+([how this was checked](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md)),
+except SI Fig. S5, which draws other samples (see Changed).
+
+### Added
+
+- Installable package `aunr_sma` (Python >= 3.12) with a public API: `analyze_spectrum` and
+  `run_batch` run the paper's automated procedure on one or many spectra and save v0's result
+  files; `AbsorptionDeconvolution` runs one fit with explicit settings; `DeconvolutionOutput` is the
+  result container, with v0's attribute names.
+- `aunr_sma.legacy.load`, which reads the result files shipped with the paper on the current stack.
+- `aunr_sma.analysis`: the paper's overlap metric, the validation statistics and the data behind
+  each figure panel, computed from the stored results (Fig. 2, 3i–l, 4b–l, SI Figs. S1–S3).
+- `aunr_sma.workflows`: high-throughput plate processing, Application 1 (Fig. 3a–d), Application 2
+  (Tables S1–S2 and Fig. 3e–h, with the row order and seeds as explicit arguments) and the data of
+  SI Figs. S5, S6 and S9.
+- Rebuilds of SI Figs. S4, S7 and S8, whose generating code is not in v0
+  (`aunr_sma.analysis.si_extra`, KI-071). S7 is a three-case analysis of a sample with spheres and
+  unreacted growth solution (rods only; rods, spheres and growth solution all fitted; sphere amount
+  fixed from TEM), and its panel is the TEM-informed case. S8's two simulated spectra ship with
+  the package (`aunr_sma/resources/si_s8_tip_geometry.csv`).
+- `aunr_sma.plotting` and two notebooks, `notebooks/paper_figures.ipynb` and
+  `notebooks/supplementary_figures.ipynb`, that regenerate the paper and SI figures.
+- Unit tests in `tests/`, run by CI on every push, and a reproduction suite in `verification/`
+  (golden tests against v0 and the paper, the v0-vs-v1 equivalence harness and the re-fit harness),
+  run by hand or with the manual "Verify v1 reproduction" workflow.
+- `scripts/download_data.py`: downloads the dataset, checks it against `data_manifest.csv`
+  (SHA-256), skips Google Drive when the dataset is already complete, and extracts the Fig. 4j
+  aggregates from their Deflate64 archive.
+- Documentation: [data](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/data.md),
+  [verification](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md),
+  [migration from v0](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/migration_from_v0.md),
+  [releasing](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/releasing.md) and
+  [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md), which documents
+  98 issues of v0 (bugs, quirks, paper/code differences and provenance gaps).
+- Locked environment managed with uv (`uv.lock`); CI (lint, unit tests on Python 3.12–3.14, build)
+  and a release workflow; MIT license and citation metadata.
+
+### Changed
+
+- Current scientific Python stack (numpy 2, pandas 3, scipy 1.18, numba 0.68, matplotlib 3.11,
+  scikit-learn 1.9) in place of the 2021 environment. The API changes this required do not change
+  results.
+- One configurable data directory (`AUNR_SMA_DATA`) instead of hard-coded Windows paths. Library
+  code no longer draws, shows or writes files as a side effect.
+- Inputs that crashed v0 on paths no paper result takes now raise clear errors.
+- Spectrum CSVs are parsed with pandas' current float parser; values can differ from the stored
+  inputs by 1 ulp (KI-092 in docs/known_issues.md). The published figures use the stored results.
+- SI Fig. S5 compares two manual syntheses of one recipe, made with a fresh and with a 7-day-old
+  NaBH4 stock in diglyme (samples 020420b and 021120c), instead of the published robot wells, whose
+  records give different synthesis conditions (KI-097 in
+  [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md)). It reads the
+  dataset folder `Lab_Experiments_And_Visualization/`, now part of `data_manifest.csv`.
+
+### Removed
+
+- The v0 modules and notebooks from the source tree, and the unused fit variants, classes and
+  helpers that no paper result depends on. All remain available in
+  [v0.0.0](https://github.com/smglsn12/AuNR-SMA/tree/v0.0.0).
+
+### Fixed
+
+- None. Known v0 bugs are preserved so that results match the paper (SI Fig. S5 is the one change,
+  see above); they are listed in
+  [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md).
+
+## [0.0.0] - 2024-12-17
+
+Original code accompanying the manuscript, as submitted.
+
+[Unreleased]: https://github.com/smglsn12/AuNR-SMA/compare/v1.0.0...dev
+[1.0.0]: https://github.com/smglsn12/AuNR-SMA/compare/v0.0.0...v1.0.0
+[0.0.0]: https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0

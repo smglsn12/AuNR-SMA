@@ -1,0 +1,47 @@
+# One-off verification that v1 reproduces the v0 manuscript code and the published results.
+# Runs only when started by hand (Actions tab -> "Verify v1 reproduction" -> Run workflow):
+# later versions may change results on purpose (e.g. by fixing a logged bug), and then this
+# suite is expected to fail. See docs/verification.md.
+name: Verify v1 reproduction
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Reproduction suite and v0 equivalence (Python 3.13, ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      AUNR_SMA_DATA: ${{ github.workspace }}/data
+    steps:
+      # The dataset plus the extracted edge-cutoff aggregates need ~11 GB; drop preinstalled
+      # toolchains this job does not use to make room.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the v0 equivalence harness reads the v0.0.0 tag
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      # Downloads the dataset from Google Drive, verifies every checksum against
+      # data_manifest.csv and extracts the edge-cutoff aggregates.
+      - name: Download, verify and extract the dataset
+        run: uv run scripts/download_data.py --output "$AUNR_SMA_DATA"
+      - name: Paper-reproduction suite (golden values from v0, re-fits, Table S2, figure data)
+        run: uv run pytest verification -ra
+      - name: v0 vs v1 equivalence harness (T2, bit-identical)
+        run: uv run python verification/run_equivalence.py --out reports/t2 --workers 4
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verification-reports
+          path: reports/

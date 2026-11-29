@@ -1,0 +1,85 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aunr-sma"
+version = "1.0.0"
+description = "AuNR-SMA: automated gold nanorod spectral morphology analysis from UV-vis-NIR absorption spectra"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Samuel P. Gleason" }]
+keywords = ["gold nanorods", "absorption spectroscopy", "spectral deconvolution", "nanoparticle size distribution"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "joblib>=1.4",
+    "matplotlib>=3.9",
+    "numba>=0.60",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "scipy>=1.13",
+]
+
+[project.urls]
+Homepage = "https://github.com/smglsn12/AuNR-SMA"
+Paper = "https://doi.org/10.1021/acsnano.4c09753"
+"Original code (v0.0.0)" = "https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=6.29",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+# Never resolve the compromised pip 26.2.2 and uv 0.13.4 releases (uploaded 2026-10-20). Neither
+# is a dependency of this package; the rule is recorded in uv.lock, so it must be project config
+# for `uv sync --locked` to agree on every machine. Remove once newer clean releases exist.
+exclude-newer-package = { pip = "2026-10-20T16:36:00Z", uv = "2026-10-20T15:11:00Z" }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aunr_sma"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["notebooks/*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "NPY", "D", "SIM", "RUF"]
+ignore = [
+    "D105", # magic methods need no docstring
+    "D107", # __init__ is documented on the class
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"verification/tests/**" = ["D"]
+"scripts/**" = ["D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+markers = [
+    "slow: runs spectral fits or other long computations",
+]

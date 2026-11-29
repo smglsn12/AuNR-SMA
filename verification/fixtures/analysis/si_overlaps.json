@@ -1,0 +1,25 @@
+{
+ "provenance": {
+  "s1_long_rod_040424": "Figure 1 and overlap examples.ipynb cell 13 execute_result (calc_overlap_from_lit on 040424_validation Long Rod)",
+  "long_rod_paper_files": "AuNR_SMA_Use_and_analysis.ipynb cell 64 return value (PAPER FILES Long Rod)",
+  "s3": "Edge_cutoff_threshold_selection.ipynb cells 14/15 stdout (tabulate printout, 6 significant digits) and full precision from AuNR_SMA cell 64"
+ },
+ "s1_long_rod_040424": 0.6009883460041656,
+ "long_rod_paper_files": 0.6009887948970287,
+ "s3": {
+  "B8_Post_Clean": {
+   "printed_overlap": "0.266226",
+   "overlap": 0.2662255803395093,
+   "fit_type": "len_dia_correlation_rel_std",
+   "truth_summary": "37.1(13.6) 10.6(3.5) 3.5(1.1)",
+   "prediction_summary": "36.5(5.5) 7.6(1.1) 5.0(1.0)"
+  },
+  "C2_nimbus_051221": {
+   "printed_overlap": "0.348909",
+   "overlap": 0.3489090651879442,
+   "fit_type": "len_dia_correlation",
+   "truth_summary": "33.7(9.4) 8.5(1.7) 4.0(1.0)",
+   "prediction_summary": "28.3(4.2) 7.2(1.3) 4.4(0.9)"
+  }
+ }
+}
