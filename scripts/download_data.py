@@ -1,182 +1,70 @@
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["gdown>=6"]
-# ///
 """Download the AuNR-SMA dataset from Google Drive and verify it against the manifest.
 
-The dataset lives in our public Google Drive folder. This script mirrors
-the whole folder into ``--output`` (default: ``data/`` at the repository root),
-then checks every file listed in ``data_manifest.csv`` for presence, size and
-SHA-256. Re-running the same command resumes an interrupted download (files that
-already exist are skipped); if every listed file is already present with the right
-size, Google Drive is not contacted at all. Finally it unpacks the Fig 4j
-edge-cutoff aggregates, ``Edge_cutoff_data/edge_cutoff_data.zip`` (6.2 GB
-extracted), into ``Edge_cutoff_data/edge_cutoff_data/``, where ``aunr_sma`` looks
-for them. The script never prompts, so it can run unattended (e.g. in CI).
+The dataset lives in our public Google Drive folder. This script mirrors the whole
+folder into ``--output`` (default: ``data/`` at the repository root), then checks every
+file listed in ``data_manifest.csv`` for presence, size and SHA-256. Re-running the same
+command resumes an interrupted download (files that already exist are skipped); if
+every listed file is already present with the right size, Google Drive is not contacted
+at all. Finally it unpacks the Fig 4j edge-cutoff aggregates,
+``Edge_cutoff_data/edge_cutoff_data.zip`` (6.2 GB extracted), into
+``Edge_cutoff_data/edge_cutoff_data/``, where ``aunr_sma`` looks for them. The script
+never prompts, so it can run unattended (e.g. in CI). The downloading itself is done by
+:mod:`aunr_sma.download`, which notebooks can also call directly.
+
+``--files LIST`` downloads and verifies only the files named in ``LIST`` (one path per
+line, relative to the dataset root). The "Verify v1 reproduction" workflow uses it with
+``verification/required_data.txt``, the files the reproduction checks read.
 
 Usage::
 
-    uv run scripts/download_data.py [--output DIR] [--skip-verify] [--no-extract]
-                                    [--force-download]
+    uv run scripts/download_data.py [--output DIR] [--files LIST] [--skip-verify]
+                                    [--no-extract] [--force-download]
 
 If you download somewhere other than ``data/``, point the package at it with the
 ``AUNR_SMA_DATA`` environment variable. See ``docs/data.md`` for the contents.
 """
 
 import argparse
-import csv
-import hashlib
 import shutil
 import subprocess
 import zipfile
 from pathlib import Path
 
-import gdown
+from aunr_sma.download import (
+    download_files,
+    download_folder,
+    manifest_path,
+    missing_files,
+    verify,
+)
 
-DRIVE_FOLDER_ID = "10ib3a317GnvsV7skDOs4LRmjGoQxSwdk"
 REPO_ROOT = Path(__file__).resolve().parent.parent
-MANIFEST = REPO_ROOT / "data_manifest.csv"
 EDGE_CUTOFF_ZIP = Path("Edge_cutoff_data") / "edge_cutoff_data.zip"
 #: Where ``aunr_sma.analysis.figure_data.fig4j_edge_cutoff`` reads the aggregates by default.
 EDGE_CUTOFF_DIR = Path("Edge_cutoff_data") / "edge_cutoff_data"
 
 
-def download(output: Path) -> None:
-    """Mirror the Google Drive dataset folder into ``output``.
-
-    Parameters
-    ----------
-    output : pathlib.Path
-        Destination directory; the Drive folder's contents land directly in it.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        download(Path("data"))
-    """
-    output.mkdir(parents=True, exist_ok=True)
-    # gdown >= 6 lists folders of any size (gdown 5 stopped at 50 files per folder);
-    # resume=True skips finished files and continues partial ones on a re-run. The
-    # output path must not end with a separator, or gdown nests a "<folder name>/" level.
-    gdown.download_folder(id=DRIVE_FOLDER_ID, output=str(output), resume=True)
-
-
-def read_manifest(manifest: Path) -> list[dict[str, str]]:
-    """Read the manifest rows (``path``, ``size_bytes``, ``sha256``).
-
-    Parameters
-    ----------
-    manifest : pathlib.Path
-        CSV written by ``scripts/make_data_manifest.py``.
-
-    Returns
-    -------
-    list of dict
-        One row per dataset file.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        entries = read_manifest(Path("data_manifest.csv"))
-    """
-    with manifest.open(newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle))
-
-
-def is_complete(data_dir: Path, manifest: Path) -> bool:
-    """Tell whether every manifest file exists with the listed size (no hashing).
-
-    Parameters
-    ----------
-    data_dir : pathlib.Path
-        Dataset root the manifest paths are relative to.
-    manifest : pathlib.Path
-        CSV with columns ``path``, ``size_bytes`` and ``sha256``.
-
-    Returns
-    -------
-    bool
-        True if nothing needs to be downloaded.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        if not is_complete(Path("data"), Path("data_manifest.csv")):
-            download(Path("data"))
-    """
-    for entry in read_manifest(manifest):
-        path = data_dir / entry["path"]
-        if not path.is_file() or path.stat().st_size != int(entry["size_bytes"]):
-            return False
-    return True
-
-
-def sha256_file(path: Path) -> str:
-    """Return the hex SHA-256 digest of a file, read in chunks.
+def read_file_list(path: Path) -> list[str]:
+    """Read a list of dataset paths: one per line; blank lines and ``#`` comments ignored.
 
     Parameters
     ----------
     path : pathlib.Path
-        File to hash.
-
-    Returns
-    -------
-    str
-        Lower-case hexadecimal digest.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        digest = sha256_file(Path("data/Long Rod.csv"))
-    """
-    with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
-
-
-def verify(data_dir: Path, manifest: Path) -> list[str]:
-    """Check every manifest entry for presence, size and SHA-256.
-
-    Parameters
-    ----------
-    data_dir : pathlib.Path
-        Dataset root the manifest paths are relative to.
-    manifest : pathlib.Path
-        CSV with columns ``path``, ``size_bytes`` and ``sha256``.
+        Text file such as ``verification/required_data.txt``.
 
     Returns
     -------
     list of str
-        One message per problem; empty when everything matches.
+        Paths relative to the dataset root.
 
     Examples
     --------
     .. code-block:: python
 
-        problems = verify(Path("data"), Path("data_manifest.csv"))
+        paths = read_file_list(Path("verification/required_data.txt"))
     """
-    entries = read_manifest(manifest)
-    problems = []
-    for entry in entries:
-        path = data_dir / entry["path"]
-        expected_size = int(entry["size_bytes"])
-        if not path.is_file():
-            problems.append(f"missing: {entry['path']}")
-            continue
-        # Compare sizes first: it is free and catches truncated downloads before hashing.
-        size = path.stat().st_size
-        if size != expected_size:
-            problems.append(
-                f"size mismatch: {entry['path']} (expected {expected_size} bytes, found {size})"
-            )
-        elif sha256_file(path) != entry["sha256"]:
-            problems.append(f"checksum mismatch: {entry['path']}")
-
-    print(f"Checked {len(entries)} files listed in {manifest.name}: {len(problems)} problem(s).")
-    return problems
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [line for line in lines if line.strip() and not line.startswith("#")]
 
 
 def extract_edge_cutoff(data_dir: Path) -> bool:
@@ -279,6 +167,12 @@ def main(argv: list[str] | None = None) -> int:
         help="directory to download into (default: data/ at the repository root)",
     )
     parser.add_argument(
+        "--files",
+        type=Path,
+        help="download and verify only the dataset files listed in this file (one path per "
+        "line), e.g. verification/required_data.txt",
+    )
+    parser.add_argument(
         "--skip-verify",
         action="store_true",
         help="do not check the files against data_manifest.csv",
@@ -298,18 +192,26 @@ def main(argv: list[str] | None = None) -> int:
 
     # A complete copy (e.g. a restored CI cache) needs no network: sizes are checked here,
     # checksums below.
-    if not args.force_download and MANIFEST.is_file() and is_complete(output, MANIFEST):
+    paths = read_file_list(args.files) if args.files else None
+    if paths is not None:
+        # Only the listed files: skip those already in place unless a fresh copy is wanted.
+        todo = paths if args.force_download else missing_files(output, paths)
+        if todo:
+            print(f"Downloading {len(todo)} file(s) from the Google Drive folder ...")
+            download_files(output, todo)
+        else:
+            print("listed files already present; skipping download")
+    elif not args.force_download and not missing_files(output):
         print("dataset already complete; skipping download")
     else:
-        download(output)
+        download_folder(output)
 
     if args.skip_verify:
         print(f"Dataset in {output} (verification skipped).")
     else:
-        if not MANIFEST.is_file():
-            print(f"Cannot verify: manifest not found at {MANIFEST}. Use --skip-verify.")
-            return 1
-        problems = verify(output, MANIFEST)
+        problems = verify(output, paths)
+        checked = len(paths) if paths is not None else "every"
+        print(f"Checked {checked} file(s) of {manifest_path().name}: {len(problems)} problem(s).")
         for problem in problems:
             print(f"  {problem}")
         if problems:

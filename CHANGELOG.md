@@ -10,6 +10,75 @@ them are absolute.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-29
+
+### Added
+
+- `PipelineResult.rejected` and `PipelineResult.summary()`: a rejected spectrum carries the reason
+  (the test, the measured value and the threshold), and `summary()` describes any result in one
+  line, so the output of `run_batch` splits directly into accepted and rejected spectra
+  ([Using AuNR-SMA on new spectra](https://github.com/smglsn12/AuNR-SMA/blob/main/README.md#using-aunr-sma-on-new-spectra)).
+- `aunr_sma.datasets`: the paper's three datasets as tables for reuse. `simulated_rods()` and
+  `simulated_spheres()` give the simulated single-particle spectra; `validation_set()` and
+  `validation_particles()` give the synthesis conditions, spectra and TEM sizes (every measured
+  rod) of the 32 validation samples: 30 HT samples with their reagent volumes, and our manual
+  syntheses `Long Rod` and `Short_Rod_Wang`, whose synthesis conditions are not in the dataset;
+  `ht_run()` gives the synthesis conditions, spectra and
+  AuNR-SMA sizes of the 95 wells of the unlabeled HT run. The README has a
+  [Datasets](https://github.com/smglsn12/AuNR-SMA/blob/main/README.md#datasets) section on them.
+- KI-099 in
+  [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md)
+  records why the TEM labels of Application 2 use only the rods inside the simulated size range
+  (length above 10 nm, diameter between 5 and 50 nm): they are combined with AuNR-SMA predictions,
+  which cannot describe rods outside it. The rule reproduces all 30 labels from the TEM files.
+- `aunr_sma.download`: `ensure(patterns)` downloads the dataset files that match some patterns
+  and are missing, into their folders, and checks them against the manifest (size and SHA-256);
+  `scripts/download_data.py` now uses it. `gdown` is a dependency, and the manifest ships with the
+  package.
+- `notebooks/getting_started.ipynb`: a short tour for new users, saved with its outputs. Each
+  section downloads the data it reads the first time it runs (about 640 MB in all); with the data
+  in place it runs in about a minute. It fits one spectrum with `analyze_spectrum` and a batch with `run_batch`;
+  plots the simulated rod and sphere spectra, the validation set with its synthesis routes,
+  spectra and TEM-measured rods, and the HT run with its predicted sizes (Fig. 3a–d); retrains the
+  Application 2 random forests (Fig. 3e–h) and uses them to predict the sizes of new reagent
+  volumes; and shows the literature spectra without size labels with their sources and predicted
+  sizes (Fig. 3i–l)
+  ([notebook](https://github.com/smglsn12/AuNR-SMA/blob/main/notebooks/getting_started.ipynb)).
+- A pull request title check: titles follow Conventional Commits
+  ([CONTRIBUTING.md](https://github.com/smglsn12/AuNR-SMA/blob/main/CONTRIBUTING.md#pull-request-titles)).
+
+### Changed
+
+- `verification/run_t3.py --sets all` re-fits every stored fit behind a published number (968,
+  about 50 minutes with 8 processes), and the release procedure runs it before each release.
+  Of the 337 re-fits behind the main workflow (Fig 2e–i and Fig 3), 335 reproduce the stored
+  fits within 1e-3; the other two are knife-edge fits whose outcome depends on the machine, and
+  with fresh fits only one contour band of Fig 3a–b changes visibly
+  ([docs/verification.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md#t3-v1-re-fits-against-the-stored-paper-results)).
+  T3 now counts best-fit moments within 1e-2 relative as agreeing (1e-3 before), and the
+  smoothing checks accept machine-dependent differences up to 1e-12 (GitHub's Linux runners
+  differ from the stored targets by up to 6.9e-14).
+- `analyze_spectrum` and `run_batch` apply the paper's selection to new spectra by default
+  (`paper_filters=True`): screening, a longitudinal peak above 795 nm and a complete red edge, as
+  the paper applied to its unlabeled HT spectra. A spectrum that fails is rejected: the new
+  `PipelineResult.rejected` gives the reason, and no result is returned or saved for it.
+  `paper_filters=False` reproduces v0.0.0 and v1.0.0 exactly; the v0-compatible wrappers
+  `run_fit_on_all` and `run_fit_on_all_red_cutoff` keep the filters off. The published figures
+  and tables do not change (KI-001 and KI-003 in
+  [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md)).
+- The "Verify v1 reproduction" workflow runs when a release lands in `main`, and can still be
+  started by hand; a release is tagged once it passes
+  ([docs/releasing.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/releasing.md)).
+  It downloads only the dataset files its checks read, listed in `verification/required_data.txt`
+  (785 of 1,745 files, 3.2 GB of 4.3 GB), with the new `--files` option of
+  `scripts/download_data.py`.
+
+### Fixed
+
+- `scripts/download_data.py` no longer stops when Google Drive refuses a file of the folder: it
+  retries the download up to three times, after pauses of 60 s and 120 s, and skips the files
+  already downloaded.
+
 ## [1.0.0] - 2026-11-29
 
 This release rebuilds the manuscript code as an installable package that gives the same results
@@ -83,6 +152,7 @@ except SI Fig. S5, which draws other samples (see Changed).
 
 Original code accompanying the manuscript, as submitted.
 
-[Unreleased]: https://github.com/smglsn12/AuNR-SMA/compare/v1.0.0...dev
+[Unreleased]: https://github.com/smglsn12/AuNR-SMA/compare/v1.0.1...dev
+[1.0.1]: https://github.com/smglsn12/AuNR-SMA/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/smglsn12/AuNR-SMA/compare/v0.0.0...v1.0.0
 [0.0.0]: https://github.com/smglsn12/AuNR-SMA/releases/tag/v0.0.0

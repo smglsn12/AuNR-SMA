@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aunr-sma"
-version = "1.0.0"
+version = "1.0.1"
 description = "AuNR-SMA: automated gold nanorod spectral morphology analysis from UV-vis-NIR absorption spectra"
 readme = "README.md"
 license = "MIT"
@@ -24,6 +24,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
 ]
 dependencies = [
+    "gdown>=6",
     "joblib>=1.4",
     "matplotlib>=3.9",
     "numba>=0.60",
@@ -55,6 +56,10 @@ exclude-newer-package = { pip = "2026-10-20T16:36:00Z", uv = "2026-10-20T15:11:0
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/aunr_sma"]
+
+# The dataset manifest ships with the package so that aunr_sma.download works without a checkout.
+[tool.hatch.build.targets.wheel.force-include]
+"data_manifest.csv" = "aunr_sma/resources/data_manifest.csv"
 
 [tool.ruff]
 line-length = 100

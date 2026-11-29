@@ -63,9 +63,9 @@ Terms:
 
 | ID | Title | v1 status |
 |---|---|---|
-| KI-001 | The 795 nm peak gate is applied after fitting, differently per figure | `preserved` |
+| KI-001 | The 795 nm peak gate is applied after fitting, differently per figure | `preserved` / `fixed-no-result-change` |
 | KI-002 | Fig 3a–d (Application 1) applies no completeness or 795 nm check | `preserved` |
-| KI-003 | Completeness (FWHM on the red edge) is tested only after fitting | `preserved` |
+| KI-003 | Completeness (FWHM on the red edge) is tested only after fitting | `preserved` / `fixed-no-result-change` |
 | KI-004 | The baseline switch looks only blue of the peak and rounds with NumPy | `preserved` |
 | KI-005 | Screening is stricter than "longitudinal lower than transverse" | `preserved` |
 | KI-006 | The first data row of most spectrum CSVs is read as a column header | `preserved` |
@@ -186,6 +186,7 @@ Terms:
 | KI-096 | Narrow diameter spreads give several chi-square minima one grid step apart | `preserved` |
 | KI-097 | SI S5 compares two different recorded synthesis conditions (likely a robot glitch) | `changed` |
 | KI-098 | The sphere profiles hold empty and negative cells; their "diameter" is the long axis | `documented-only` |
+| KI-099 | Application 2's TEM labels use only the rods inside the simulated size range | `preserved` |
 <!-- /INDEX -->
 
 ---
@@ -213,8 +214,14 @@ Terms:
 - **Effect on published results:** None found. Of the six Fig 2 spectra with peaks of 790–795 nm, four are the paper's
   "four … too high in energy" and the other two drop out for other reasons, so `>=` and `>` give the same 41 samples
   (A1). The `> 790` gate of Fig 4k admits only failed fits with no overlap (A6).
-- **v1 status:** `preserved`. The two gates stay separate steps; the threshold (`config.PEAK_THRESHOLD_NM`) and its
-  inclusivity are set per figure.
+- **v1 status:** `preserved` / `fixed-no-result-change`. The figures keep v0's post-hoc gates, with the threshold
+  (`config.PEAK_THRESHOLD_NM`) and its inclusivity set per figure. For new spectra, `analyze_spectrum` and `run_batch`
+  apply the gate before fitting by default (`paper_filters=True`): a spectrum whose peak, located as in the analysis
+  notebooks, is not above 795 nm is rejected with the peak wavelength as the reason, and nothing is saved. The peak is
+  computed from the same input arrays the fit stores, so the decision equals the post-hoc `> 795` gate; for the 89
+  spectra of `All Spectra Corrected 11_23/` fitted in the `040424_validation` run, it equals the stored fit's peak in
+  all 89 (v1 check). `paper_filters=False` reproduces v0 (and v1.0.0) exactly; the verification suite and the
+  v0-vs-v1 harness use it.
 - **Audit refs:** A1-01, A3-01, A3-02, A3-03, A4-31, A5-04, A6-08, A6-09
 
 ### KI-002 — Fig 3a–d (Application 1) applies no completeness or 795 nm check
@@ -236,7 +243,10 @@ Terms:
   red-cutoff runs), so "half maximum" is relative to the window.
 - **Effect on published results:** Defines the incomplete spectra (12 literature spectra in the Fig 2 set, matching
   the paper).
-- **v1 status:** `preserved` (same array and threshold, applied post hoc).
+- **v1 status:** `preserved` / `fixed-no-result-change`. The figures apply the test post hoc, with the same array and
+  threshold. For new spectra, `analyze_spectrum` and `run_batch` apply it by default (`paper_filters=True`) right after
+  the fit and before saving. A spectrum that fails is rejected with the measured value as the reason, and nothing is
+  saved; in the 650 nm procedure the test follows the first stage, since the second stage refits the same window. `paper_filters=False` reproduces v0 (and v1.0.0) exactly.
 - **Audit refs:** A3-04
 
 ### KI-004 — The baseline switch looks only blue of the peak and rounds with NumPy
@@ -423,10 +433,11 @@ Terms:
   about 1e-14 relative, A1), and the finite-difference Jacobian turns such differences, and last-digit differences
   between SciPy, BLAS and platform versions, into different optimization paths. The SciPy version of the published
   runs was not recorded (KI-072).
-- **Effect on published results:** Re-fits cannot be bit-identical across environments. On the current stack 4 of 241
-  re-fits moved by more than 1e-3 (T3 in [docs/verification.md](verification.md)), because of the platform, not
-  the port; only one, Application 1 well F5, reaches a published figure (Fig 3a–b; KI-096). The published figures use
-  the stored results.
+- **Effect on published results:** Re-fits cannot be bit-identical across environments. Re-fitting all 968 stored
+  fits on the current stack (T3 in [docs/verification.md](verification.md)) reproduces 960 within 1e-2; the other
+  eight are knife-edge fits, moved by the platform, not the port. Two reach published figures: Application 1 well
+  F5 (Fig 3a–b; KI-096) and four points of the Fig 4j cutoff study (up to 0.014 in mean overlap; the 790 nm point
+  is unchanged). The published figures use the stored results.
 - **v1 status:** `preserved` (loops and operation order kept; v1 is checked bit-for-bit against v0 run in the same
   environment).
 - **Audit refs:** A1-32, A1-33, A4-38, WP-CORE-08
@@ -497,8 +508,9 @@ Terms:
 - **What happens:** From a TEM `.mat` file, class-2 particles are kept (class 1 if the class-2 mean AR is below 1.5),
   or every particle, spheres included, for files with `majlen`/`minlen`. No size limits are applied, so particles off
   the 1 nm grid count in the true mean and SD but fall outside the 2-D histogram shown in SI S2.
-- **Effect on published results:** Defines the HT truths in Fig 2e–i; the difference from a size-filtered truth is
-  unknown.
+- **Effect on published results:** Defines the HT truths in Fig 2e–i. These describe the whole sample, including
+  aggregates and particles outside the simulated size range; Application 2 restricts the same TEM data to that range
+  (KI-099).
 - **v1 status:** `preserved` (class selection, no size filter). A file with both layouts raises `ValueError`
   (`fixed-no-result-change`; none exists).
 - **Audit refs:** A4-10, WP-ANALYSIS-01
@@ -708,7 +720,7 @@ the paper where the code differs from the description.
 - **Code:** By design, the fit window starts at 790 nm (650 nm in the 650 nm procedure) and the peak must lie above
   795 nm, leaving at least 5 nm between cutoff and peak; in the edge-cutoff study a cutoff c pairs with a peak
   threshold c + 5 (KI-036). The only deviation is that the 795 nm test runs after fitting, differently per figure
-  (KI-001).
+  (KI-001). For new spectra, v1 applies it before fitting by default.
 - **v0 ref:** Main cells 4 and 55; Edge cell 16.
 - **v1 status:** `documented-only`.
 - **Audit refs:** A7-42
@@ -939,8 +951,8 @@ reference.
 
 - **What happens:** `Size DF Corrections 11_23.csv` (true sizes of the literature samples) has no generating code.
   `Nimbus_070721_labeled_HT_Run.csv` (Application 2's labeled rows) has hand-edited names, seven rows from other runs,
-  and "Predicted …" columns for TEM-labeled samples (A7). Exclusions by name (`Zhang_2021`; "Crazy synthesis
-  conditions") are hard-coded.
+  and "Predicted …" columns for TEM-labeled samples (A7). The TEM sizes in those columns use only the rods inside the
+  simulated size range (KI-099). Exclusions by name (`Zhang_2021`; "Crazy synthesis conditions") are hard-coded.
 - **v1 status:** `documented-only` (these files and lists are inputs to v1).
 - **Audit refs:** A6-23, A7-17
 
@@ -1369,6 +1381,25 @@ KI-064, KI-078, KI-083); the appendix maps every build finding to its entry.
 - **v1 status:** `documented-only`.
 - **Audit refs:** WP-VERIFY-03
 
+### KI-099 — Application 2's TEM labels use only the rods inside the simulated size range
+
+- **v0 ref:** `Application_2_code.ipynb` cell 1 (reads `Nimbus_070721_labeled_HT_Run.csv`); the labels have no
+  generating code (KI-066).
+- **What happens:** Application 2 trains models from reagent volumes to sizes on two kinds of labels: AuNR-SMA
+  predictions for 43 wells of the unlabeled HT run and TEM measurements for 30 validation samples. AuNR-SMA can only
+  describe rods inside the simulated size range (length 10–500 nm, diameter 5–50 nm), so the TEM labels were
+  computed from the rods inside the same range (length > 10 nm, 5 nm < diameter < 50 nm). This keeps the two kinds
+  of labels consistent. The rule reproduces all 30 TEM labels from the TEM files to within 5e-9 (v1 check). It
+  leaves out 544 of the 39,193 measured rods (1.4%): 527 below the lower bounds and 17 aggregates 50 nm or wider.
+  Per sample, 0.6–3.3% of the rods are left out, except `D1_Post_Clean` (14.5%: 49 small particles and 3
+  aggregates).
+- **Effect on published results:** Defines the TEM labels behind Tables S1–S2 and Fig 3e–h. The Fig 2 validation
+  scores 19 of these samples against every measured rod (KI-025), which describes the whole sample, so the two
+  truths differ slightly for the same samples.
+- **v1 status:** `preserved` (Application 2 reads the stored labels). `aunr_sma.datasets.validation_set` gives every
+  measured rod, as the Fig 2 validation does.
+- **Audit refs:** WP-VERIFY-04
+
 ---
 
 ## Appendix: audit ID → KI entry
@@ -1442,7 +1473,7 @@ cover it.
 | A2-26 | KI-088 | A4-22 | KI-090 | A6-25 | KI-075 | WP-VERIFY-01 | KI-096 |
 | A2-27 | KI-088 | A4-23 | KI-090 | A6-26 | KI-091 | WP-VERIFY-02 | KI-097 |
 | A2-28 | KI-088 | A4-24 | KI-085, KI-090 | A6-27 | KI-091 | WP-VERIFY-03 | KI-098 |
-| A2-29 | KI-014, KI-047 | A4-25 | KI-029, KI-083 | A6-28 | KI-020 |  |  |
+| A2-29 | KI-014, KI-047 | A4-25 | KI-029, KI-083 | A6-28 | KI-020 | WP-VERIFY-04 | KI-099 |
 | A2-30 | KI-088 | A4-26 | KI-029 | A6-29 | KI-058 |  |  |
 | A3-01 | KI-001 | A4-27 | KI-083 | A7-01 | KI-039 |  |  |
 <!-- /APPENDIX -->

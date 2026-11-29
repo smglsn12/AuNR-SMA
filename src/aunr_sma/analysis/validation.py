@@ -557,9 +557,43 @@ def peak_wavelength(result: DeconvolutionOutput) -> float:
 
         if peak_wavelength(result) > 795: ...
     """
-    window, order = result.smoothing_parameters[0], result.smoothing_parameters[1]
-    smoothed = savgol_filter(result.inputted_spectrum, window, order)
-    return result.wavelengths[int(np.argmax(smoothed))]
+    return smoothed_peak_wavelength(
+        result.wavelengths, result.inputted_spectrum, result.smoothing_parameters
+    )
+
+
+def smoothed_peak_wavelength(
+    wavelengths: np.ndarray, absorbance: np.ndarray, smoothing_parameters: Sequence[int]
+) -> float:
+    """Peak of the 795 nm gate computed from the input arrays (see :func:`peak_wavelength`).
+
+    :func:`aunr_sma.pipeline.analyze_spectrum` uses it to apply the gate before
+    fitting, on the same arrays the fit stores as ``wavelengths`` and
+    ``inputted_spectrum``.
+
+    Parameters
+    ----------
+    wavelengths : numpy.ndarray
+        Wavelengths (nm) of the input spectrum.
+    absorbance : numpy.ndarray
+        Input absorbance, as read from file.
+    smoothing_parameters : sequence of int
+        Savitzky-Golay window and order.
+
+    Returns
+    -------
+    float
+        Wavelength (nm) of the first maximum of the smoothed absorbance.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        peak = smoothed_peak_wavelength(wavelengths, absorbance, (51, 3))
+    """
+    window, order = smoothing_parameters[0], smoothing_parameters[1]
+    smoothed = savgol_filter(absorbance, window, order)
+    return wavelengths[int(np.argmax(smoothed))]
 
 
 def is_complete(result: DeconvolutionOutput, threshold: float = 0.5) -> bool:

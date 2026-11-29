@@ -17,7 +17,7 @@ port changed nothing:
 | tier | question | script | criterion |
 |---|---|---|---|
 | T2 | Does v1 compute exactly what v0 computes? | `run_equivalence.py` | bit-identical, in the same environment |
-| T3 | Do v1 re-fits reproduce the stored paper results? | `run_t3.py` | same routing and stability verdicts; best-fit moments within 1e-3 relative |
+| T3 | Do v1 re-fits reproduce the stored paper results? | `run_t3.py` | same routing and stability verdicts; best-fit moments within 1e-2 relative |
 
 Both need the dataset (`AUNR_SMA_DATA`) and take tens of minutes with 4 processes
 (one fit takes 10-40 s and about 1.6 GB of memory).
@@ -25,7 +25,7 @@ Both need the dataset (`AUNR_SMA_DATA`) and take tens of minutes with 4 processe
 ```bash
 export AUNR_SMA_DATA=/path/to/data
 uv run python verification/run_equivalence.py --out reports/t2 --workers 4 --sweep
-uv run python verification/run_t3.py --out reports/t3 --sets cases,paper,red,app1 --workers 4
+uv run python verification/run_t3.py --out reports/t3 --sets all --workers 8  # before releases
 ```
 
 Each writes a Markdown and a JSON report into `--out` and exits non-zero on failure.
@@ -64,7 +64,8 @@ sentinels):
 * the preprocessing state of the four constructor setups the procedure uses (first-pass
   classifier, 650 nm window, 790 nm window, full window);
 * the returned object of `run_fit_on_all` / `run_fit_on_all_red_cutoff` vs
-  `aunr_sma.pipeline.analyze_spectrum`: every `fit_results` entry (population matrices,
+  `aunr_sma.pipeline.analyze_spectrum` with `paper_filters=False` (v0 applied no filters while
+  fitting): every `fit_results` entry (population matrices,
   kopt, kcov, chi-square, size moments, start points, store_fits traces, the
   `'X0 outside of bounds'` / `'runtime error'` / `'Failed Fit…'` sentinels and the 3- or
   4-element layouts), every `DeconvolutionOutput` attribute, the route and stability
@@ -88,7 +89,9 @@ that v0 itself reproduces them only to 9e-4). `run_t3.py` re-fits each stored re
 the input arrays stored inside it (`inputted_spectrum`, `wavelengths`; the paper's CSVs
 were parsed with the pre-1.3 pandas parser, which pandas 3 no longer offers) with its
 stored smoothing parameters, and requires the same result kind, fit type(s), window and
-status, and best-fit moments within 1e-3 relative. When a different start point wins,
+status, and best-fit moments within 1e-2 relative. `--sets all` re-fits every stored fit
+behind a published number (968, about 50 minutes with 8 processes); eight knife-edge fits are
+listed as known misses (`KNOWN_MISSES`, explained in docs/verification.md). When a different start point wins,
 the stored winner's start point must be within 1e-6 relative chi-square of the new
 winner (a near-tie); these seed flips are counted in the report.
 

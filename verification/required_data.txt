@@ -1,0 +1,791 @@
+# Dataset files read by the paper-reproduction suite (uv run pytest verification) and the T2
+# harness (verification/run_equivalence.py without --sweep), relative to the dataset root. The
+# "Verify v1 reproduction" workflow downloads only these
+# (uv run scripts/download_data.py --files verification/required_data.txt). A check that reads a
+# file not listed here fails in that workflow with a missing-file error: add the file here.
+# test_route_replication_* read only the file names of the 040424 re-run, so all of them are listed.
+040424_validation/790 nm on red cutoff not used/Crazy synthesis conditions/len_dia_rel_stdKatherinne_Requejo_2018_Figure_3A_Green650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Crazy synthesis conditions/len_dia_rel_stdMbalaha_2019_Figure_3_Red650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Crazy synthesis conditions/len_dia_rel_stdWei_2021_Figure_3_Pink650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianGallagher_2020_Figure_S11a_Red650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianGallagher_2020_Figure_S11b_Lavender650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianGallagher_2020_Figure_S2a_LightBlue650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianGallagher_2020_Figure_S2a_Pink650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianGallagher_2020_Figure_S4a_Blue650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianGallagher_2020_Figure_S4a_LightBlue650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianKatherinne_Requejo_2018_Figure_3A_Red650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianKatherinne_Requejo_2018_Figure_3B_Blue650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianKatherinne_Requejo_2018_Figure_3B_Red650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianLai_2014_Figure_3D_Blue650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianXingchen_Figure4_blue650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianXingchen_Figure4_green650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianXingchen_Figure4_orange650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianXingchen_Figure4_pink650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianXingchen_Figure4_red650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianXingchen_Ye_2013_Figure_1H_Red650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2014_Figure_S2_Teal650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2021_Figure_S2_Black650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2021_Figure_S2_Cyan650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2021_Figure_S2_Magenta650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2021_Figure_S2_Red650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2021_Figure_S3_DarkYellow650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2021_Figure_S3_Magenta650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2021_Figure_S3_Navy650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2021_Figure_S3_Yellow650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2021_Figure_S5_DarkYellow650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/Fit Uncertian/fit_uncertianZhang_2021_Figure_S6b_DarkYellow650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationB2_Post_Clean_sonic_0720790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationB3_Post_Clean_sonic_0720790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationB4_Post_Clean790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationC2_nimbus_062521_rnd_1790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationE12_Post_Clean790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationF3_Post_Clean790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationF3_Post_Clean_sonic_071321790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationF4_Post_Clean790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationF4_Post_Clean_sonic_071321790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationH4_Post_Clean_sonic_071621790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationH7_Post_Clean_sonic_071621790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationMurphy_2011_Abstract_Blue790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_correlationTong_2017_Figure5a_Magenta790_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_rel_stdG4_Post_Clean_sonic_071321650_nm_on.joblib
+040424_validation/790 nm on red cutoff not used/No true vals/len_dia_rel_stdLai_2014_Figure_2D_Blue650_nm_on.joblib
+040424_validation/790 nm on with true vals/H1_Post_Clean.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationB2_Post_Clean790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationB3_Post_Clean790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationB4_Pre_Clean_sonic_0720790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationC2_nimbus_051221790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationC4_Post_Clean790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationC4_nimbus_052621790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationChang_2018_Figure_2_Orange790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationChang_2018_Figure_3_Red650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationChang_2018_Figure_3_Yellow650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationChang_2018_Figure_S2_Blue650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationD1_nimbus_051221790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationD2_nimbus_051221790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationD4_Post_Clean790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationDopamine Bottom Fig panel 3 corrected790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationG3_nimbus_052621790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationG4_Post_Clean790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationGallagher_2020_Figure_S11a_Blue650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationGallagher_2020_Figure_S11a_Pink650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationH4_Post_Clean790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationKatherinne_Requejo_2017_Figure_1B_Orange_2790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationKatherinne_Requejo_2017_Figure_S3A_Yellow790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationKatherinne_Requejo_2018_Figure_3B_Purple790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationKatherinne_Requejo_2018_Figure_6_Blue790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationKatherinne_Requejo_2018_Figure_6_Red650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationKatherinne_Requejo_2018_Figure_6_Yellow790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationLiu_2017_Figure_5_Orange790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationMbalaha_2019_Figure_3_LightBlue790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationTong_2017_Figure_1b_Magenta790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationTong_2017_Figure_1b_Wine790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationTong_2017_Figure_S1_Blue790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationTong_2017_Figure_S1_LightBlue790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationTong_2017_Figure_S1_Pink790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationWei_2021_Figure_4f_Pink790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationXingchen_Figure3_black790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationXingchen_Figure3_blue790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationXingchen_Figure3_red790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationXingchen_Figure4_black650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationZhang_2014_Figure_4_Blue790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_correlationZhang_2021_Figure_S5_Yellow790_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdA11_Post_Clean650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdA12_Post_Clean650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdA7_Post_Clean650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdB8_Post_Clean650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdC7_Post_Clean650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdChang_2018_Figure_3_Blue650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdChang_2018_Figure_3_Green650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdChang_2018_Figure_3_Pink650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdChang_2018_Figure_S2_Orange650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdD12_Post_Clean_sonic_071621650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdF12_Post_Clean_sonic_071621650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdGallagher_2020_Figure_S11a_Black650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdGallagher_2020_Figure_S11a_Green650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdGallagher_2020_Figure_S11b_Blue650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdGallagher_2020_Figure_S2a_Blue650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdGallagher_2020_Figure_S2b_Green650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdGallagher_2020_Figure_S7a_Pink650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdKatherinne_Requejo_2017_FigureS6A_Green650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdKatherinne_Requejo_2017_FigureS6A_Red_same_spectrum_as_Katherinne_Requejo_2017_Figure_1A_Orange_3650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdKatherinne_Requejo_2017_Figure_1A_Orange_3650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdKatherinne_Requejo_2017_Figure_S3A_Red650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdKatherinne_Requejo_2018_Figure_3A_Blue650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdKatherinne_Requejo_2018_Figure_3A_Yellow650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdLong Rod650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdMbalaha_2019_Figure_3_Black650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdMbalaha_2019_Figure_3_Blue650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdMbalaha_2019_Figure_3_Green650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdWei_2021_Figure_3_Green650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdWei_2021_Figure_4f_Green650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdZhang_2014_Figure_4_Teal650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdZhang_2014_Figure_S2_Blue650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdZhang_2021_Figure_S1b_Red650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdZhang_2021_Figure_S2_Blue650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdZhang_2021_Figure_S2_Green650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdZhang_2021_Figure_S2_Yellow650_nm_on.joblib
+040424_validation/790 nm on with true vals/len_dia_rel_stdZhang_2021_Figure_S5_Red650_nm_on.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Crazy synthesis conditions/Katherinne_Requejo_2018_Figure_3A_Green.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Crazy synthesis conditions/Mbalaha_2019_Figure_3_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Crazy synthesis conditions/Wei_2021_Figure_3_Pink.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Chang_2018_Figure_3_Pink.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Chang_2018_Figure_S2_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Chang_2018_Figure_S2_Orange.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Gallagher_2020_Figure_S11a_Black.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Mbalaha_2019_Figure_3_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Xingchen_Figure4_pink.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Xingchen_Ye_2013_Figure_1H_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Zhang_2014_Figure_S2_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Zhang_2021_Figure_S1b_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Zhang_2021_Figure_S2_Yellow.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Zhang_2021_Figure_S5_DarkYellow.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Zhang_2021_Figure_S5_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/Fit Uncertian/Zhang_2021_Figure_S6b_DarkYellow.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/No true vals/G4_Post_Clean_sonic_071321.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/No true vals/Lai_2014_Figure_2D_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff not used/No true vals/Lai_2014_Figure_3D_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/A11_Post_Clean.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/A12_Post_Clean.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/A7_Post_Clean.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/B8_Post_Clean.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/C7_Post_Clean.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Chang_2018_Figure_3_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Chang_2018_Figure_3_Green.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Chang_2018_Figure_3_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Chang_2018_Figure_3_Yellow.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/D12_Post_Clean_sonic_071621.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/F12_Post_Clean_sonic_071621.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S11a_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S11a_Green.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S11a_Pink.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S11a_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S11b_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S11b_Lavender.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S2a_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S2a_LightBlue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S2a_Pink.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S2b_Green.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S4a_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S4a_LightBlue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Gallagher_2020_Figure_S7a_Pink.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Katherinne_Requejo_2017_FigureS6A_Green.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Katherinne_Requejo_2017_FigureS6A_Red_same_spectrum_as_Katherinne_Requejo_2017_Figure_1A_Orange_3.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Katherinne_Requejo_2017_Figure_1A_Orange_3.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Katherinne_Requejo_2017_Figure_S3A_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Katherinne_Requejo_2018_Figure_3A_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Katherinne_Requejo_2018_Figure_3A_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Katherinne_Requejo_2018_Figure_3A_Yellow.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Katherinne_Requejo_2018_Figure_3B_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Katherinne_Requejo_2018_Figure_3B_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Katherinne_Requejo_2018_Figure_6_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Long Rod.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Mbalaha_2019_Figure_3_Black.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Mbalaha_2019_Figure_3_Green.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Wei_2021_Figure_3_Green.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Wei_2021_Figure_4f_Green.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Xingchen_Figure4_black.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Xingchen_Figure4_blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Xingchen_Figure4_green.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Xingchen_Figure4_orange.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Xingchen_Figure4_red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2014_Figure_4_Teal.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2014_Figure_S2_Teal.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2021_Figure_S2_Black.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2021_Figure_S2_Blue.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2021_Figure_S2_Cyan.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2021_Figure_S2_Green.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2021_Figure_S2_Magenta.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2021_Figure_S2_Red.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2021_Figure_S3_DarkYellow.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2021_Figure_S3_Magenta.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2021_Figure_S3_Navy.joblib
+790 nm on red cutoff processed/790 nm on red cutoff with true vals/Zhang_2021_Figure_S3_Yellow.joblib
+790_nm_on.joblib
+All Spectra Corrected 11_23/Chang_2018_Figure_2_Blue.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_2_Green.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_2_Orange.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_2_Red.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_3_Blue.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_3_Green.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_3_Pink.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_3_Red.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_3_Yellow.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_S2_Blue.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_S2_Orange.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_S7_Green.csv
+All Spectra Corrected 11_23/Chang_2018_Figure_S7_Orange.csv
+All Spectra Corrected 11_23/Dopamine Bottom Fig panel 3 corrected.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S11a_Black.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S11a_Blue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S11a_Green.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S11a_Pink.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S11a_Red.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S11b_Blue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S11b_Lavender.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S11b_Purple.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S11b_Red.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S13_Blue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S13_Green.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S13_Lavender.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S13_Navy.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S13_Pink.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S13_Red.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S2a_Blue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S2a_Green.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S2a_LightBlue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S2a_Navy.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S2a_Pink.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S2a_Purple.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S2a_Yellow.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S2b_Black.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S2b_Green.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S2b_Red.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S4a_Black.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S4a_Blue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S4a_Green.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S4a_LightBlue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S4a_Red.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S4b_Pink.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S4b_Yellow.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S4b_YellowGreen.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S7a_Blue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S7a_Green.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S7a_LightBlue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S7a_Pink.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S7b_Blue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S7b_Yellow.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S7b_YellowGreen.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S9a_Blue.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S9a_Green.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S9a_Navy.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S9a_Pink.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S9a_Purple.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S9b_Purple.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S9b_Red.csv
+All Spectra Corrected 11_23/Gallagher_2020_Figure_S9b_YellowGreen.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2017_FigureS6A_Green.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2017_FigureS6A_Red_same_spectrum_as_Katherinne_Requejo_2017_Figure_1A_Orange_3.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2017_FigureS7A_Yellow.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2017_Figure_1A_Orange_3.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2017_Figure_1B_Orange_2.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2017_Figure_1C_Mahogany.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2017_Figure_S3A_Red.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2017_Figure_S3A_Yellow.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_3A_Blue.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_3A_Green.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_3A_Red.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_3A_Yellow.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_3B_Blue.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_3B_Grey.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_3B_Purple.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_3B_Red.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_6_Blue.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_6_Red.csv
+All Spectra Corrected 11_23/Katherinne_Requejo_2018_Figure_6_Yellow.csv
+All Spectra Corrected 11_23/Lai_2014_Figure_2D_Black.csv
+All Spectra Corrected 11_23/Lai_2014_Figure_2D_Blue.csv
+All Spectra Corrected 11_23/Lai_2014_Figure_2D_Red.csv
+All Spectra Corrected 11_23/Lai_2014_Figure_3D_Black.csv
+All Spectra Corrected 11_23/Lai_2014_Figure_3D_Blue.csv
+All Spectra Corrected 11_23/Lai_2014_Figure_3D_Red.csv
+All Spectra Corrected 11_23/Lai_2014_Figure_4D_Black.csv
+All Spectra Corrected 11_23/Lai_2014_Figure_4D_Blue.csv
+All Spectra Corrected 11_23/Lai_2014_Figure_4D_Red.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_5A_0.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_5A_1.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_5A_2.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_5A_3.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_5A_4.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_5B_0_same_spectrum_as_Leonardo_Scarabelli_2013_Figure_5A_0.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_5B_1.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_5B_2.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_5B_3.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_5B_4.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S7_Black.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S7_Blue.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S7_Green.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S8_Sample1_Blue.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S8_Sample1_Pink.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S8_Sample1_Red.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S8_Sample2_Blue.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S8_Sample2_Pink.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S8_Sample2_Red.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S8_Sample3_Blue.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S8_Sample3_Pink.csv
+All Spectra Corrected 11_23/Leonardo_Scarabelli_2013_Figure_S8_Sample3_Red.csv
+All Spectra Corrected 11_23/Liu_2017_Figure_5_Blue.csv
+All Spectra Corrected 11_23/Liu_2017_Figure_5_Green.csv
+All Spectra Corrected 11_23/Liu_2017_Figure_5_LightBlue.csv
+All Spectra Corrected 11_23/Liu_2017_Figure_5_Orange.csv
+All Spectra Corrected 11_23/Liu_2017_Figure_5_Purple.csv
+All Spectra Corrected 11_23/Liu_2017_Figure_5_Red.csv
+All Spectra Corrected 11_23/Liu_2017_Figure_5_Yellow.csv
+All Spectra Corrected 11_23/Long Rod.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_2_Black.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_2_Blue.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_2_Red.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_3_Black.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_3_Blue.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_3_Green.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_3_LightBlue.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_3_Navy.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_3_Pink.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_3_Red.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_3_Yellow.csv
+All Spectra Corrected 11_23/Mbalaha_2019_Figure_3_YellowGreen.csv
+All Spectra Corrected 11_23/Murphy_2011_Abstract_Black.csv
+All Spectra Corrected 11_23/Murphy_2011_Abstract_Blue.csv
+All Spectra Corrected 11_23/Murphy_2011_Abstract_Navy.csv
+All Spectra Corrected 11_23/Murphy_2011_Figure_1_Blue.csv
+All Spectra Corrected 11_23/Murphy_2011_Figure_1_Green.csv
+All Spectra Corrected 11_23/Murphy_2011_Figure_1_Purple.csv
+All Spectra Corrected 11_23/Murphy_2011_Figure_1_Red.csv
+All Spectra Corrected 11_23/Murphy_2011_Figure_1_Yellow.csv
+All Spectra Corrected 11_23/Rafael_del_Cano_2019_Figure 1 Blue.csv
+All Spectra Corrected 11_23/Rafael_del_Cano_2019_Figure 1 Red.csv
+All Spectra Corrected 11_23/Sebastian_2012_Figure_2c_Red.csv
+All Spectra Corrected 11_23/Short_Rod_Wang.csv
+All Spectra Corrected 11_23/Tong_2017_Figure5a_Black.csv
+All Spectra Corrected 11_23/Tong_2017_Figure5a_Magenta.csv
+All Spectra Corrected 11_23/Tong_2017_Figure_1b_Blue.csv
+All Spectra Corrected 11_23/Tong_2017_Figure_1b_Magenta.csv
+All Spectra Corrected 11_23/Tong_2017_Figure_1b_Olive.csv
+All Spectra Corrected 11_23/Tong_2017_Figure_1b_Red.csv
+All Spectra Corrected 11_23/Tong_2017_Figure_1b_Wine.csv
+All Spectra Corrected 11_23/Tong_2017_Figure_S1_Blue.csv
+All Spectra Corrected 11_23/Tong_2017_Figure_S1_Green.csv
+All Spectra Corrected 11_23/Tong_2017_Figure_S1_LightBlue.csv
+All Spectra Corrected 11_23/Tong_2017_Figure_S1_Pink.csv
+All Spectra Corrected 11_23/Tong_2017_Figure_S1_Red.csv
+All Spectra Corrected 11_23/Wei_2021_Figure_3_Black.csv
+All Spectra Corrected 11_23/Wei_2021_Figure_3_Blue.csv
+All Spectra Corrected 11_23/Wei_2021_Figure_3_Green.csv
+All Spectra Corrected 11_23/Wei_2021_Figure_3_Pink.csv
+All Spectra Corrected 11_23/Wei_2021_Figure_3_Red.csv
+All Spectra Corrected 11_23/Wei_2021_Figure_4f_Black.csv
+All Spectra Corrected 11_23/Wei_2021_Figure_4f_Blue.csv
+All Spectra Corrected 11_23/Wei_2021_Figure_4f_Green.csv
+All Spectra Corrected 11_23/Wei_2021_Figure_4f_Pink.csv
+All Spectra Corrected 11_23/Wei_2021_Figure_4f_Red.csv
+All Spectra Corrected 11_23/Xingchen_1.csv
+All Spectra Corrected 11_23/Xingchen_2.csv
+All Spectra Corrected 11_23/Xingchen_Figure2_black.csv
+All Spectra Corrected 11_23/Xingchen_Figure2_blue.csv
+All Spectra Corrected 11_23/Xingchen_Figure2_red.csv
+All Spectra Corrected 11_23/Xingchen_Figure3_black.csv
+All Spectra Corrected 11_23/Xingchen_Figure3_blue.csv
+All Spectra Corrected 11_23/Xingchen_Figure3_green.csv
+All Spectra Corrected 11_23/Xingchen_Figure3_red.csv
+All Spectra Corrected 11_23/Xingchen_Figure4_black.csv
+All Spectra Corrected 11_23/Xingchen_Figure4_blue.csv
+All Spectra Corrected 11_23/Xingchen_Figure4_green.csv
+All Spectra Corrected 11_23/Xingchen_Figure4_orange.csv
+All Spectra Corrected 11_23/Xingchen_Figure4_pink.csv
+All Spectra Corrected 11_23/Xingchen_Figure4_red.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_1H_Black.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_1H_Blue.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_1H_Green.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_1H_Magenta.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_1H_Orange.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_1H_Red.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_2H_Black.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_2H_Blue.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_2H_Dark_Cyan.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_2H_Orange.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_2H_Red.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_5_Black.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_5_Blue.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_5_Dark_Cyan.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_5_Dark_Yellow.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_5_Magenta.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_5_Red.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_7_Black.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_7_Blue.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_7_Dark_Cyan.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_7_Dark_Yellow.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_7_Magenta.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_7_Red.csv
+All Spectra Corrected 11_23/Xingchen_Ye_2013_Figure_7_Wine.csv
+All Spectra Corrected 11_23/Zhang_2014_Figure_4_Black.csv
+All Spectra Corrected 11_23/Zhang_2014_Figure_4_Blue.csv
+All Spectra Corrected 11_23/Zhang_2014_Figure_4_Red.csv
+All Spectra Corrected 11_23/Zhang_2014_Figure_4_Teal.csv
+All Spectra Corrected 11_23/Zhang_2014_Figure_S2_Black.csv
+All Spectra Corrected 11_23/Zhang_2014_Figure_S2_Blue.csv
+All Spectra Corrected 11_23/Zhang_2014_Figure_S2_Red.csv
+All Spectra Corrected 11_23/Zhang_2014_Figure_S2_Teal.csv
+All Spectra Corrected 11_23/Zhang_2014_Figure_S4_Red.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S1b_Red.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S2_Black.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S2_Blue.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S2_Cyan.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S2_DarkYellow.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S2_Green.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S2_Magenta.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S2_Red.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S2_Yellow.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S3_Blue.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S3_Cyan.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S3_DarkYellow.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S3_Green.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S3_Magenta.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S3_Navy.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S3_Yellow.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S4_Black.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S4_Blue.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S4_Cyan.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S4_Green.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S4_Red.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S5_Black.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S5_Blue.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S5_Cyan.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S5_DarkYellow.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S5_Green.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S5_Magenta_VERIFY.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S5_Red.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S5_Yellow.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6a_Black.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6a_Blue.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6a_Green.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6a_Red.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6b_Cyan.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6b_DarkYellow.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6b_Magenta.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6b_Yellow.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6c_Navy.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6c_Olive.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6c_Purple.csv
+All Spectra Corrected 11_23/Zhang_2021_Figure_S6c_Wine.csv
+Application_2_data/Nimbus_070721_labeled_HT_Run.csv
+Application_2_data/Spectra_amts_predicted_sizes.joblib
+Au NR Profiles (for size prediction model)/AuNR_Profiles_1_23_21.joblib
+Au NR Profiles (for size prediction model)/sphere_profiles_091321.joblib
+Edge_cutoff_data/edge_cutoff_data.zip
+Lab_Experiments_And_Visualization/all_data_071621.csv
+Long Rod.csv
+NaBH4_in_diglyme_experiments/05122021_AuNR_nd (0001).txt
+NaBH4_in_diglyme_experiments/05122021_AuNR_nd.txt
+NaBH4_in_diglyme_experiments/Nimbus Input 05122021.csv
+NaBH4_in_diglyme_experiments/Nirvana_data_processed.csv
+Nimbus_033021_fits/len_dia_correlationA1650_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationA2790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationA3790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationA4790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationA6790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationA9790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationB1790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationC3790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationC6790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationC7790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationD1790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationD4790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationF2790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationF3790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationF5790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationF6790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationG6790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationH1790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationH3790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationH4790_nm_on.joblib
+Nimbus_033021_fits/len_dia_correlationH6790_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdA10650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdA7650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdB2650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdB4650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdB5650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdC12650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdC2650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdD12650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdD2650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdD3650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdD5650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdD6650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdE3650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdE6650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdF11650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdF1650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdF4650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdG12650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdG1650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdG4650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdH2650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdH5650_nm_on.joblib
+Nimbus_033021_fits/len_dia_rel_stdH8650_nm_on.joblib
+Nimbus_070721_post_clean_use.csv
+Nirvana_data_processed_033021.csv
+Nirvana_data_processed_033021_amts.csv
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Katherinne_Requejo_2018_Figure_3A_Green.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Mbalaha_2019_Figure_3_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Wei_2021_Figure_3_Pink.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S1b_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S2_Black.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S2_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S2_Cyan.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S2_Green.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S2_Magenta.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S2_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S2_Yellow.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S3_DarkYellow.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S3_Magenta.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S3_Navy.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S3_Yellow.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S5_DarkYellow.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S5_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S5_Yellow.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Crazy synthesis conditions/Zhang_2021_Figure_S6b_DarkYellow.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Gallagher_2020_Figure_S11a_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Gallagher_2020_Figure_S11b_Lavender.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Gallagher_2020_Figure_S2a_LightBlue.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Gallagher_2020_Figure_S2a_Pink.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Gallagher_2020_Figure_S4a_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Gallagher_2020_Figure_S4a_LightBlue.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Katherinne_Requejo_2018_Figure_3A_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Katherinne_Requejo_2018_Figure_3B_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Katherinne_Requejo_2018_Figure_3B_Purple.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Katherinne_Requejo_2018_Figure_3B_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Lai_2014_Figure_3D_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Liu_2017_Figure_5_Orange.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Mbalaha_2019_Figure_3_LightBlue.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Xingchen_Figure4_blue.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Xingchen_Figure4_green.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Xingchen_Figure4_orange.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Xingchen_Figure4_pink.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Xingchen_Figure4_red.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Xingchen_Ye_2013_Figure_1H_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/Fit Uncertian/Zhang_2014_Figure_S2_Teal.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/B2_Post_Clean_sonic_0720.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/B3_Post_Clean_sonic_0720.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/B4_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/C2_nimbus_062521_rnd_1.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/E12_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/F3_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/F3_Post_Clean_sonic_071321.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/F4_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/F4_Post_Clean_sonic_071321.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/G4_Post_Clean_sonic_071321.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/H4_Post_Clean_sonic_071621.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/H7_Post_Clean_sonic_071621.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/Lai_2014_Figure_2D_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/Murphy_2011_Abstract_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on not used/No true vals/Tong_2017_Figure5a_Magenta.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/A11_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/A12_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/A7_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/B2_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/B3_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/B4_Pre_Clean_sonic_0720.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/B8_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/C2_nimbus_051221.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/C4_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/C4_nimbus_052621.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/C7_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Chang_2018_Figure_2_Orange.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Chang_2018_Figure_3_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Chang_2018_Figure_3_Green.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Chang_2018_Figure_3_Pink.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Chang_2018_Figure_3_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Chang_2018_Figure_3_Yellow.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Chang_2018_Figure_S2_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Chang_2018_Figure_S2_Orange.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/D12_Post_Clean_sonic_071621.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/D1_nimbus_051221.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/D2_nimbus_051221.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/D4_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Dopamine Bottom Fig panel 3 corrected.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/F12_Post_Clean_sonic_071621.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/G3_nimbus_052621.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/G4_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Gallagher_2020_Figure_S11a_Black.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Gallagher_2020_Figure_S11a_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Gallagher_2020_Figure_S11a_Green.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Gallagher_2020_Figure_S11a_Pink.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Gallagher_2020_Figure_S11b_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Gallagher_2020_Figure_S2a_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Gallagher_2020_Figure_S2b_Green.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Gallagher_2020_Figure_S7a_Pink.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/H1_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/H4_Post_Clean.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2017_FigureS6A_Green.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2017_FigureS6A_Red_same_spectrum_as_Katherinne_Requejo_2017_Figure_1A_Orange_3.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2017_Figure_1A_Orange_3.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2017_Figure_1B_Orange_2.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2017_Figure_S3A_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2017_Figure_S3A_Yellow.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2018_Figure_3A_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2018_Figure_3A_Yellow.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2018_Figure_6_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2018_Figure_6_Red.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Katherinne_Requejo_2018_Figure_6_Yellow.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Long Rod.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Mbalaha_2019_Figure_3_Black.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Mbalaha_2019_Figure_3_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Mbalaha_2019_Figure_3_Green.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Tong_2017_Figure_1b_Magenta.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Tong_2017_Figure_1b_Wine.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Tong_2017_Figure_S1_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Tong_2017_Figure_S1_LightBlue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Tong_2017_Figure_S1_Pink.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Wei_2021_Figure_3_Green.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Wei_2021_Figure_4f_Green.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Wei_2021_Figure_4f_Pink.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Xingchen_Figure3_black.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Xingchen_Figure3_blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Xingchen_Figure3_red.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Xingchen_Figure4_black.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Zhang_2014_Figure_4_Blue.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Zhang_2014_Figure_4_Teal.joblib
+PAPER FILES 790 nm on processed/790 nm on with true vals/Zhang_2014_Figure_S2_Blue.joblib
+Size DF Corrections 11_23.csv
+Spectra_amts_predicted_sizes.joblib
+TEM_Results/A11_Post_Clean.mat
+TEM_Results/A12_Post_Clean.mat
+TEM_Results/A7_Post_Clean.mat
+TEM_Results/B2_Post_Clean.mat
+TEM_Results/B3_Post_Clean_Sonic_0720.mat
+TEM_Results/B4_Pre_Clean_sonic_0720.mat
+TEM_Results/B8_Post_Clean.mat
+TEM_Results/C2_070721.mat
+TEM_Results/C2_nimbus_051221.mat
+TEM_Results/C4_Post_Clean.mat
+TEM_Results/C4_nimbus_052621.mat
+TEM_Results/C7_Post_Clean.mat
+TEM_Results/D12_Post_Clean_sonic_071621.mat
+TEM_Results/D1_070721.mat
+TEM_Results/D1_nimbus_051221.mat
+TEM_Results/D2_nimbus_051221.mat
+TEM_Results/D4_Post_Clean.mat
+TEM_Results/E4_nimbus_052621.mat
+TEM_Results/F12_Post_Clean_sonic_071621.mat
+TEM_Results/G12_sonic_070721.mat
+TEM_Results/G3_nimbus_052621.mat
+TEM_Results/G4_Post_Clean.mat
+TEM_Results/H1_Post_Clean.mat
+TEM_Results/H2_nimbus_052621.mat
+TEM_Results/H4_Post_Clean.mat
+TEM_Results/Long Rod.mat
+TEM_Results/Short_Rod_Wang.mat
+TEM_Results/b6_070721.mat
+TEM_Results/c3_sonic_070721_first.mat
+TEM_Results/d5_070721.mat
+TEM_Results/g6_070721.mat
+TEM_Results/h1_070721.mat
+Unlabeled_HT_Run_Raw_data/03312021_AuNR_nd (0001).txt
+Unlabeled_HT_Run_Raw_data/04012021_AuNR_nd.txt
+Unlabeled_HT_Run_Raw_data/Nimbus input 03312021.csv
+Validation_HT_Run_data/Fact.csv
+Validation_HT_Run_data/Fact_no_blanks.csv
+unlabeled_spec_from_lit/unlabeled_spec_from_lit/Samal et al. Investigation of the role of NaBH4 in the chemical/No Size Information/Akshaya_Samal_2009_Figure_6A_Black.csv
+unlabeled_spec_from_lit/unlabeled_spec_from_lit/Samal et al. Investigation of the role of NaBH4 in the chemical/No Size Information/Akshaya_Samal_2009_Figure_8B_Yellow.csv
+unlabeled_spectra_fits/len_dia_correlationCatherine J790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationHao_Huang_2018_Figure_s1a_red650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationHuei-Huei_Chang_2018_Figure_S1_Purple790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationHuei-Huei_Chang_2018_Figure_S3_Green790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationHuei-Huei_Chang_2018_Figure_S4_Green650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationKatherinne I790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationLeonid_Vigderman_2013_Figure_8A_LBlue650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationLeonid_Vigderman_2013_Figure_8A_Orange650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationLeonid_Vigderman_2013_Figure_8B_LBlue650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationLeonid_Vigderman_2013_Figure_8C_LBlue790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationLeonid_Vigderman_2013_Figure_8C_Red650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationLi et al790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationRafael_del_Cano_2019_Figure_8B_3790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationRafael_del_Cano_2019_Figure_8B_5790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationRafael_del_Cano_2019_Figure_8B_6790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationRafael_del_Cano_2019_Figure_8B_7790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationRafael_del_Cano_2019_Figure_8B_8790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationRequejo et al650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationRequejo, et al790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationSamal et al790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_1b_Magenta790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_1b_Wine790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_4_Magenta790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_4_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_5_Green790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_5_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_5a_Magenta790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S2_Black790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S2_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S3_Blue790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S3_Green790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S3_Purple790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S3_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S4_Blue790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S4_YellowGreen790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S5_Blue790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S5_Green790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S5_LightBlue790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S5_Maroon790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S5_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S6_Pink790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationTong_2017_Figure_S6_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_3_Black790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_3_Blue790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_3_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_4_Brown790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_4_Cobalt790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_4_Green790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_4_Pink650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_4_Yellow790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_4_YellowGreen790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_5_Black790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_5_Blue790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_5_Pink790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_5_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_6_Blue790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_6_Teal790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_8_Blue790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWang_2016_Figure_8_Teal790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWei_2021_Figure_S3_Blue650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWei_2021_Figure_S3_Brown790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWei_2021_Figure_S4a_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationWei_2021_Figure_S4b_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationXiaolong_Xu_2014_Figure_6D_Yellow650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationXiaolong_Xu_2014_Figure_S6D_Red790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationXu et al650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationXu et al790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationZhang et al790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationZhang_2014_Figure_1h790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationZhang_2014_Figure_1i790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationZhang_2014_Figure_S10_Blue790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationZhang_2014_Figure_S4_Green790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationZhang_2014_Figure_S4_Navy790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_correlationZhang_2014_Figure_S4_YellowGreen790_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdHao_Huang_2018_figure_s3b_orange650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdHuei-Huei_Chang_2018_Figure_S3_Blue650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdHuei-Huei_Chang_2018_Figure_S3_Yellow650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdHuei-Huei_Chang_2018_Figure_S4_Blue650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdHuei-Huei_Chang_2018_Figure_S4_Yellow650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdKatherinne I650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdLeonid_Vigderman_2013_Figure_8C_Blue650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdLeonid_Vigderman_2013_Figure_8C_Orange650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdLeonid_Vigderman_2013_Figure_8D_Green650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdLi et al650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdRequejo et al650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdRequejo, et al650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdTong_2017_Figure_S4_Green650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdWang_2016_Figure_4_Navy650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdWei_2021_Figure_S3_LightBlue650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdWei_2021_Figure_S3_Purple650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdWei_2021_Figure_S3_Yellow650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdWei_2021_Figure_S4a_Blue650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdWei_2021_Figure_S4a_Green650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdWei_2021_Figure_S4a_Purple650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdXiaolong_Xu_2014_Figure_6D_Blue650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdXiaolong_Xu_2014_Figure_6D_Green650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdXu et al650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang et al650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_3_Cobalt650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_3_Green650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_3_Lavender650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_3_Magenta650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_3_Maroon650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_3_Navy650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_S10_Black650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_S10_Red650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_S4_Brown650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_S4_Magenta650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_S9_Black650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_S9_Blue650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2014_Figure_S9_Red650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2021_Figure_S1a_Black650_nm_on.joblib
+unlabeled_spectra_fits/len_dia_rel_stdZhang_2021_Figure_S1b_Red650_nm_on.joblib
