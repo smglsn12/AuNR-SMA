@@ -7,3 +7,6 @@ updates:
     schedule:
       interval: weekly
     labels: [infrastructure]
+    # Titles such as "ci: bump actions/checkout from X to Y" pass the PR title check.
+    commit-message:
+      prefix: ci

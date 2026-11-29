@@ -42,12 +42,21 @@ from aunr_sma import run_batch
 from aunr_sma.config import data_dir
 
 csvs = sorted((data_dir() / "All Spectra Corrected 11_23").glob("*.csv"))
-results = run_batch(csvs, output_dir="results/790 nm on", smoothing_params=(51, 3), processes=4)
+results = run_batch(
+    csvs,
+    output_dir="results/790 nm on",
+    smoothing_params=(51, 3),
+    processes=4,
+    paper_filters=False,
+)
 ```
 
 Each `PipelineResult` holds the route, the stability verdicts and, in `output`, exactly what v0's
 `run_fit_on_all` returned (a result object, the `['Better Spectrum Please', first, second]` list,
-or `None`). Saved files keep v0's names.
+or `None`). Saved files keep v0's names. Without `paper_filters=False`, v1 also applies the paper's
+filters and drops the spectra that fail them, which v0 left to the analysis notebooks
+([KI-001](known_issues.md#ki-001--the-795-nm-peak-gate-is-applied-after-fitting-differently-per-figure),
+[KI-003](known_issues.md#ki-003--completeness-fwhm-on-the-red-edge-is-tested-only-after-fitting)).
 
 ## `AuNR_Automated_Analysis.py`
 
@@ -213,7 +222,8 @@ not fixed. The ones a v0 user is most likely to meet:
 - the 795 nm peak gate is applied after fitting, with `>=` or `>` depending on the figure, while
   fitting skips only peaks below 790 nm ([KI-001](known_issues.md#ki-001--the-795-nm-peak-gate-is-applied-after-fitting-differently-per-figure));
   v1 exposes the threshold and its inclusivity as parameters (`aunr_sma.config.PEAK_THRESHOLD_NM`,
-  `aunr_sma.analysis.validation.SelectionFilters`);
+  `aunr_sma.analysis.validation.SelectionFilters`), and for new spectra `analyze_spectrum` and
+  `run_batch` apply it before fitting unless `paper_filters=False`;
 - sample names end at the first "." in the path, so results can overwrite each other
   ([KI-007](known_issues.md#ki-007--sample-names-stop-at-the-first--in-the-path-results-overwrite-each-other));
   v1 applies the rule below the input folder and warns about clashes;

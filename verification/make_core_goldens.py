@@ -135,7 +135,9 @@ def _fit_entry(fit: Any) -> Any:
 def e2e_golden() -> dict[str, Any]:
     """v1's full procedure on one literature spectrum (790 nm route)."""
     result = analyze_spectrum(
-        data_dir() / LIT / "Katherinne_Requejo_2018_Figure_6_Blue.csv", smoothing_params=[51, 3]
+        data_dir() / LIT / "Katherinne_Requejo_2018_Figure_6_Blue.csv",
+        smoothing_params=[51, 3],
+        paper_filters=False,
     )
     output = result.output
     full = output.fit_results["len_dia_correlation"][0]

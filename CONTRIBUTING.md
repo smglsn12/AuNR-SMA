@@ -33,8 +33,9 @@ uv run pytest verification        # paper-reproduction suite (verification/tests
   v0 manuscript code and the published results: golden values recorded from v0's notebooks, re-fits
   of stored spectra, Table S2, and the v0-vs-v1 equivalence harness. It reads the dataset (get it
   with `uv run scripts/download_data.py`, or point `AUNR_SMA_DATA` at a copy) and stops with an
-  error if the dataset is missing. It does not run automatically: start it locally, or on GitHub
-  with the manual **Verify v1 reproduction** workflow. See [docs/verification.md](docs/verification.md).
+  error if the dataset is missing. On GitHub, the **Verify v1 reproduction** workflow runs it when
+  a release lands in `main`, and it can also be started by hand. See
+  [docs/verification.md](docs/verification.md).
 
 A change that deliberately alters results, such as fixing a behavior listed in
 [docs/known_issues.md](docs/known_issues.md), is expected to make the reproduction suite fail. In that case,
@@ -90,6 +91,35 @@ Fill in the pull request template: say which verification checks ran, list any k
 change touches, and add a line to `CHANGELOG.md` under `[Unreleased]` (or apply the label
 `skip-changelog`). Labels such as `bug`, `enhancement` or `reproducibility` sort the pull request
 into the release notes.
+
+### Pull request titles
+
+Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+`type(optional-scope)!: description`, for example `feat(pipeline): apply the paper filters to new
+spectra` or `fix: keep the input order in run_batch`. The scope is lower case, and `!` marks a
+breaking change. The type is one of:
+
+| Type | Use for |
+|---|---|
+| `feat` | a new feature or a change in what the package does |
+| `fix` | a bug fix |
+| `docs` | documentation only |
+| `chore` | maintenance that changes no behavior, including the release pull request (`chore: release vX.Y.Z`) |
+| `refactor` | a code change that neither fixes a bug nor adds a feature |
+| `test` | tests only |
+| `ci` | GitHub Actions workflows |
+| `build` | packaging, dependencies and `uv.lock` |
+| `perf` | a change that makes the code faster |
+| `style` | formatting only |
+| `revert` | the reversal of an earlier change |
+
+The "PR title" workflow checks every pull request title and fails if it does not follow this form.
+The **Verify v1 reproduction** workflow downloads the 3.2 GB of the dataset the checks read and
+takes about an hour, so it does not run on pull requests: it runs when a release lands in `main`
+([docs/releasing.md](docs/releasing.md)). If it fails there, the commits of the release are checked
+one by one to find the change responsible and to decide whether the new result is intended
+(recorded as described below) or a bug. To check a change earlier, run `uv run pytest verification`
+locally or start the workflow by hand on your branch.
 
 ## The no-behavior-change policy
 

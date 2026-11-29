@@ -1,3 +1,7 @@
+<!-- Title: `type(optional-scope)!: description`, with type feat, fix, docs, chore, refactor, test,
+ci, build, perf, style or revert (CONTRIBUTING.md, "Pull request titles"). The release PR is
+`chore: release vX.Y.Z`. -->
+
 ## Summary
 
 <!-- What changes and why. Target `dev` unless this is a release PR (`dev` -> `main`). -->
