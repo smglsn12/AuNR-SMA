@@ -87,9 +87,20 @@ def test_ensure_retries_refused_files_and_rejects_corrupt_ones(
     drive["refuse_once"].add("A.csv")
     download.ensure(["A.csv"], root=tmp_path / "data")
     assert drive["calls"] == ["A.csv", "A.csv"] and drive["pauses"] == [60]
+    # A corrupted download never lands under its dataset name, even after three attempts.
     drive["corrupt"].add("C.csv")
-    with pytest.raises(RuntimeError, match=r"size mismatch: C\.csv"):
+    with pytest.raises(DownloadError, match=r"Failed to download: C\.csv"):
         download.ensure(["C.csv"], root=tmp_path / "data")
+    assert sorted(p.name for p in (tmp_path / "data").iterdir()) == ["A.csv"]
+
+
+def test_ensure_rejects_a_file_already_present_that_fails_its_checksum(
+    manifest: Path, drive: dict[str, Any], tmp_path: Path
+) -> None:
+    (tmp_path / "C.csv").write_bytes(b"x")  # right size, wrong content
+    with pytest.raises(RuntimeError, match=r"checksum mismatch: C\.csv"):
+        download.ensure(["C.csv"], root=tmp_path)
+    assert drive["calls"] == []  # the size matched, so nothing was downloaded
 
 
 def test_download_files_gives_up_after_three_attempts(
@@ -101,7 +112,7 @@ def test_download_files_gives_up_after_three_attempts(
     with pytest.raises(DownloadError, match=r"Failed to download: A\.csv"):
         download.download_files(tmp_path, ["A.csv"])
     assert drive["pauses"] == [60, 120]
-    with pytest.raises(DownloadError, match=r"Not in the Google Drive folder: D\.csv"):
+    with pytest.raises(ValueError, match=r"not in data_manifest\.csv: D\.csv"):
         download.download_files(tmp_path, ["D.csv"])
 
 

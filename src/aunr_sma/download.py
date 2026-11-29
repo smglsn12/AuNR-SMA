@@ -314,8 +314,11 @@ def download_files(root: Path, paths: Iterable[str]) -> None:
     """Download single files of the Google Drive folder into their folders under ``root``.
 
     The folder is listed first (file IDs only, about a minute, once per session), then
-    each file is fetched on its own. Files Google Drive refuses are fetched again after a
-    pause (:data:`RETRY_PAUSES_S`), up to three attempts in all.
+    each file is fetched on its own into a temporary file next to its target. A file
+    moves into place only once its size and SHA-256 match the manifest, so no
+    unverified file ever lands under a dataset name (results are unpickled from the
+    dataset). Files Google Drive refuses, or that arrive corrupted, are fetched again
+    after a pause (:data:`RETRY_PAUSES_S`), up to three attempts in all.
 
     Parameters
     ----------
@@ -326,6 +329,8 @@ def download_files(root: Path, paths: Iterable[str]) -> None:
 
     Raises
     ------
+    ValueError
+        If a path is not in the manifest.
     gdown.exceptions.DownloadError
         If a path is not in the Drive folder, or files are still missing after the last
         attempt.
@@ -338,6 +343,10 @@ def download_files(root: Path, paths: Iterable[str]) -> None:
     """
     root.mkdir(parents=True, exist_ok=True)
     todo = list(paths)
+    rows = read_manifest()
+    not_listed = [path for path in todo if path not in rows]
+    if not_listed:
+        raise ValueError(f"not in {_MANIFEST}: " + ", ".join(not_listed))
     ids = _drive_ids()
     unknown = [path for path in todo if path not in ids]
     if unknown:
@@ -348,12 +357,24 @@ def download_files(root: Path, paths: Iterable[str]) -> None:
         for path in todo:
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
+            partial = target.with_name(f".{target.name}.download")
             try:
                 # retries= covers dropped connections; a refused file raises at once.
-                gdown.download(id=ids[path], output=str(target), quiet=True, resume=True, retries=2)
+                gdown.download(
+                    id=ids[path], output=str(partial), quiet=True, resume=True, retries=2
+                )
             except DownloadError as error:
                 print(f"  failed: {path} ({error})")
                 failed.append(path)
+                continue
+            if partial.stat().st_size != int(rows[path]["size_bytes"]) or (
+                _sha256(partial) != rows[path]["sha256"]
+            ):
+                print(f"  failed: {path} (does not match the manifest)")
+                partial.unlink()
+                failed.append(path)
+                continue
+            partial.replace(target)  # atomic: the dataset name only ever holds a verified file
         if not failed:
             return
         print(f"Download attempt {attempt} of {attempts}: {len(failed)} file(s) failed.")
@@ -368,8 +389,9 @@ def download_files(root: Path, paths: Iterable[str]) -> None:
 def ensure(patterns: Iterable[str], root: str | os.PathLike[str] | None = None) -> Path:
     """Make sure the dataset files matching ``patterns`` are present, downloading any missing.
 
-    Files already present with the right size are left alone; new files are checked
-    against the manifest (size and SHA-256). Folders are created as needed.
+    Missing files are downloaded (see :func:`download_files`), and every selected file,
+    new or already present, is then checked against the manifest (size and SHA-256), so
+    the files it returns are exactly the published ones. Folders are created as needed.
 
     Parameters
     ----------
@@ -388,7 +410,7 @@ def ensure(patterns: Iterable[str], root: str | os.PathLike[str] | None = None) 
     ValueError
         If a pattern matches no dataset file.
     RuntimeError
-        If a downloaded file does not match the manifest.
+        If a file already present does not match the manifest (delete it and run again).
 
     Examples
     --------
@@ -401,20 +423,19 @@ def ensure(patterns: Iterable[str], root: str | os.PathLike[str] | None = None) 
     rows = read_manifest()
     paths = select(patterns)
     todo = missing_files(root, paths)
-    if not todo:
-        print(f"All {len(paths)} file(s) present.")
-        return root
-    size_mb = sum(int(rows[path]["size_bytes"]) for path in todo) / 1e6
-    print(
-        f"Downloading {len(todo)} of {len(paths)} file(s), {size_mb:,.0f} MB, from the AuNR-SMA "
-        "Google Drive folder (only the first time) ..."
-    )
-    download_files(root, todo)
-    problems = verify(root, todo)
+    if todo:
+        size_mb = sum(int(rows[path]["size_bytes"]) for path in todo) / 1e6
+        print(
+            f"Downloading {len(todo)} of {len(paths)} file(s), {size_mb:,.0f} MB, from the "
+            "AuNR-SMA Google Drive folder (only the first time) ..."
+        )
+        download_files(root, todo)
+    # Files from earlier runs are checked as well: only verified files are handed on.
+    problems = verify(root, paths)
     if problems:
         raise RuntimeError(
-            "Downloaded files do not match the manifest; delete them and run again:\n"
+            "Dataset files do not match the manifest; delete them and run again:\n"
             + "\n".join(problems)
         )
-    print(f"Done: all {len(paths)} file(s) present.")
+    print(f"All {len(paths)} file(s) present and verified.")
     return root
