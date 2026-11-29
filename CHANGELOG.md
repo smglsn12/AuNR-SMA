@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Behavior that affects
 published results is never changed silently: it is preserved and listed in
-[KNOWN_ISSUES.md](KNOWN_ISSUES.md). Entries become the release notes on GitHub, so links in
+[docs/known_issues.md](docs/known_issues.md). Entries become the release notes on GitHub, so links in
 them are absolute.
 
 ## [Unreleased]
@@ -44,7 +44,7 @@ except SI Fig. S5, which draws other samples (see Changed).
   [verification](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/verification.md),
   [migration from v0](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/migration_from_v0.md),
   [releasing](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/releasing.md) and
-  [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md), which documents
+  [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md), which documents
   98 issues of v0 (bugs, quirks, paper/code differences and provenance gaps).
 - Locked environment managed with uv (`uv.lock`); CI (lint, unit tests on Python 3.12–3.14, build)
   and a release workflow; MIT license and citation metadata.
@@ -58,11 +58,11 @@ except SI Fig. S5, which draws other samples (see Changed).
   code no longer draws, shows or writes files as a side effect.
 - Inputs that crashed v0 on paths no paper result takes now raise clear errors.
 - Spectrum CSVs are parsed with pandas' current float parser; values can differ from the stored
-  inputs by 1 ulp (KI-092 in KNOWN_ISSUES.md). The published figures use the stored results.
+  inputs by 1 ulp (KI-092 in docs/known_issues.md). The published figures use the stored results.
 - SI Fig. S5 compares two manual syntheses of one recipe, made with a fresh and with a 7-day-old
   NaBH4 stock in diglyme (samples 020420b and 021120c), instead of the published robot wells, whose
   records give different synthesis conditions (KI-097 in
-  [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md)). It reads the
+  [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md)). It reads the
   dataset folder `Lab_Experiments_And_Visualization/`, now part of `data_manifest.csv`.
 
 ### Removed
@@ -75,7 +75,7 @@ except SI Fig. S5, which draws other samples (see Changed).
 
 - None. Known v0 bugs are preserved so that results match the paper (SI Fig. S5 is the one change,
   see above); they are listed in
-  [KNOWN_ISSUES.md](https://github.com/smglsn12/AuNR-SMA/blob/main/KNOWN_ISSUES.md).
+  [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md).
 
 ## [0.0.0] - 2024-12-17
 

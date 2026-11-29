@@ -371,7 +371,7 @@ def _overlap_histogram(table: pd.DataFrame) -> OverlapHistogram:
     return OverlapHistogram(summary, counts, edges)
 
 
-#: Fig 2i variants (A6-05, KNOWN_ISSUES KI-027).
+#: Fig 2i variants (A6-05, known issue KI-027).
 FIG2I_VARIANTS: tuple[str, ...] = ("published", "validation_set")
 
 
@@ -383,7 +383,7 @@ def fig2i_overlaps(
 ) -> OverlapHistogram:
     """Fig 2i: histogram of the paper's overlap over the validation set.
 
-    Two versions exist (A6-05, KNOWN_ISSUES KI-027):
+    Two versions exist (A6-05, known issue KI-027):
 
     * ``'published'`` (default): the 42 scored members of ``790_nm_on.joblib``
       (flowchart cells 9/10; n = 42, mean 0.30387). The **published** bar heights
@@ -501,7 +501,7 @@ def fig3_unlabeled_histograms(
     table (A5-12), parsed with v0's SD truncation (A5-01) by default; failed fits
     are skipped. 64 spectra.
 
-    The stored fits already embody KNOWN_ISSUES KI-007: v0 derived sample names
+    The stored fits already embody known issue KI-007: v0 derived sample names
     by cutting the whole input path at its first ``'.'``, so the 501 literature
     inputs mapped to 304 names and same-named results overwrote each other on
     disk. Nine of the 64 values come from such collided names; the other

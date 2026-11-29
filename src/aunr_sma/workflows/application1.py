@@ -17,7 +17,7 @@ Provenance of the stored fits (checked against the dataset):
   bit, and that file equals :func:`aunr_sma.workflows.plates.unlabeled_ht_run` (1300 nm
   window) rounded to 9 decimals (the CSVs were re-saved by a spreadsheet program).
 - All 44 store ``smoothing_parameters == [13, 3]`` (the v0 class default), not the
-  ``[5, 3]`` of v0 cell 10 nor the SI's value (KNOWN_ISSUES KI-049/KI-064).
+  ``[5, 3]`` of v0 cell 10 nor the SI's value (known issue KI-049/KI-064).
 
 v0 behaviour kept on purpose (all logged in the audit):
 

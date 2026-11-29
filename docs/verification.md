@@ -28,7 +28,7 @@ the spread v0 itself shows across platforms. Bit-identity is required only where
   file): CPython 3.7.9, numpy 1.21.5, pandas 1.3.5, scipy 1.7.3, numba 0.53.1, scikit-learn 1.0.2,
   joblib 1.1.0, matplotlib 3.5.1. The v0 notebooks printed the same numpy, pandas, numba, matplotlib
   and joblib versions on Windows; their scipy and scikit-learn versions were not recorded
-  ([KI-072](../KNOWN_ISSUES.md#ki-072--software-environment-of-the-published-runs)).
+  ([KI-072](known_issues.md#ki-072--software-environment-of-the-published-runs)).
 - **Dataset:** the complete Google Drive folder (1,745 files, 4.34 GB), checked against the SHA-256
   manifest `data_manifest.csv`.
 
@@ -52,17 +52,17 @@ v1 recomputed the following from the stored result files and matched v0's record
 - **Fig 2:** the 41-sample selection (12 incomplete, 4 too close to the threshold, 10 too thin), all
   R²/MAE pairs, the 41 truths and predictions, and Fig 2i both as the 41-sample set (mean overlap
   0.3023) and as published (n = 42,
-  [KI-027](../KNOWN_ISSUES.md#ki-027--fig-2i-shows-42-overlaps-the-validation-set-has-41)).
+  [KI-027](known_issues.md#ki-027--fig-2i-shows-42-overlaps-the-validation-set-has-41)).
 - **Fig 3:** for Fig 3a–d, the stored and recomputed prediction tables (all 866 numeric columns), the
   42 plotted points and identical triangulation inputs; for Fig 3i–l, the 97 objects passed and the
   64 plotted values.
 - **Fig 4j–l and SI S1–S3:** all bar values and overlaps (e.g. Long Rod 0.6009887948970287).
 - **TEM truths** for all 92 stored results with TEM data, and the **high-throughput plate
   processing**, which equals the stored CSVs to their 9 saved decimals
-  ([KI-064](../KNOWN_ISSUES.md#ki-064--fig-3ad-inputs-an-unrecorded-fitting-run-and-a-pickled-table)).
+  ([KI-064](known_issues.md#ki-064--fig-3ad-inputs-an-unrecorded-fitting-run-and-a-pickled-table)).
 - **SI S6 and S9** (the S6 processing equals the stored `Nirvana_data_processed.csv` bit for bit).
   SI S5 is not compared, because v1 draws it from other samples than v0
-  ([KI-097](../KNOWN_ISSUES.md#ki-097--si-s5-compares-two-different-recorded-synthesis-conditions-likely-a-robot-glitch)).
+  ([KI-097](known_issues.md#ki-097--si-s5-compares-two-different-recorded-synthesis-conditions-likely-a-robot-glitch)).
 
 The golden values are committed with the tests in `verification/tests/`, each with a note of the
 notebook cell or run it came from.
@@ -103,7 +103,7 @@ The four misses:
   paper-era environment.
 - `Zhang_2021_Figure_S2_Red` (red cutoff, 3.6 %): lands in a neighboring local minimum one
   diameter-grid step away
-  ([KI-096](../KNOWN_ISSUES.md#ki-096--narrow-diameter-spreads-give-several-chi-square-minima-one-grid-step-apart)).
+  ([KI-096](known_issues.md#ki-096--narrow-diameter-spreads-give-several-chi-square-minima-one-grid-step-apart)).
 - `Chang_2018_Figure_3_Green` (red cutoff, 1.1e-3): a near-tie between start points (χ² within
   3.4e-6).
 - Application 1 well F5 (15 %): lands in a neighboring, shallower minimum (χ²red 3.481 against
@@ -116,14 +116,14 @@ targets instead of re-smoothing (`run_t3.py --stored-target`) makes three of the
 the three red-cutoff fits is in the Fig 4k bar. F5 is the only miss that reaches a published figure:
 a re-fit can move its Fig 3a–b length mean from 33.9 to 39.1 nm (one contour band in a narrow
 wedge), with v0 as well as with v1
-([KI-019](../KNOWN_ISSUES.md#ki-019--last-digit-dependence-on-summation-order-and-library-versions)).
+([KI-019](known_issues.md#ki-019--last-digit-dependence-on-summation-order-and-library-versions)).
 The published figures are drawn from the stored results, so they do not change.
 
 ## T4: Application 2 (Table S2 and Fig 3e–h)
 
 v0 seeded neither the row shuffle nor the random forests and gradient boosting
-([KI-039](../KNOWN_ISSUES.md#ki-039--table-s2-unseeded-shuffle-and-unseeded-tree-ensembles),
-[KI-040](../KNOWN_ISSUES.md#ki-040--fig-3eh-the-seed-set-in-the-notebook-does-not-seed-the-shuffle)).
+([KI-039](known_issues.md#ki-039--table-s2-unseeded-shuffle-and-unseeded-tree-ensembles),
+[KI-040](known_issues.md#ki-040--fig-3eh-the-seed-set-in-the-notebook-does-not-seed-the-shuffle)).
 
 - **Row order:** recovered from the training data inside the fitted estimators in
   `ML_models.joblib` (read in the paper-era environment); v1's dataset in that order equals the
@@ -152,12 +152,12 @@ v0 seeded neither the row shuffle nor the random forests and gradient boosting
   preprocessing on all 1,834 inputs.
 - **CSV parsing.** pandas 3 reads the CSVs up to 1 ulp differently from the stored inputs; a fit from
   the CSV differs from one from the stored arrays by about 3e-8
-  ([KI-092](../KNOWN_ISSUES.md#ki-092--current-pandas-parses-the-spectrum-csvs-1-ulp-differently)).
+  ([KI-092](known_issues.md#ki-092--current-pandas-parses-the-spectrum-csvs-1-ulp-differently)).
 - **Runs that cannot be regenerated.** The edge-cutoff fits for 700–780 nm, the PAPER FILES run and
   `790_nm_on.joblib` have no generating code; v1 reproduces the figures from the stored files (T1),
-  not the fits behind them ([KI-060](../KNOWN_ISSUES.md#ki-060--fig-2-validation-results-paper-files-unrecorded-run-hand-curated)–[KI-063](../KNOWN_ISSUES.md#ki-063--fig-4k-red-cutoff-inputs-generator-never-called-folder-edited)).
+  not the fits behind them ([KI-060](known_issues.md#ki-060--fig-2-validation-results-paper-files-unrecorded-run-hand-curated)–[KI-063](known_issues.md#ki-063--fig-4k-red-cutoff-inputs-generator-never-called-folder-edited)).
 - **Figures without code or data**
-  ([KI-071](../KNOWN_ISSUES.md#ki-071--figures-that-cannot-be-regenerated-from-the-repository)).
+  ([KI-071](known_issues.md#ki-071--figures-that-cannot-be-regenerated-from-the-repository)).
   Fig 1b and the dotted curves of Fig 1d are redrawn approximately (`DF_Full_1_20_2021.joblib` is
   missing). SI S2 rows 1–2 (identified as `B3_Post_Clean` and `A12_Post_Clean`), S4, S7 and S8 are
   rebuilt: S7 as a three-case analysis whose panel is the TEM-informed case, S8 from our SCUFF-EM
@@ -184,9 +184,9 @@ The repository separates two kinds of tests. **`tests/`** holds unit tests on sm
 inputs; CI runs them on every push. **`verification/`** is the reproduction suite (the golden tests
 of T1 and T4, fast T2/T3 regressions, and the T2 and T3 harnesses). It is a one-off proof that
 v1.0.0 reproduces v0 and the paper, including the logged bugs, so a later version that deliberately
-changes results, for example by fixing a bug in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md), is expected
+changes results, for example by fixing a bug in [known_issues.md](known_issues.md), is expected
 to make it fail; such a change must be recorded in [CHANGELOG.md](../CHANGELOG.md) and
-KNOWN_ISSUES.md together with the golden values it changes.
+known_issues.md together with the golden values it changes.
 
 ```bash
 uv run pytest                     # unit tests (what CI runs on every push)

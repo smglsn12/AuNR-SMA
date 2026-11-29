@@ -55,7 +55,7 @@ not return to baseline on the red edge are fitted with a **650 nm** blue edge in
 (`aunr_sma.config.CONSTRAINED_BLUE_EDGE_NM`); their result files end in `650_nm_on.joblib`. In v0,
 the 795 nm gate is applied after fitting (fits are generated for peaks at 790 nm or above), and the
 figures differ: some compare with `>`, some with `>=`, and the Fig 3a–d path applies no 795 nm gate
-(A5-03). v1 reproduces this; [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) lists the details.
+(A5-03). v1 reproduces this; [known_issues.md](known_issues.md) lists the details.
 
 ## Contents
 
@@ -137,7 +137,7 @@ the download script's verification ignores files that are not in the manifest.
 
 Several stored folders were curated by hand, or produced by code that is not in the repository.
 Figures drawn from them can be checked against the stored files, but not regenerated end to end from
-the raw spectra. IDs in brackets are issue IDs from [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+the raw spectra. IDs in brackets are issue IDs from [known_issues.md](known_issues.md).
 
 - **`PAPER FILES 790 nm on processed/`** holds renamed copies of fit results, sorted by hand; no
   cell creates the folder, and the run that generated the fits is not recorded (A3-36, A5-08). Its

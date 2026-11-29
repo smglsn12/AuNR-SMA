@@ -11,7 +11,7 @@ Fig 1d          :func:`plot_prediction_vs_sample`           Figure 1 nb cell 12
 
 **Approximate panels (1b and the dotted curves of 1d).** v0 drew them from the
 single-particle table ``AuNR Simulations/DF_Full_1_20_2021.joblib``, which is not
-in the dataset (KNOWN_ISSUES KI-067). They are redrawn from the simulated profiles
+in the dataset (known issue KI-067). They are redrawn from the simulated profiles
 (:func:`aunr_sma.io.profiles.load_profiles`, 1 nm grids) at the closest sizes,
 chosen by matching the longitudinal peak wavelength of each profile to the peak
 read off the v0 notebook PNGs (about 4 nm per pixel).

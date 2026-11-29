@@ -13,7 +13,7 @@ Data: :func:`aunr_sma.workflows.application1.fig3_contour_data`,
 :func:`aunr_sma.workflows.application2.fig3eh_data` and
 :func:`aunr_sma.analysis.figure_data.fig3_unlabeled_histograms`. The column
 headers ("Application #1" ...), the shared legend of e-h and the restyled axis
-labels of e-h and i-l were added after export (KNOWN_ISSUES KI-070); the
+labels of e-h and i-l were added after export (known issue KI-070); the
 functions draw what v0's code drew, and :func:`style_ml_parity_as_published` and
 :func:`style_unlabeled_histogram_as_published` restyle a Fig 3e-h or 3i-l panel like the
 published one.

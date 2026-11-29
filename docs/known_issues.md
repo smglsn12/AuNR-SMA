@@ -27,7 +27,7 @@ that cannot be regenerated from the repository are rebuilt as described in KI-07
   WP-ANALYSIS-…, WP-WORKFLOWS-…, WP-VERIFY-…) merged into the entry; the appendix maps every ID to its entry.
 - **Evidence.** Numbers name their source: an audit ("A5"), the reference re-run (v0, unmodified, in a recreated
   paper-era environment with Python 3.7, NumPy 1.21.5, pandas 1.3.5, SciPy 1.7.3 and scikit-learn 1.0.2), or a
-  verification tier (T1–T4, [docs/verification.md](docs/verification.md)). Claims that could not be checked are marked
+  verification tier (T1–T4, [docs/verification.md](verification.md)). Claims that could not be checked are marked
   **unverified**.
 
 Short names used below:
@@ -424,7 +424,7 @@ Terms:
   between SciPy, BLAS and platform versions, into different optimization paths. The SciPy version of the published
   runs was not recorded (KI-072).
 - **Effect on published results:** Re-fits cannot be bit-identical across environments. On the current stack 4 of 241
-  re-fits moved by more than 1e-3 (T3 in [docs/verification.md](docs/verification.md)), because of the platform, not
+  re-fits moved by more than 1e-3 (T3 in [docs/verification.md](verification.md)), because of the platform, not
   the port; only one, Application 1 well F5, reaches a published figure (Fig 3a–b; KI-096). The published figures use
   the stored results.
 - **v1 status:** `preserved` (loops and operation order kept; v1 is checked bit-for-bit against v0 run in the same
@@ -653,7 +653,7 @@ Terms:
 - **v1 status:** `preserved` for Elastic Net, Bayesian Ridge, Kernel Ridge, SVR, K-neighbors and the Gaussian process:
   with the recovered row order (`aunr_sma.workflows.application2.TABLE_S2_ROW_ORDER`) v1 reproduces the stored
   per-split CV scores (relative differences 1.2e-16 to 1.7e-3) and the published entries to 0.1 % (T4 in
-  [docs/verification.md](docs/verification.md)); `not-reproducible` bit-for-bit for Random Forest and Gradient
+  [docs/verification.md](verification.md)); `not-reproducible` bit-for-bit for Random Forest and Gradient
   Boosting (reproduced statistically with fixed seeds).
 - **Audit refs:** A7-01, A7-05, A7-13, WP-WORKFLOWS-05
 
@@ -1182,7 +1182,7 @@ None of these changes a published number. Unless the entry says otherwise, v1 fi
 | `GaussianProcessRegressor()` (App2-code 7) | default kernel now optimized: every score changes | v0's fixed `C(1) * RBF(1)` |
 | `pd.merge`, non-unique index (HT-raw 23) | pandas ≥ 2 no longer sorts the rows by well | explicit stable sort |
 
-v1 matches the stored values in the last two cases (T4 and T1 in [docs/verification.md](docs/verification.md)).
+v1 matches the stored values in the last two cases (T4 and T1 in [docs/verification.md](verification.md)).
 pandas' pre-1.3 float parser, used for the stored inputs, has no replacement in pandas 3 (KI-092).
 
 - **v1 status:** `fixed-no-result-change`.
@@ -1265,7 +1265,7 @@ bugs are listed for completeness; none affects a published result.
 ## 6. Found while building v1
 
 These were found while building v1 and checking it against v0 (build findings WP-CORE-…, WP-ANALYSIS-…, WP-WORKFLOWS-…
-and WP-VERIFY-…; the checks are described in [docs/verification.md](docs/verification.md)). Findings that extend an
+and WP-VERIFY-…; the checks are described in [docs/verification.md](verification.md)). Findings that extend an
 earlier entry were merged into it instead (KI-007, KI-017, KI-019, KI-023, KI-024, KI-025, KI-027, KI-039, KI-052,
 KI-064, KI-078, KI-083); the appendix maps every build finding to its entry.
 

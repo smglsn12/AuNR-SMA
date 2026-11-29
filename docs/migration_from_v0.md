@@ -7,7 +7,7 @@ went in the v1 package `aunr_sma`, what was dropped, which v0 behavior v1 keeps 
 what changed because of the current software stack. Most v1 docstrings name their v0 source
 (search them for "v0:").
 
-Notebook abbreviations are those of [KNOWN_ISSUES.md](../KNOWN_ISSUES.md): **Main** =
+Notebook abbreviations are those of [known_issues.md](known_issues.md): **Main** =
 `AuNR_SMA_Use_and_analysis.ipynb`, **Fig1** = `Figure 1 and overlap examples.ipynb`, **Edge** =
 `Edge_cutoff_threshold_selection.ipynb`, **Flow** = `flowchart_overlap_bar_plots.ipynb`,
 **App2-code** / **App2-fig** = `Application_2_code.ipynb` / `Application_2_Fig.ipynb`, **NaBH4-1** /
@@ -57,7 +57,7 @@ or `None`). Saved files keep v0's names.
 |---|---|
 | `calculate_spectrum` (numba) | `aunr_sma.core.kernels.calculate_spectrum` (same loops, `@njit`) |
 | `compute_ar_dist` (numba) | `aunr_sma.core.kernels.compute_ar_dist` |
-| `ar_matrix_correction`, `gaussian`, `multivariate_skewnorm` | removed ([KI-089](../KNOWN_ISSUES.md#ki-089--unused-helpers-and-options-in-absorption_decon)) |
+| `ar_matrix_correction`, `gaussian`, `multivariate_skewnorm` | removed ([KI-089](known_issues.md#ki-089--unused-helpers-and-options-in-absorption_decon)) |
 
 ### `Absorption_decon` → `aunr_sma.AbsorptionDeconvolution`
 
@@ -114,7 +114,7 @@ output = decon.fit_frontend(
 | `fit_frontend` (`fit_type != 'all'`) | `AbsorptionDeconvolution.fit_frontend` |
 | `calc_size_distributions_from_population` | `aunr_sma.core.population.size_distributions` (and `aspect_ratio_matrix`) |
 | `sim` (computation) | `AbsorptionDeconvolution.simulate` → `Simulation`; the figures it drew are in `aunr_sma.plotting` |
-| the other 21 fit variants, `fit_bootstrap`, sphere and AR-matrix helpers, `set_baseline` | removed ([KI-088](../KNOWN_ISSUES.md#ki-088--unused-fit-variants-and-full_fit-branches), [KI-089](../KNOWN_ISSUES.md#ki-089--unused-helpers-and-options-in-absorption_decon)) |
+| the other 21 fit variants, `fit_bootstrap`, sphere and AR-matrix helpers, `set_baseline` | removed ([KI-088](known_issues.md#ki-088--unused-fit-variants-and-full_fit-branches), [KI-089](known_issues.md#ki-089--unused-helpers-and-options-in-absorption_decon)) |
 
 `fit_results`, `x0`, `fits`, `bad_fits`, `best_fit`, `bounds`, `population_matrix`,
 `reduced_chi` and the `normal_*_distribution` attributes keep v0's names and contents.
@@ -135,11 +135,11 @@ because the module `AuNR_Automated_Analysis` no longer exists.
 | `calculate_overlap` (TEM histogram) | `aunr_sma.analysis.overlap.overlap_with_tem_histogram`; `true_pop_matrix`: `tem_population_matrix` |
 | `tabulate_results` | no single function: the truth it wrote into its header is `aunr_sma.analysis.validation.table_header_truth` (rounding: `aunr_sma.io.tem.truth_statistics`), the prediction text is `prediction_summary`, the overlap is above; v1 does not write `output_table` |
 | `plot_distributions`, `plot_all_distributions` | `aunr_sma.analysis.figure_data.fig2_size_distributions` plus `aunr_sma.plotting` |
-| `compare_to_true_vals`, `show_best_fits`, `get_true_vals`, `generate_true_predicted_distributions`, `plot_true_distributions`, `compare_distributions_to_tem` | removed ([KI-090](../KNOWN_ISSUES.md#ki-090--unused-parts-of-deconvolution_output-tem_sizes-and-input_object)) |
+| `compare_to_true_vals`, `show_best_fits`, `get_true_vals`, `generate_true_predicted_distributions`, `plot_true_distributions`, `compare_distributions_to_tem` | removed ([KI-090](known_issues.md#ki-090--unused-parts-of-deconvolution_output-tem_sizes-and-input_object)) |
 
 ### `TEM_sizes`
 
-Removed ([KI-090](../KNOWN_ISSUES.md#ki-090--unused-parts-of-deconvolution_output-tem_sizes-and-input_object)): no
+Removed ([KI-090](known_issues.md#ki-090--unused-parts-of-deconvolution_output-tem_sizes-and-input_object)): no
 paper path used it. `aunr_sma.io.tem.TEMSizes` is a new container for per-particle sizes, not a
 port.
 
@@ -147,7 +147,7 @@ port.
 
 | v0 | v1 |
 |---|---|
-| `Input_Object` | removed ([KI-090](../KNOWN_ISSUES.md#ki-090--unused-parts-of-deconvolution_output-tem_sizes-and-input_object)) |
+| `Input_Object` | removed ([KI-090](known_issues.md#ki-090--unused-parts-of-deconvolution_output-tem_sizes-and-input_object)) |
 | `test_spectra_fit` (building a validation set) | `aunr_sma.analysis.validation`: `load_samples`, `select_samples` (the notebooks' post-hoc filters), `validation_table` |
 | stored `test_spectra_fit` objects (`790_nm_on.joblib`, the edge-cutoff aggregates) | load as `aunr_sma.legacy.LegacyTestSpectraFit`; `aunr_sma.analysis.validation.samples_from_aggregate` |
 | `test_spectra_fit.r_squared` | `aunr_sma.analysis.validation.v0_parity_statistics` (as printed), `parity_statistics`, `parity_points`; Fig 2e–h: `figure_data.fig2_parity` |
@@ -185,72 +185,72 @@ and `aunr_sma.plotting`.
 
 v1 ports only the code that a paper figure, table or stored result depends on. Everything else
 stays available in [tag v0.0.0](https://github.com/smglsn12/AuNR-SMA/tree/v0.0.0) and is listed,
-with evidence that no paper path reaches it, in [KNOWN_ISSUES.md §5](../KNOWN_ISSUES.md#5-dead-code-removed-in-v1):
+with evidence that no paper path reaches it, in [known_issues.md §5](known_issues.md#5-dead-code-removed-in-v1):
 
 - 21 of the 23 fit variants of `Absorption_decon`, `fit_bootstrap`, and the sphere, AR-matrix and
-  skew-normal code ([KI-088](../KNOWN_ISSUES.md#ki-088--unused-fit-variants-and-full_fit-branches));
+  skew-normal code ([KI-088](known_issues.md#ki-088--unused-fit-variants-and-full_fit-branches));
 - unused helpers, options and attributes of `Absorption_decon`, including three of the four
-  profile files it loaded ([KI-089](../KNOWN_ISSUES.md#ki-089--unused-helpers-and-options-in-absorption_decon));
+  profile files it loaded ([KI-089](known_issues.md#ki-089--unused-helpers-and-options-in-absorption_decon));
 - the unused methods of `Deconvolution_Output`, and the classes `TEM_sizes` and `Input_Object`
-  ([KI-090](../KNOWN_ISSUES.md#ki-090--unused-parts-of-deconvolution_output-tem_sizes-and-input_object));
+  ([KI-090](known_issues.md#ki-090--unused-parts-of-deconvolution_output-tem_sizes-and-input_object));
 - notebook cells and helper functions whose output reaches no paper item
-  ([KI-091](../KNOWN_ISSUES.md#ki-091--dead-notebook-cells-and-helpers)).
+  ([KI-091](known_issues.md#ki-091--dead-notebook-cells-and-helpers)).
 
 Also gone, without changing any number: plots and files produced as side effects of library
 calls, writes into the working directory, global matplotlib settings, and hard-coded data paths
-([KI-074](../KNOWN_ISSUES.md#ki-074--hard-coded-windows-paths) to
-[KI-076](../KNOWN_ISSUES.md#ki-076--plotting-side-effects-in-library-code)). Inputs that crashed
+([KI-074](known_issues.md#ki-074--hard-coded-windows-paths) to
+[KI-076](known_issues.md#ki-076--plotting-side-effects-in-library-code)). Inputs that crashed
 v0 on paths the paper never takes now raise a clear error instead
-([KI-078](../KNOWN_ISSUES.md#ki-078--constructor-inputs-that-crash-or-misbehave),
-[KI-094](../KNOWN_ISSUES.md#ki-094--run_fit_on_all-without-an-output-folder-fails-after-fitting)).
+([KI-078](known_issues.md#ki-078--constructor-inputs-that-crash-or-misbehave),
+[KI-094](known_issues.md#ki-094--run_fit_on_all-without-an-output-folder-fails-after-fitting)).
 
 ## Behavior v1 keeps on purpose
 
 v1 reproduces every v0 behavior that shapes a published number, including bugs; they are logged
-in [KNOWN_ISSUES.md §1](../KNOWN_ISSUES.md#1-behaviours-that-shape-published-results-preserved-in-v1),
+in [known_issues.md §1](known_issues.md#1-behaviours-that-shape-published-results-preserved-in-v1),
 not fixed. The ones a v0 user is most likely to meet:
 
 - the 795 nm peak gate is applied after fitting, with `>=` or `>` depending on the figure, while
-  fitting skips only peaks below 790 nm ([KI-001](../KNOWN_ISSUES.md#ki-001--the-795-nm-peak-gate-is-applied-after-fitting-differently-per-figure));
+  fitting skips only peaks below 790 nm ([KI-001](known_issues.md#ki-001--the-795-nm-peak-gate-is-applied-after-fitting-differently-per-figure));
   v1 exposes the threshold and its inclusivity as parameters (`aunr_sma.config.PEAK_THRESHOLD_NM`,
   `aunr_sma.analysis.validation.SelectionFilters`);
 - sample names end at the first "." in the path, so results can overwrite each other
-  ([KI-007](../KNOWN_ISSUES.md#ki-007--sample-names-stop-at-the-first--in-the-path-results-overwrite-each-other));
+  ([KI-007](known_issues.md#ki-007--sample-names-stop-at-the-first--in-the-path-results-overwrite-each-other));
   v1 applies the rule below the input folder and warns about clashes;
 - reported statistics come from the last model evaluation, and the best start point is an
-  arg-min over near-tied χ² ([KI-010](../KNOWN_ISSUES.md#ki-010--reported-statistics-come-from-the-last-model-evaluation-not-the-optimum),
-  [KI-011](../KNOWN_ISSUES.md#ki-011--the-best-restart-is-an-arg-min-over-χ-values-that-are-often-tied));
+  arg-min over near-tied χ² ([KI-010](known_issues.md#ki-010--reported-statistics-come-from-the-last-model-evaluation-not-the-optimum),
+  [KI-011](known_issues.md#ki-011--the-best-restart-is-an-arg-min-over-χ-values-that-are-often-tied));
 - the stability test and its behavior when every start point fails
-  ([KI-016](../KNOWN_ISSUES.md#ki-016--one-stable-fit-mean-lengths-within-1-nm-of-a-moving-reference),
-  [KI-017](../KNOWN_ISSUES.md#ki-017--when-every-restart-fails-the-stability-test-runs-on-the-failed-restarts));
+  ([KI-016](known_issues.md#ki-016--one-stable-fit-mean-lengths-within-1-nm-of-a-moving-reference),
+  [KI-017](known_issues.md#ki-017--when-every-restart-fails-the-stability-test-runs-on-the-failed-restarts));
 - result objects keep v0's positional field mix-up and list layouts with sentinel strings
-  ([KI-020](../KNOWN_ISSUES.md#ki-020--result-objects-store-some-fields-under-the-wrong-names),
-  [KI-021](../KNOWN_ISSUES.md#ki-021--fit-results-are-positional-lists-with-sentinel-strings));
+  ([KI-020](known_issues.md#ki-020--result-objects-store-some-fields-under-the-wrong-names),
+  [KI-021](known_issues.md#ki-021--fit-results-are-positional-lists-with-sentinel-strings));
 - truths rounded to 0.1 nm with NumPy rounding, and the paper's overlap metric with its quirks
-  ([KI-023](../KNOWN_ISSUES.md#ki-023--details-of-the-papers-overlap-metric),
-  [KI-024](../KNOWN_ISSUES.md#ki-024--tem-truths-are-rounded-to-01-nm-by-numpy-via-a-text-round-trip));
+  ([KI-023](known_issues.md#ki-023--details-of-the-papers-overlap-metric),
+  [KI-024](known_issues.md#ki-024--tem-truths-are-rounded-to-01-nm-by-numpy-via-a-text-round-trip));
 - figure-specific quirks such as the truncated SDs of Fig 3j and the variable-cut-off subset of
-  Fig 4j ([KI-033](../KNOWN_ISSUES.md#ki-033--fig-3j-standard-deviations-of-10-nm-or-more-lose-their-decimals),
-  [KI-036](../KNOWN_ISSUES.md#ki-036--fig-4j-bars-use-only-the-variable-cutoff-790-nm-procedure-spectra)).
+  Fig 4j ([KI-033](known_issues.md#ki-033--fig-3j-standard-deviations-of-10-nm-or-more-lose-their-decimals),
+  [KI-036](known_issues.md#ki-036--fig-4j-bars-use-only-the-variable-cutoff-790-nm-procedure-spectra)).
 
 Where v0 relied on chance (the unseeded Application 2 shuffle and tree ensembles), v1 makes the row
 order and the seeds explicit arguments; the defaults are the recovered Table S2 order and the
-published Fig 3e–h test split ([KI-039](../KNOWN_ISSUES.md#ki-039--table-s2-unseeded-shuffle-and-unseeded-tree-ensembles),
-[KI-040](../KNOWN_ISSUES.md#ki-040--fig-3eh-the-seed-set-in-the-notebook-does-not-seed-the-shuffle)).
+published Fig 3e–h test split ([KI-039](known_issues.md#ki-039--table-s2-unseeded-shuffle-and-unseeded-tree-ensembles),
+[KI-040](known_issues.md#ki-040--fig-3eh-the-seed-set-in-the-notebook-does-not-seed-the-shuffle)).
 
 ## Changes forced by the current stack
 
 v0 ran on Python 3.7 with numpy 1.21, pandas 1.3, scipy ≤ 1.7, numba 0.53, matplotlib 3.5 and
-scikit-learn 1.0 ([KI-072](../KNOWN_ISSUES.md#ki-072--software-environment-of-the-published-runs)).
+scikit-learn 1.0 ([KI-072](known_issues.md#ki-072--software-environment-of-the-published-runs)).
 v1 requires Python ≥ 3.12 and locks numpy 2.5, pandas 3.1, scipy 1.18, numba 0.68, matplotlib 3.11
 and scikit-learn 1.9 in `uv.lock`. The changes this needed, none of which changes a published
-number ([KI-085](../KNOWN_ISSUES.md#ki-085--api-changes-in-current-python-numpy-pandas-scipy-and-matplotlib)
+number ([KI-085](known_issues.md#ki-085--api-changes-in-current-python-numpy-pandas-scipy-and-matplotlib)
 lists them all):
 
 - **CSV parsing.** The stored inputs were parsed with pandas' pre-1.3 "legacy" float parser, which
   pandas 3 does not have; v1's values can differ by 1 ulp, and a fit from the CSV by about 3e-8. To
   reproduce a stored fit exactly, fit the arrays stored in the result
-  ([KI-092](../KNOWN_ISSUES.md#ki-092--current-pandas-parses-the-spectrum-csvs-1-ulp-differently)).
+  ([KI-092](known_issues.md#ki-092--current-pandas-parses-the-spectrum-csvs-1-ulp-differently)).
 - **pandas copy-on-write.** v0 rounded the wavelengths of a DataFrame in place; v1 copies them.
 - **numpy 2.** `np.trapz` → `np.trapezoid` (the same code).
 - **numba.** `@jit` → `@njit`; the kernels' loops are unchanged, so sums are bit-identical.
@@ -258,14 +258,14 @@ lists them all):
   fixed `ConstantKernel(1) * RBF(1)` explicitly. `ML_models.joblib` (scikit-learn 1.0 objects) does
   not load on scikit-learn ≥ 1.5; the row order recovered from it once, in the paper-era
   environment, is the constant `aunr_sma.workflows.application2.TABLE_S2_ROW_ORDER`
-  ([KI-086](../KNOWN_ISSUES.md#ki-086--stored-result-files-reference-v0-module-paths-and-old-library-internals)).
+  ([KI-086](known_issues.md#ki-086--stored-result-files-reference-v0-module-paths-and-old-library-internals)).
 - **pandas merge order.** pandas 1.3 sorted a merge on a non-unique index by well name; v1 sorts
   explicitly where v0's data relied on it.
 - **Stored pickles.** Result files reference v0's modules and pandas 1.3 internals;
   `aunr_sma.legacy.load` maps them onto v1 classes, and every array loads bit-identically.
 - **Deflate64.** The edge-cut-off archive cannot be read by Python's `zipfile`;
   `scripts/download_data.py` extracts it with `unzip` or 7-Zip
-  ([KI-095](../KNOWN_ISSUES.md#ki-095--the-edge-cutoff-archive-uses-deflate64-which-python-cannot-read)).
+  ([KI-095](known_issues.md#ki-095--the-edge-cutoff-archive-uses-deflate64-which-python-cannot-read)).
 - **Plotting.** v0's plotting cells used matplotlib calls that current versions removed (for example
   `tick.label` and `plt.colorbar` without axes); v1's figures are drawn by new code in
   `aunr_sma.plotting`, which leaves global matplotlib settings alone.

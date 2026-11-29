@@ -22,7 +22,7 @@ creates the GitHub Release. Nothing is published to PyPI.
    - Run the reproduction suite, which needs the dataset (`AUNR_SMA_DATA=... uv run pytest
      verification`, or the manual "Verify v1 reproduction" workflow). If the release deliberately
      changes results, the suite is expected to fail: record the change in `CHANGELOG.md` and
-     `KNOWN_ISSUES.md` and update the affected golden values ([verification.md](verification.md)).
+     `known_issues.md` and update the affected golden values ([verification.md](verification.md)).
 
 2. **Open a pull request from `dev` into `main`** with the label `release`. Wait for CI to pass and
    for review.

@@ -12,7 +12,7 @@ expected; the acceptance criteria (BUILD_BRIEF, T3) are:
 * when a different start point wins, the flip is recorded; it counts as a tie
   when the two runs' winning chi-square values agree within ``--tie`` (a flip
   between start points of equal quality), otherwise the re-fit found a
-  different minimum (see KNOWN_ISSUES KI-096). Ties do not affect pass/fail.
+  different minimum (see known issue KI-096). Ties do not affect pass/fail.
 
 Each spectrum is re-fitted from the arrays stored in the result
 (``[name, wavelengths, inputted_spectrum]``) with the stored smoothing

@@ -18,7 +18,7 @@ Fig 4k, 4l      :func:`plot_overlap_bars`                   flowchart cells 23, 
 
 The flowchart (decision boxes, arrows, the bin icon) was drawn in an
 illustration program; only the data panels are reproduced. Hand edits of the
-published panels (KNOWN_ISSUES KI-070): 4e shows a horizontal dashed baseline
+published panels (known issue KI-070): 4e shows a horizontal dashed baseline
 where the code drew a vertical line at 790 nm; 4f is cell 75's panel (= 4b)
 with a hand-drawn baseline; 4g/h were retitled; 4i lost its tick labels and got
 the labels "Lengths", "Diameters" and "AuNR density".

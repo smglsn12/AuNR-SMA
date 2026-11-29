@@ -4,7 +4,7 @@
 Its attribute names are kept identical to v0 on purpose: the result files
 shipped with the paper are pickles of the v0 class, and
 :mod:`aunr_sma.legacy` loads them straight onto this class. Several v0
-attribute names are misleading (see ``KNOWN_ISSUES.md``); they are kept so
+attribute names are misleading (see ``docs/known_issues.md``); they are kept so
 that stored and freshly computed results are interchangeable.
 """
 
@@ -47,7 +47,7 @@ class DeconvolutionOutput:
         Smoothed absorbance inside the fitted window.
     extracted_longitudinal : numpy.ndarray, optional
         In v0 this slot receives the fitted-window *wavelengths* (positional
-        mismatch preserved for compatibility; see ``KNOWN_ISSUES.md``).
+        mismatch preserved for compatibility; see ``docs/known_issues.md``).
     longitudinal_wavelengths : optional
         In v0 this slot receives the longitudinal *threshold* (same mismatch).
     longitudinal_threshold : optional

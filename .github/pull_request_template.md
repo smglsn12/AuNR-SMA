@@ -9,12 +9,12 @@
 - [ ] Unit tests (no data): `uv run pytest`
 - [ ] Paper-reproduction suite, if this touches numerical code: `uv run pytest verification`
       (needs the dataset). A deliberate change to results must be recorded in CHANGELOG.md and
-      KNOWN_ISSUES.md, with the golden values it changes.
+      docs/known_issues.md, with the golden values it changes.
 - [ ] T1 (stored results) / T2 (v0 vs v1, same environment) / T3 (re-fits) / T4 (ML): <!-- say which, or "not applicable" -->
 
 ## Known issues
 
-<!-- IDs from KNOWN_ISSUES.md that this PR touches or adds, or "none". Behavior that affects
+<!-- IDs from docs/known_issues.md that this PR touches or adds, or "none". Behavior that affects
 published results is logged there, not changed. -->
 
 ## Checklist

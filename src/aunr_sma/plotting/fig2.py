@@ -2,7 +2,7 @@
 
 Each function reproduces the plotting code v0 ran for one panel (figure size,
 font sizes, limits, colours). The published panels were then trimmed by hand
-(titles and some tick labels removed or renamed, KNOWN_ISSUES KI-070); those
+(titles and some tick labels removed or renamed, known issue KI-070); those
 edits are not reproduced, except by :func:`style_sample_spectrum_as_published`
 and :func:`style_size_distributions_as_published`, which restyle Fig 2a-d like
 the paper (the same drawing functions also make SI Figure S1a-d).

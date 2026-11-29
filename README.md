@@ -126,7 +126,7 @@ Chang_2018_Figure_3_Yellow constrained_650  Failed Fit, all fits hit bounds
 
 The paper's post-hoc filters (peak above 795 nm, spectrum complete on the red edge, mean diameter
 above 6 nm) are not applied automatically, so new results should be checked against them (KI-001
-and KI-003 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md)); the paper drops `Chang_2018_Figure_3_Pink`, whose
+and KI-003 in [docs/known_issues.md](docs/known_issues.md)); the paper drops `Chang_2018_Figure_3_Pink`, whose
 spectrum ends at its peak. The "Failed Fit" line is a v0 rule that v1 keeps: when every start point
 fails but the failed fits agree, the failure is saved as the result (KI-017).
 
@@ -180,22 +180,6 @@ uv run pytest verification    # reproduction suite; needs the dataset
 The reproduction suite is run by hand, locally or with the "Verify v1 reproduction" workflow on
 GitHub.
 
-## Differences from v0 and from the published figures
-
-v1 keeps every v0 behavior that shapes a published number, including bugs, and documents them in
-[KNOWN_ISSUES.md](KNOWN_ISSUES.md) (98 entries) rather than fixing them. v1 departs from v0 or from
-the published figures in three places:
-
-- **SI Fig. S5** shows two manual syntheses with a fresh and a 7-day-old NaBH4 stock (samples
-  020420b and 021120c), because the robot records give the published wells different conditions
-  ([KI-097](KNOWN_ISSUES.md#ki-097--si-s5-compares-two-different-recorded-synthesis-conditions-likely-a-robot-glitch)).
-- **Panels without surviving code or data are rebuilt:** Fig. 1b and Fig. 1d's dotted curves
-  approximately, SI Fig. S4 from Long Rod's TEM sizes, SI Fig. S8 from the SCUFF-EM spectra shipped
-  with the package, and SI Fig. S7 as a three-case analysis, because its pre-release fitting code
-  was not kept
-  ([KI-071](KNOWN_ISSUES.md#ki-071--figures-that-cannot-be-regenerated-from-the-repository)).
-- **Hand-drawn elements** added at figure assembly are not reproduced
-  ([KI-070](KNOWN_ISSUES.md#ki-070--panels-edited-after-export)).
 
 ## Citing
 

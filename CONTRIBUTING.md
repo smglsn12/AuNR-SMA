@@ -37,8 +37,8 @@ uv run pytest verification        # paper-reproduction suite (verification/tests
   with the manual **Verify v1 reproduction** workflow. See [docs/verification.md](docs/verification.md).
 
 A change that deliberately alters results, such as fixing a behavior listed in
-[KNOWN_ISSUES.md](KNOWN_ISSUES.md), is expected to make the reproduction suite fail. In that case,
-record the change and its effect on the published numbers in `CHANGELOG.md` and `KNOWN_ISSUES.md`,
+[docs/known_issues.md](docs/known_issues.md), is expected to make the reproduction suite fail. In that case,
+record the change and its effect on the published numbers in `CHANGELOG.md` and `docs/known_issues.md`,
 and update or retire the affected checks in the same pull request.
 
 When writing tests:
@@ -98,7 +98,7 @@ parameters, routing and accept/reject decisions, overlap values, sample sets, ta
 This includes behavior that looks wrong.
 
 - If you find a bug or quirk that affects published results, **do not fix it**. Log it in
-  [KNOWN_ISSUES.md](KNOWN_ISSUES.md) with an ID, its location, a description and its impact on the
+  [docs/known_issues.md](docs/known_issues.md) with an ID, its location, a description and its impact on the
   paper.
 - A behavior that is clearly accidental and never reached by a paper path (for example, a crash on
   an input no figure uses) may be turned into a clear error message; log that too.
