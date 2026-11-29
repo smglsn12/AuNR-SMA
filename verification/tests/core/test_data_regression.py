@@ -95,7 +95,8 @@ def test_preprocessing_matches_the_stored_inputs(data_root: Path, name: str, edg
     assert np.array_equal(prepared.wavelengths, stored.extracted_longitudinal)
     # CSV parsing differs from the paper-era parser by at most 1 ulp (WP-CORE-01).
     assert np.allclose(prepared.input_absorbance, stored.inputted_spectrum, rtol=0, atol=1e-15)
-    assert np.allclose(rebaseline(prepared.smoothed), stored.smoothed_spectrum, rtol=0, atol=1e-14)
+    # The last digits of the smoothing depend on the machine (see test_smoothed_targets).
+    assert np.allclose(rebaseline(prepared.smoothed), stored.smoothed_spectrum, rtol=0, atol=1e-12)
 
 
 def test_fig1_simulation_golden(data_root: Path, fixtures_dir: Path) -> None:
