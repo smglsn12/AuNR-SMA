@@ -1,6 +1,6 @@
 # Verification that v1 reproduces the v0 manuscript code and the published results.
-# It downloads 4.3 GB and takes about an hour, so it runs once per pull request rather than on every
-# commit: when a feat or fix pull request (Conventional Commits title, see CONTRIBUTING.md) is
+# It downloads the 3.2 GB of the dataset the checks read and takes about an hour, so it runs once
+# per pull request rather than on every commit: when a feat or fix pull request (Conventional Commits title, see CONTRIBUTING.md) is
 # marked ready for review, or is opened as a non-draft. It can also be started by hand (Actions tab
 # -> "Verify v1 reproduction" -> Run workflow). A change that alters results on purpose (e.g. by
 # fixing a logged bug) is expected to make it fail. See docs/verification.md.
@@ -52,10 +52,13 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      # Downloads the dataset from Google Drive, verifies every checksum against
+      # Downloads the dataset files the checks read (784 of 1,745, listed in
+      # verification/required_data.txt) from Google Drive, verifies their checksums against
       # data_manifest.csv and extracts the edge-cutoff aggregates.
       - name: Download, verify and extract the dataset
-        run: uv run scripts/download_data.py --output "$AUNR_SMA_DATA"
+        run: >-
+          uv run scripts/download_data.py --output "$AUNR_SMA_DATA"
+          --files verification/required_data.txt
       - name: Paper-reproduction suite (golden values from v0, re-fits, Table S2, figure data)
         run: uv run pytest verification -ra
       - name: v0 vs v1 equivalence harness (T2, bit-identical)

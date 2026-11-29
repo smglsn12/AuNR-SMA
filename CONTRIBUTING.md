@@ -116,11 +116,11 @@ breaking change. The type is one of:
 
 The "PR title" workflow checks every pull request title and fails if it does not follow this form.
 A `feat` or `fix` pull request also runs the **Verify v1 reproduction** workflow, which downloads
-the 4.3 GB dataset and takes about an hour. It therefore runs once, not on every commit: open the
-pull request as a draft and mark it ready for review when it is ready to merge, which starts the
-run (a pull request opened as a non-draft starts it right away). To run it again after further
-commits, convert the pull request back to a draft and mark it ready again; the new run cancels any
-run in progress. Merge only once the workflow has passed.
+the 3.2 GB of the dataset the checks read and takes about an hour. It therefore runs once, not on
+every commit: open the pull request as a draft and mark it ready for review when it is ready to
+merge, which starts the run (a pull request opened as a non-draft starts it right away). To run it
+again after further commits, convert the pull request back to a draft and mark it ready again; the
+new run cancels any run in progress. Merge only once the workflow has passed.
 
 ## The no-behavior-change policy
 

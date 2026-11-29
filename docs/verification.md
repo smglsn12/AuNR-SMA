@@ -194,9 +194,12 @@ uv run pytest verification        # reproduction suite; needs the dataset, fails
 uv run pytest verification -m "not slow"   # the same without the tests that run fits
 ```
 
-On GitHub the "Verify v1 reproduction" workflow downloads and verifies the dataset, runs `uv run
-pytest verification` and the T2 harness on all 40 cases (without the preprocessing sweep), and
-uploads the T2 report. It runs once for every `feat` or `fix` pull request, when the pull request
+On GitHub the "Verify v1 reproduction" workflow downloads and verifies the dataset files these
+checks read, runs `uv run pytest verification` and the T2 harness on all 40 cases (without the
+preprocessing sweep), and uploads the T2 report. The files are listed in
+`verification/required_data.txt` (784 of 1,745 files, 3.2 GB of 4.3 GB) and fetched with
+`uv run scripts/download_data.py --files verification/required_data.txt`; a check that reads a
+file not on the list fails there with a missing-file error, and the file must then be added. It runs once for every `feat` or `fix` pull request, when the pull request
 is marked ready for review ([CONTRIBUTING.md](../CONTRIBUTING.md)), and can also be started by
 hand (Actions → Verify v1 reproduction → Run workflow); the release pull request, titled
 `chore: release vX.Y.Z`, does not run it. T3 takes about half an hour and is run by hand when the

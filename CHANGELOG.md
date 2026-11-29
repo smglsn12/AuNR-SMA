@@ -39,12 +39,16 @@ them are absolute.
   the paper applied to its unlabeled HT spectra. A spectrum that fails is rejected: the new
   `PipelineResult.rejected` gives the reason, and no result is returned or saved for it.
   `paper_filters=False` reproduces v0.0.0 and v1.0.0 exactly; the v0-compatible wrappers
-  `run_fit_on_all` and `run_fit_on_all_red_cutoff` keep the filters off. The published figures and tables do not change (KI-001 and KI-003 in
+  `run_fit_on_all` and `run_fit_on_all_red_cutoff` keep the filters off. The published figures
+  and tables do not change (KI-001 and KI-003 in
   [docs/known_issues.md](https://github.com/smglsn12/AuNR-SMA/blob/main/docs/known_issues.md)).
 - The "Verify v1 reproduction" workflow runs once for every pull request whose title has the type
   `feat` or `fix`, when it is marked ready for review (or opened as a non-draft), and can still be
   started by hand
   ([CONTRIBUTING.md](https://github.com/smglsn12/AuNR-SMA/blob/main/CONTRIBUTING.md#pull-request-titles)).
+  It downloads only the dataset files its checks read, listed in `verification/required_data.txt`
+  (784 of 1,745 files, 3.2 GB of 4.3 GB), with the new `--files` option of
+  `scripts/download_data.py`.
 
 ### Fixed
 
